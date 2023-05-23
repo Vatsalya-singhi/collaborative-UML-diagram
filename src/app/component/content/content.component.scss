@@ -1,0 +1,9 @@
+#graphComponent {
+  overflow: hidden;
+  touch-action: none;
+  box-sizing: content-box;
+  line-height: 1;
+  outline: 0px;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  user-select: none;
+}
