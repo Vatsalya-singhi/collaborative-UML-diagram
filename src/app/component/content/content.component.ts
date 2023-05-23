@@ -7,4 +7,34 @@ import { Component } from '@angular/core';
 })
 export class ContentComponent {
 
+
+  constructor() {
+
+  }
+
+  /**
+   * LIFECYCLE FUNCTIONS
+  */
+
+  public ngOnInit(): void {
+
+  }
+
+  public ngOnDestroy(): void {
+
+  }
+
+  /**
+   * PUBLIC FUNCTIONS
+  */
+
+  public onClick(event: MouseEvent) {
+    console.log("onclick=>", event);
+  }
+
+
+  /**
+   * HELPER FUNCTIONS
+  */
+
 }
