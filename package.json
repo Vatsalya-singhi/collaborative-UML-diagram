@@ -7,7 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "code-commit": "git add . && git commit -m \"lazy commit \" && git push -u origin master"
+    "code-commit": "git add . && git commit -m \"element onclick dynamic \" && git push origin dev/b1"
   },
   "private": true,
   "dependencies": {

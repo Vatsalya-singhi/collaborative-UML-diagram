@@ -1,42 +1,79 @@
+import { UMLDiagramType, UMLElementDimension, UMLElementType, UMLElementVisibilityType, UMLMultiplicityType, UMLRelationshipType } from "../enum/common.enum";
+
 // UMLDiagram class representing the UML diagram
-export interface UMLDiagram {
+export class UMLDiagram {
   name: string;
-  type: string;
+  type: UMLDiagramType;
   elements: UMLElement[];
   relationships: UMLRelationship[];
   layout: DiagramLayout;
+
+  constructor(obj: any = {}) {
+    this.name = obj.name ?? "DEMO DIAGRAM";
+    this.type = obj.type ?? UMLDiagramType.CLASS;
+    this.elements = obj.elements ?? [] as UMLElement[];
+    this.relationships = obj.relationships ?? [] as UMLRelationship[];
+    this.layout = obj.layout ?? new DiagramLayout();
+  }
 }
 
 // UMLElement class representing an individual element/component in the UML diagram
-export interface UMLElement {
+export class UMLElement {
+  id: number;
   name: string;
-  type: string;
-  visibility: string;
+  type: UMLElementType;
+  visibility: UMLElementVisibilityType;
   properties: string[];
+  showProperties: boolean;
   methods: string[];
+  showMethods: boolean;
+  x: number;
+  y: number;
+  width: UMLElementDimension;
+  height: UMLElementDimension;
 
+  constructor(obj: any = {}) {
+    this.id = obj.id ?? crypto.randomUUID();
+    this.name = obj.name ?? "USER";
+    this.type = obj.type ?? UMLElementType.CLASS;
+    this.visibility = obj.visibility ?? UMLElementVisibilityType.PUBLIC;
+    this.properties = obj.properties ?? [];
+    this.showProperties = obj.showProperties ?? false;
+    this.methods = obj.methods ?? [];
+    this.showMethods = obj.showMethods ?? false;
+    this.x = obj.x ?? 0;
+    this.y = obj.y ?? 0;
+    this.width = obj.width ?? UMLElementDimension.WIDTH;
+    this.height = obj.height ?? UMLElementDimension.HEIGHT;
+  }
   // name: The name or identifier of the element(e.g., "customer", "employee", "account").
   // type: The type of the element(e.g., "class", "interface", "actor").
   // visibility: The visibility level of the element(e.g., "public", "private", "protected").
   // properties: An array of properties associated with the element(e.g., ["id", "name", "age"]).
+  // showProperties: show/hide properties
   // methods: An array of methods associated with the element(e.g., ["calculateSalary()", "updateData()"]).
+  // showMethods: show/hide methods
+  // x: x axis coordinates
+  // y: y axis coordinates
+  // width: UML element width
+  // height: UML element height
 }
 
 // UMLRelationship class representing the relationships between elements in the UML diagram
-export interface UMLRelationship {
-  type: string;
+export class UMLRelationship {
+  type: UMLRelationshipType;
   sourceElement: string;
   targetElement: string;
   multiplicity: string;
   role: string;
 
-  // Multiplicity
-  // "1": Indicates a one - to - one relationship.
-  // "0..1": Indicates an optional one - to - one relationship.
-  // "1..*": Indicates a one - to - many relationship.
-  // "0..*": Indicates an optional one - to - many relationship.
-  // "Custom numeric values": You can also use custom numeric values to specify more specific cardinalities.
-
+  constructor(obj: any = {}) {
+    this.type = obj.type ?? UMLRelationshipType.ASSOCIATION;
+    this.sourceElement = obj.sourceElement ?? null;
+    this.targetElement = obj.targetElement ?? null;
+    this.multiplicity = obj.multiplicity ?? UMLMultiplicityType.ONE_TO_ONE;
+    this.role = obj.role ?? "";
+  }
   // Role:
   // Empty or blank: If the role or label for the relationship is not required or not applicable.
   // Descriptive role names: You can provide descriptive role names to indicate the nature or purpose of the relationship.For example, "sender", "receiver", "parent", "child", etc.
@@ -44,19 +81,34 @@ export interface UMLRelationship {
 }
 
 // DiagramLayout class representing the visual layout and style of the UML diagram
-export interface DiagramLayout {
+export class DiagramLayout {
   backgroundColor: string;
   gridSettings: GridSettings;
   fontSize: number;
   lineStyle: string;
   zoomLevel: number;
+
+  constructor(obj: any = {}) {
+    this.backgroundColor = obj.backgroundColor ?? "";
+    this.gridSettings = obj.gridSettings ?? new GridSettings();
+    this.fontSize = obj.fontSize ?? 0;
+    this.lineStyle = obj.lineStyle ?? "";
+    this.zoomLevel = obj.zoomLevel ?? 0;
+  }
 }
 
 // GridSettings class representing the spacing and alignment of the grid or guidelines
-export interface GridSettings {
+export class GridSettings {
   spacing: number;
   alignment: string;
+
+  constructor(obj: any = {}) {
+    this.spacing = obj.spacing ?? 0;
+    this.alignment = obj.alignment ?? "";
+  }
 }
+
+
 
 /**
 // Usage example

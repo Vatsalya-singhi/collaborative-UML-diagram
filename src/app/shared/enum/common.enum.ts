@@ -1,0 +1,44 @@
+export enum UMLDiagramType {
+  CLASS = "CLASS",
+  COMPONENT = "COMPONENT",
+  DEPLOYMENT = "DEPLOYMENT",
+  OBJECT = "OBJECT",
+  STATE = "STATE",
+  ACTIVITY = "ACTIVITY",
+}
+
+export enum UMLElementType {
+  CLASS = "CLASS",
+  COMPONENT = "COMPONENT",
+  DEPLOYMENT = "DEPLOYMENT",
+  OBJECT = "OBJECT",
+  STATE = "STATE",
+  ACTIVITY = "ACTIVITY",
+}
+
+export enum UMLElementVisibilityType {
+  PUBLIC = "PUBLIC",
+  PROTECTED = "PROTECTED",
+  PRIVATE = "PRIVATE",
+}
+
+export enum UMLElementDimension {
+  WIDTH = 125,
+  HEIGHT = 102,
+}
+
+export enum UMLRelationshipType {
+  ASSOCIATION = "ASSOCIATION",
+  INHERITANCE = "INHERITANCE",
+  REALIZATION = "REALIZATION",
+  DEPENDENCY = "DEPENDENCY",
+  AGGREGATION = "AGGREGATION",
+  COMPOSITION = "COMPOSITION",
+}
+
+export enum UMLMultiplicityType {
+  ONE_TO_ONE = "1",
+  OPTIONAL_ONE_TO_ONE = "0..1",
+  ONE_TO_MANY = "1..*",
+  OPTIONAL_ONE_TO_MANY = "0..*",
+}

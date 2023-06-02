@@ -1,158 +1,176 @@
 <div class="demo-content-dynamic">
-  <div id="graphComponent" tabindex="0" class="yfiles-canvascomponent">
+  <div id="graphComponent" tabindex="0" class="yfiles-canvascomponent" (mousedown)="onMouseDown($event)"
+    (mousemove)="onMouseMove($event)" (mouseup)="onMouseUp($event)">
+
     <div class="yfiles-svgpanel" style="position: absolute; inset: 0px; overflow: hidden;">
       <div style="position:absolute;top:0;left:0;height:100%;width:100%;">
 
 
-        <svg class="yfiles-canvascomponent-svg"
-          style="position:absolute; top:0;  left:0; height:100%;  width:100%; display:block;  pointer-events:none;  outline:0;  -webkit-tap-highlight-color:rgba(0,0,0,0);">
+        <svg id="svg" class="yfiles-canvascomponent-svg">
+
+          <!-- transform="matrix(0.756338 0 0 0.756338 277.159 10)" -->
+          <g style="pointer-events:visiblePainted" image-rendering="auto" shape-rendering="auto">
+            <g style="box-sizing:initial;">
 
 
-          <!-- UML CLASS DIAGRAM NODE -->
-          <g class="uml-node" transform="translate(10 200)">
+              <ng-container *ngFor="let item of umlDiagram.elements">
+                <!-- UML CLASS DIAGRAM NODE -->
+                <g class="uml-node" [style.transform]=" 'translateX(' + item.x + 'px)' + 'translateY(' + item.y + 'px)'   ">
 
-            <!-- FULL BODY -->
-            <rect fill="rgb(96,125,139)" stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1" stroke-width="2"
-              stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" width="125" height="214" x="0"
-              rx="10" ry="10" y="0"></rect>
+                  <!-- FULL BODY -->
+                  <rect fill="rgb(96,125,139)" stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1"
+                    stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" width="125"
+                    height="214" x="0" rx="10" ry="10" y="0"></rect>
 
 
-            <!-- HEADING -->
-            <g transform="translate(0 0)">
-              <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
-                text-decoration="none" text-anchor="middle" fill="rgb(255,255,255)" fill-opacity="1"
-                dy="0.9166666666666666em" transform="translate(62.5 18)">User</text>
+                  <!-- HEADING -->
+                  <g transform="translate(0 0)">
+                    <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
+                      text-decoration="none" text-anchor="middle" fill="rgb(255,255,255)" fill-opacity="1"
+                      dy="0.9166666666666666em" transform="translate(62.5 18)">User</text>
+                  </g>
+
+
+                  <!-- IF ABSTRACT -->
+                  <g transform="translate(0 5)">
+                    <text font-family="Arial" font-size="10px" font-style="italic" font-weight="normal"
+                      text-decoration="none" text-anchor="middle" fill="rgb(255,255,255)" fill-opacity="1" dy="0.9em"
+                      transform="translate(62.5 29)">abstract</text>
+                  </g>
+
+                  <!-- IF INTERFACE -->
+                  <g transform="translate(0 5)">
+                    <text font-family="Arial" font-size="10px" font-style="italic" font-weight="normal"
+                      text-decoration="none" text-anchor="middle" fill="rgb(255,255,255)" fill-opacity="1" dy="0.9em"
+                      transform="translate(62.5 0)">&lt;&lt;interface&gt;&gt;</text>
+                  </g>
+
+                  <!-- WHITE LINE BREAK -->
+                  <rect fill="rgb(255,255,255)" x="1" y="50" width="123" height="2"></rect>
+
+                  <!-- NEXT ROW -->
+                  <g transform="translate(0 52)" cursor="pointer">
+                    <!-- BACKGROUND -->
+                    <rect fill="rgb(96,125,139)" stroke="none" fill-opacity="1" width="125" height="20" x="0" rx="0"
+                      ry="0" y="0">
+                    </rect>
+                    <!-- ARROW -->
+                    <polygon fill="white" points="-5,-3.5 5,-3.5 0,6" transform="translate(12 10)" class="uml-button">
+                    </polygon>
+                    <!-- ADD button -->
+                    <g class="uml-button">
+                      <rect fill="rgb(96,125,139)" fill-opacity="1" x="88px" y="2px" width="16px" height="16px"></rect>
+                      <path fill="white"
+                        d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-4v4h-2v-4h-4v-2h4v-4h2v4h4V25.5z"
+                        transform="matrix(0.8 0 0 0.8 89 -10)"></path>
+                    </g>
+                    <!-- REMOVE button -->
+                    <g class="uml-button disabled">
+                      <rect fill="rgb(96,125,139)" fill-opacity="1" x="106px" y="2px" width="16px" height="16px"></rect>
+                      <path fill="white" fill-opacity="0.5"
+                        d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-10v-2h10V25.5z"
+                        transform="matrix(0.8 0 0 0.8 107 -10)"></path>
+                    </g>
+                  </g>
+                  <!-- HEADING -->
+                  <g transform="translate(25 52)" cursor="pointer">
+                    <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
+                      text-decoration="none" text-anchor="start" fill="rgb(255,255,255)" fill-opacity="1"
+                      dy="0.9166666666666666em" transform="translate(0 3)">Attributes</text>
+                  </g>
+                  <!-- BODY -->
+                  <rect fill="rgb(255,255,255)" x="1" y="72" width="123" height="96"></rect>
+
+                  <!-- BODY CONTENT -->
+                  <g transform="translate(25 72)">
+                    <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
+                      text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1"
+                      dy="0.9166666666666666em" transform="translate(0 1)">name</text>
+                  </g>
+                  <g transform="translate(25 88)">
+                    <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
+                      text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1"
+                      dy="0.9166666666666666em" transform="translate(0 1)">address</text>
+                  </g>
+                  <g transform="translate(25 104)">
+                    <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
+                      text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1"
+                      dy="0.9166666666666666em" transform="translate(0 1)">email</text>
+                  </g>
+                  <g transform="translate(25 120)">
+                    <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
+                      text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1"
+                      dy="0.9166666666666666em" transform="translate(0 1)">userId</text>
+                  </g>
+                  <g transform="translate(25 136)">
+                    <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
+                      text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1"
+                      dy="0.9166666666666666em" transform="translate(0 1)">password</text>
+                  </g>
+                  <g transform="translate(25 152)">
+                    <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
+                      text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1"
+                      dy="0.9166666666666666em" transform="translate(0 1)">loginState</text>
+                  </g>
+
+
+
+                  <!-- NEXT ROW -->
+                  <g transform="translate(0 168)" cursor="pointer">
+                    <!-- BACKGROUND -->
+                    <rect fill="rgb(96,125,139)" stroke="none" fill-opacity="1" width="125" height="20" x="0" rx="0"
+                      ry="0" y="0">
+                    </rect>
+                    <!-- ARROW -->
+                    <polygon fill="white" points="-5,-3.5 5,-3.5 0,6" transform="translate(12 10)" class="uml-button">
+                    </polygon>
+                    <!-- ADD BUTTON -->
+                    <g class="uml-button">
+                      <rect fill="rgb(96,125,139)" fill-opacity="1" x="88px" y="2px" width="16px" height="16px"></rect>
+                      <path fill="white"
+                        d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-4v4h-2v-4h-4v-2h4v-4h2v4h4V25.5z"
+                        transform="matrix(0.8 0 0 0.8 89 -10)"></path>
+                    </g>
+                    <!-- REMOVE BUTTON -->
+                    <g class="uml-button disabled">
+                      <rect fill="rgb(96,125,139)" fill-opacity="1" x="106px" y="2px" width="16px" height="16px"></rect>
+                      <path fill="white" fill-opacity="0.5"
+                        d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-10v-2h10V25.5z"
+                        transform="matrix(0.8 0 0 0.8 107 -10)"></path>
+                    </g>
+                  </g>
+                  <!-- HEADING -->
+                  <g transform="translate(25 168)" cursor="pointer">
+                    <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
+                      text-decoration="none" text-anchor="start" fill="rgb(255,255,255)" fill-opacity="1"
+                      dy="0.9166666666666666em" transform="translate(0 3)">Operations</text>
+                  </g>
+
+
+                  <!-- BACKGROUND -->
+                  <rect fill="rgb(255,255,255)" x="1" y="188" width="123" height="16"></rect>
+                  <!-- BODY CONTENT -->
+                  <g transform="translate(25 188)">
+                    <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
+                      text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1"
+                      dy="0.9166666666666666em" transform="translate(0 1)">verifyLogin()</text>
+                  </g>
+                  <!-- SEEMS DUMMY WHITE LINE BREAK -->
+                  <rect fill="rgb(255,255,255)" x="1" y="204" width="123" height="0"></rect>
+                </g>
+              </ng-container>
+
+
+
+              <!-- <ng-container *ngFor="let shape of shapes">
+                <rect [attr.x]="shape.x" [attr.y]="shape.y" [attr.width]="shape.width" [attr.height]="shape.height"
+                  fill="#000000">
+                </rect>
+              </ng-container> -->
+
+
             </g>
-
-
-            <!-- IF ABSTRACT -->
-            <g transform="translate(0 5)">
-              <text font-family="Arial" font-size="10px" font-style="italic" font-weight="normal" text-decoration="none"
-                text-anchor="middle" fill="rgb(255,255,255)" fill-opacity="1" dy="0.9em"
-                transform="translate(62.5 29)">abstract</text>
-            </g>
-
-            <!-- IF INTERFACE -->
-            <g transform="translate(0 5)">
-              <text font-family="Arial" font-size="10px" font-style="italic" font-weight="normal" text-decoration="none"
-                text-anchor="middle" fill="rgb(255,255,255)" fill-opacity="1" dy="0.9em"
-                transform="translate(62.5 0)">&lt;&lt;interface&gt;&gt;</text>
-            </g>
-
-            <!-- WHITE LINE BREAK -->
-            <rect fill="rgb(255,255,255)" x="1" y="50" width="123" height="2"></rect>
-
-            <!-- NEXT ROW -->
-            <g transform="translate(0 52)" cursor="pointer">
-              <!-- BACKGROUND -->
-              <rect fill="rgb(96,125,139)" stroke="none" fill-opacity="1" width="125" height="20" x="0" rx="0" ry="0"
-                y="0">
-              </rect>
-              <!-- ARROW -->
-              <polygon fill="white" points="-5,-3.5 5,-3.5 0,6" transform="translate(12 10)" class="uml-button">
-              </polygon>
-              <!-- ADD button -->
-              <g class="uml-button">
-                <rect fill="rgb(96,125,139)" fill-opacity="1" x="88px" y="2px" width="16px" height="16px"></rect>
-                <path fill="white"
-                  d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-4v4h-2v-4h-4v-2h4v-4h2v4h4V25.5z"
-                  transform="matrix(0.8 0 0 0.8 89 -10)"></path>
-              </g>
-              <!-- REMOVE button -->
-              <g class="uml-button disabled">
-                <rect fill="rgb(96,125,139)" fill-opacity="1" x="106px" y="2px" width="16px" height="16px"></rect>
-                <path fill="white" fill-opacity="0.5"
-                  d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-10v-2h10V25.5z"
-                  transform="matrix(0.8 0 0 0.8 107 -10)"></path>
-              </g>
-            </g>
-            <!-- HEADING -->
-            <g transform="translate(25 52)" cursor="pointer">
-              <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
-                text-decoration="none" text-anchor="start" fill="rgb(255,255,255)" fill-opacity="1"
-                dy="0.9166666666666666em" transform="translate(0 3)">Attributes</text>
-            </g>
-            <!-- BODY -->
-            <rect fill="rgb(255,255,255)" x="1" y="72" width="123" height="96"></rect>
-
-            <!-- BODY CONTENT -->
-            <g transform="translate(25 72)">
-              <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
-                text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1" dy="0.9166666666666666em"
-                transform="translate(0 1)">name</text>
-            </g>
-            <g transform="translate(25 88)">
-              <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
-                text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1" dy="0.9166666666666666em"
-                transform="translate(0 1)">address</text>
-            </g>
-            <g transform="translate(25 104)">
-              <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
-                text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1" dy="0.9166666666666666em"
-                transform="translate(0 1)">email</text>
-            </g>
-            <g transform="translate(25 120)">
-              <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
-                text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1" dy="0.9166666666666666em"
-                transform="translate(0 1)">userId</text>
-            </g>
-            <g transform="translate(25 136)">
-              <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
-                text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1" dy="0.9166666666666666em"
-                transform="translate(0 1)">password</text>
-            </g>
-            <g transform="translate(25 152)">
-              <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
-                text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1" dy="0.9166666666666666em"
-                transform="translate(0 1)">loginState</text>
-            </g>
-
-
-
-            <!-- NEXT ROW -->
-            <g transform="translate(0 168)" cursor="pointer">
-              <!-- BACKGROUND -->
-              <rect fill="rgb(96,125,139)" stroke="none" fill-opacity="1" width="125" height="20" x="0" rx="0" ry="0"
-                y="0">
-              </rect>
-              <!-- ARROW -->
-              <polygon fill="white" points="-5,-3.5 5,-3.5 0,6" transform="translate(12 10)" class="uml-button">
-              </polygon>
-              <!-- ADD BUTTON -->
-              <g class="uml-button">
-                <rect fill="rgb(96,125,139)" fill-opacity="1" x="88px" y="2px" width="16px" height="16px"></rect>
-                <path fill="white"
-                  d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-4v4h-2v-4h-4v-2h4v-4h2v4h4V25.5z"
-                  transform="matrix(0.8 0 0 0.8 89 -10)"></path>
-              </g>
-              <!-- REMOVE BUTTON -->
-              <g class="uml-button disabled">
-                <rect fill="rgb(96,125,139)" fill-opacity="1" x="106px" y="2px" width="16px" height="16px"></rect>
-                <path fill="white" fill-opacity="0.5"
-                  d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-10v-2h10V25.5z"
-                  transform="matrix(0.8 0 0 0.8 107 -10)"></path>
-              </g>
-            </g>
-            <!-- HEADING -->
-            <g transform="translate(25 168)" cursor="pointer">
-              <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
-                text-decoration="none" text-anchor="start" fill="rgb(255,255,255)" fill-opacity="1"
-                dy="0.9166666666666666em" transform="translate(0 3)">Operations</text>
-            </g>
-
-
-            <!-- BACKGROUND -->
-            <rect fill="rgb(255,255,255)" x="1" y="188" width="123" height="16"></rect>
-            <!-- BODY CONTENT -->
-            <g transform="translate(25 188)">
-              <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
-                text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1" dy="0.9166666666666666em"
-                transform="translate(0 1)">verifyLogin()</text>
-            </g>
-            <!-- SEEMS DUMMY WHITE LINE BREAK -->
-            <rect fill="rgb(255,255,255)" x="1" y="204" width="123" height="0"></rect>
           </g>
-
 
         </svg>
 
