@@ -13,9 +13,21 @@
             <g style="box-sizing:initial;">
 
 
+              <!-- drag hightlight -->
+              <ng-container *ngIf="mouseDown != null && mouseMove != null">
+                <g
+                  [style.transform]=" 'translateX(' + mouseDown.mouseX + 'px)' + 'translateY(' + mouseDown.mouseY + 'px)' ">
+                  <rect [attr.width]="mouseMove.mouseX - mouseDown.mouseX"
+                    [attr.height]="mouseMove.mouseY - mouseDown.mouseY"
+                    style="fill:#ADD8E6; stroke-width:1; stroke:#78bcd3" />
+                </g>
+              </ng-container>
+
+
               <ng-container *ngFor="let item of umlDiagram.elements">
                 <!-- UML CLASS DIAGRAM NODE -->
-                <g class="uml-node" [style.transform]=" 'translateX(' + item.x + 'px)' + 'translateY(' + item.y + 'px)'   ">
+                <g class="uml-node" [attr.data-selected]="item.selected"
+                  [style.transform]=" 'translateX(' + item.x + 'px)' + 'translateY(' + item.y + 'px)'   ">
 
                   <!-- FULL BODY -->
                   <rect fill="rgb(96,125,139)" stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1"
@@ -162,11 +174,19 @@
 
 
 
-              <!-- <ng-container *ngFor="let shape of shapes">
-                <rect [attr.x]="shape.x" [attr.y]="shape.y" [attr.width]="shape.width" [attr.height]="shape.height"
-                  fill="#000000">
-                </rect>
-              </ng-container> -->
+              <!-- FOCUS ON SELECTED ELEMENTS -->
+              <ng-container *ngFor="let item of umlDiagram.elements">
+                <g *ngIf="item.selected"
+                  [style.transform]=" 'translateX(' + item.x + 'px)' + 'translateY(' + item.y + 'px)' ">
+                  <rect fill="none" stroke="black" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"
+                    stroke-miterlimit="10" style="pointer-events: none;" [attr.width]="item.width"
+                    [attr.height]="item.height" stroke-dasharray="5">
+                  </rect>
+                </g>
+              </ng-container>
+
+
+
 
 
             </g>

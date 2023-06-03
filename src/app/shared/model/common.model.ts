@@ -31,6 +31,7 @@ export class UMLElement {
   y: number;
   width: UMLElementDimension;
   height: UMLElementDimension;
+  selected: boolean;
 
   constructor(obj: any = {}) {
     this.id = obj.id ?? crypto.randomUUID();
@@ -45,6 +46,7 @@ export class UMLElement {
     this.y = obj.y ?? 0;
     this.width = obj.width ?? UMLElementDimension.WIDTH;
     this.height = obj.height ?? UMLElementDimension.HEIGHT;
+    this.selected = obj.selected ?? false;
   }
   // name: The name or identifier of the element(e.g., "customer", "employee", "account").
   // type: The type of the element(e.g., "class", "interface", "actor").
@@ -57,6 +59,7 @@ export class UMLElement {
   // y: y axis coordinates
   // width: UML element width
   // height: UML element height
+  // selected: element is clicked on or selected
 }
 
 // UMLRelationship class representing the relationships between elements in the UML diagram
