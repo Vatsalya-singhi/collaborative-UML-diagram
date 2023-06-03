@@ -34,11 +34,21 @@ export class ContentComponent {
 
   public ngOnDestroy(): void { }
 
+
+  /**
+   * HOST LISTENERS
+  */
+
   @HostListener('document:keydown.escape', ['$event'])
-  public onKeydownHandler(event: KeyboardEvent) {
-    if (event.key == "Escape") {
-      this.unselectAllElement();
-    }
+  public escapeKeyHandler(event: KeyboardEvent) {
+    event.preventDefault();
+    this.operateAllElement(false);
+  }
+
+  @HostListener('document:keydown.control.a', ['$event'])
+  public ctrlAllHandler(event: KeyboardEvent) {
+    event.preventDefault();
+    this.operateAllElement(true);
   }
 
   /**
@@ -57,6 +67,11 @@ export class ContentComponent {
     // check only if mousedown has x and y values else its regular mouse movement
     if (this.mouseDown != null) {
       this.mouseMove = { mouseX, mouseY }
+
+      // check if mousedown is inside one of the selected elements
+      // if so set isdrag = true, then do the following ->
+      // -> dont show blue rect (ngif isdrag),
+      // -> onmouseup update all selected element x and y by the delta value
     }
   }
 
@@ -68,21 +83,15 @@ export class ContentComponent {
 
     // simple mouse click
     if (_.isEqual(this.mouseDown, this.mouseUp)) {
-      console.log("SIMPLE CLICK");
-      // check if an element has been clicked
-      const elementClicked = this.elementClickChecker(ctrlPressed, mouseX, mouseY);
-      // check if any element is currently selected
-      const selectElementExist = _.some(this.umlDiagram.elements, (element: UMLElement) => element.selected == true)
-
+      // SIMPLE CLICK - check if an element has been clicked
+      const elementClicked = this.elementClickChecker(ctrlPressed, mouseX, mouseY)
       if (!elementClicked) {
-        if (selectElementExist) {
-          this.unselectAllElement()
-        } else {
-          this.createShape(mouseX, mouseY)
-        }
+        this.createShape(mouseX, mouseY)
       }
     } else {
-      console.log("drag");
+      console.log("DRAG");
+      // DRAG - select elements under the hightlight
+      this.selectOnHighlight()
     }
 
     // reset values
@@ -97,9 +106,7 @@ export class ContentComponent {
   */
 
   public elementClickChecker(ctrlPressed: boolean, mouseX: number, mouseY: number) {
-
     let clickFlag = false;
-
     _.forEach(this.umlDiagram.elements, (element: UMLElement) => {
       const elementClicked = (mouseX >= element.x
         && mouseX <= element.x + element.width
@@ -127,14 +134,23 @@ export class ContentComponent {
       }
 
     });
-
     return clickFlag;
   }
 
+  public selectOnHighlight() {
+    _.forEach(this.umlDiagram.elements, (element: UMLElement) => {
+      const lowX = (this.mouseDown.mouseX > this.mouseUp.mouseX) ? this.mouseUp.mouseX : this.mouseDown.mouseX
+      const highX = (this.mouseDown.mouseX > this.mouseUp.mouseX) ? this.mouseDown.mouseX : this.mouseUp.mouseX
+      const lowY = (this.mouseDown.mouseY > this.mouseUp.mouseY) ? this.mouseUp.mouseY : this.mouseDown.mouseY
+      const highY = (this.mouseDown.mouseY > this.mouseUp.mouseY) ? this.mouseDown.mouseY : this.mouseUp.mouseY
+      const condition = (lowX <= element.x && element.x <= highX && lowY <= element.y && element.y <= highY)
+      element.selected = condition ? true : false;
+    })
+  }
 
-  public unselectAllElement() {
+  public operateAllElement(selectValue: boolean) {
     _.map(this.umlDiagram.elements, (element: UMLElement) => {
-      element.selected = false;
+      element.selected = selectValue;
     })
   }
 
