@@ -14,11 +14,10 @@
 
 
               <!-- drag hightlight -->
-              <ng-container *ngIf="mouseDown != null && mouseMove != null">
-                <g
-                  [style.transform]=" 'translateX(' + mouseDown.mouseX + 'px)' + 'translateY(' + mouseDown.mouseY + 'px)' ">
-                  <rect [attr.width]="mouseMove.mouseX - mouseDown.mouseX"
-                    [attr.height]="mouseMove.mouseY - mouseDown.mouseY"
+              <ng-container *ngIf="!isDragging && mouseDown != null && mouseMove != null">
+                <g [style.transform]="blueHighlightCSS()">
+                  <rect [attr.width]="(mouseMove.mouseX - mouseDown.mouseX) | absolute"
+                    [attr.height]="(mouseMove.mouseY - mouseDown.mouseY) | absolute"
                     style="fill:#ADD8E6; stroke-width:1; stroke:#78bcd3" />
                 </g>
               </ng-container>

@@ -64,35 +64,67 @@ export class ContentComponent {
   public onMouseMove(event: MouseEvent) {
     const mouseX: number = event.offsetX
     const mouseY: number = event.offsetY
-    // check only if mousedown has x and y values else its regular mouse movement
+    // check if mousedown has x and y values else its regular mouse movement
     if (this.mouseDown != null) {
       this.mouseMove = { mouseX, mouseY }
 
       // check if mousedown is inside one of the selected elements
-      // if so set isdrag = true, then do the following ->
-      // -> dont show blue rect (ngif isdrag),
-      // -> onmouseup update all selected element x and y by the delta value
+      const onSelectElementClickFlag = _.some(this.umlDiagram.elements, (element: UMLElement) => {
+        const condition1 = element.selected == true;
+        const condition2 = (this.mouseDown.mouseX >= element.x &&
+          this.mouseDown.mouseX <= element.x + element.width &&
+          this.mouseDown.mouseY >= element.y &&
+          this.mouseDown.mouseY <= element.y + element.height)
+        return condition1 && condition2;
+      })
+
+      if (onSelectElementClickFlag) {
+        this.isDragging = true;
+        // ON DRAG EVENT
+        _.forEach(this.umlDiagram.elements, (element: UMLElement) => {
+          const deltaX = this.mouseMove.mouseX - this.mouseDown.mouseX
+          const deltaY = this.mouseMove.mouseY - this.mouseDown.mouseY
+          if (element.selected) {
+            element.x += deltaX
+            element.y += deltaY
+          }
+        })
+      }
     }
   }
 
   public onMouseUp(event: MouseEvent) {
+
     const mouseX: number = event.offsetX
     const mouseY: number = event.offsetY
     const ctrlPressed: boolean = event.ctrlKey
     this.mouseUp = { mouseX, mouseY }
 
-    // simple mouse click
-    if (_.isEqual(this.mouseDown, this.mouseUp)) {
-      // SIMPLE CLICK - check if an element has been clicked
-      const elementClicked = this.elementClickChecker(ctrlPressed, mouseX, mouseY)
-      if (!elementClicked) {
-        this.createShape(mouseX, mouseY)
-      }
+    // element drag case
+    if (this.isDragging) {
+      console.log('drag called on mouse up')
+      _.forEach(this.umlDiagram.elements, (element: UMLElement) => {
+        const deltaX = this.mouseUp.mouseX - this.mouseMove.mouseX
+        const deltaY = this.mouseUp.mouseY - this.mouseMove.mouseY
+        if (element.selected) {
+          element.x += deltaX
+          element.y += deltaY
+        }
+      })
     } else {
-      console.log("DRAG");
-      // DRAG - select elements under the hightlight
-      this.selectOnHighlight()
+      // simple mouse click
+      if (_.isEqual(this.mouseDown, this.mouseUp)) {
+        // SIMPLE CLICK - check if an element has been clicked
+        const elementClicked = this.elementClickChecker(ctrlPressed, mouseX, mouseY)
+        if (!elementClicked) {
+          this.createShape(mouseX, mouseY)
+        }
+      } else {
+        // HIGHLIGHT - select elements under the hightlight
+        this.selectOnHighlight()
+      }
     }
+
 
     // reset values
     this.isDragging = false
@@ -161,5 +193,18 @@ export class ContentComponent {
     });
     this.umlDiagram.elements.push(newShape);
   }
+
+
+  public blueHighlightCSS() {
+    if (this.mouseDown === null || this.mouseMove === null) {
+      return ``;
+    }
+    const translateProp = `translateX(${this.mouseDown.mouseX}px) translateY(${this.mouseDown.mouseY}px)`;
+    const scaleXProp = (this.mouseDown.mouseX <= this.mouseMove.mouseX) ? 1 : -1;
+    const scaleYProp = (this.mouseDown.mouseY <= this.mouseMove.mouseY) ? 1 : -1;
+    const scaleProp = `scale(${scaleXProp}, ${scaleYProp})`;
+    return `${translateProp} ${scaleProp} `;
+  }
+
 
 }
