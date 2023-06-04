@@ -204,8 +204,8 @@ export class ContentComponent {
     const newShape: UMLElement = new UMLElement({
       x: mouseX - (UMLElementDimension.WIDTH / 2),
       y: mouseY - (UMLElementDimension.HEIGHT / 2),
-      properties: ["name", "address", "email", "userId", "password", "loginState"],
-      methods: ["verifyLogin()"],
+      // properties: ["name", "address", "email", "userId", "password", "loginState"],
+      // methods: ["verifyLogin()"],
     });
     this.umlDiagram.elements.push(newShape);
   }
