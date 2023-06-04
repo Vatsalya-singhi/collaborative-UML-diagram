@@ -69,27 +69,36 @@ export class ContentComponent {
       this.mouseMove = { mouseX, mouseY }
 
       // check if mousedown is inside one of the selected elements
-      const onSelectElementClickFlag = _.some(this.umlDiagram.elements, (element: UMLElement) => {
-        const condition1 = element.selected == true;
-        const condition2 = (this.mouseDown.mouseX >= element.x &&
-          this.mouseDown.mouseX <= element.x + element.width &&
-          this.mouseDown.mouseY >= element.y &&
-          this.mouseDown.mouseY <= element.y + element.height)
-        return condition1 && condition2;
-      })
+      if (!this.isDragging) {
+        const onSelectElementClickFlag = _.some(this.umlDiagram.elements, (element: UMLElement) => {
+          const condition1 = element.selected == true;
+          const condition2 = (this.mouseDown.mouseX >= element.x &&
+            this.mouseDown.mouseX <= element.x + element.width &&
+            this.mouseDown.mouseY >= element.y &&
+            this.mouseDown.mouseY <= element.y + element.height)
+          return condition1 && condition2;
+        })
+        if (onSelectElementClickFlag) {
+          this.isDragging = true;
+        }
+      }
 
-      if (onSelectElementClickFlag) {
-        this.isDragging = true;
-        // ON DRAG EVENT
+      if (this.isDragging) {
+        // ON DRAG EVENT update x and y coordinates of selected elements
         _.forEach(this.umlDiagram.elements, (element: UMLElement) => {
-          const deltaX = this.mouseMove.mouseX - this.mouseDown.mouseX
-          const deltaY = this.mouseMove.mouseY - this.mouseDown.mouseY
           if (element.selected) {
+            const deltaX = this.mouseMove.mouseX - this.mouseDown.mouseX
+            const deltaY = this.mouseMove.mouseY - this.mouseDown.mouseY
             element.x += deltaX
             element.y += deltaY
           }
         })
+
+        this.mouseDown.mouseX = this.mouseMove.mouseX;
+        this.mouseDown.mouseY = this.mouseMove.mouseY;
       }
+    } else {
+      // regular mouse move so ignore
     }
   }
 
