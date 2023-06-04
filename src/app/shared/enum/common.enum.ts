@@ -9,11 +9,13 @@ export enum UMLDiagramType {
 
 export enum UMLElementType {
   CLASS = "CLASS",
-  COMPONENT = "COMPONENT",
-  DEPLOYMENT = "DEPLOYMENT",
-  OBJECT = "OBJECT",
-  STATE = "STATE",
-  ACTIVITY = "ACTIVITY",
+  ABSTRACT = "ABSTRACT",
+  INTERFACE = "INTERFACE",
+  // COMPONENT = "COMPONENT",
+  // DEPLOYMENT = "DEPLOYMENT",
+  // OBJECT = "OBJECT",
+  // STATE = "STATE",
+  // ACTIVITY = "ACTIVITY",
 }
 
 export enum UMLElementVisibilityType {

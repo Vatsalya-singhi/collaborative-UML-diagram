@@ -1,5 +1,5 @@
 import { Component, HostListener } from '@angular/core';
-import { UMLElementDimension } from 'src/app/shared/enum/common.enum';
+import { UMLElementDimension, UMLElementType } from 'src/app/shared/enum/common.enum';
 import { UMLDiagram, UMLElement } from 'src/app/shared/model/common.model';
 
 import * as _ from "lodash";
@@ -49,6 +49,11 @@ export class ContentComponent {
   public ctrlAllHandler(event: KeyboardEvent) {
     event.preventDefault();
     this.operateAllElement(true);
+  }
+
+  @HostListener('document:keydown.delete', ['$event'])
+  public deleteHandler(event: KeyboardEvent) {
+    _.remove(this.umlDiagram.elements, (element: UMLElement) => element.selected)
   }
 
   /**
@@ -199,6 +204,8 @@ export class ContentComponent {
     const newShape: UMLElement = new UMLElement({
       x: mouseX - (UMLElementDimension.WIDTH / 2),
       y: mouseY - (UMLElementDimension.HEIGHT / 2),
+      properties: ["name", "address", "email", "userId", "password", "loginState"],
+      methods: ["verifyLogin()"],
     });
     this.umlDiagram.elements.push(newShape);
   }
@@ -216,4 +223,27 @@ export class ContentComponent {
   }
 
 
+  public isAbstract(item: UMLElement) {
+    return item.type === UMLElementType.ABSTRACT;
+  }
+
+  public isInterface(item: UMLElement) {
+    return item.type === UMLElementType.INTERFACE;
+  }
+
+  public toggleShowProperties(index: number) {
+    this.umlDiagram.elements[index].showProperties = !this.umlDiagram.elements[index].showProperties;
+  }
+
+  public toggleShowMethods(index: number) {
+    this.umlDiagram.elements[index].showMethods = !this.umlDiagram.elements[index].showMethods;
+  }
+
+  public calculatePropertyTransform(pi: number) {
+    return `translate(25 ${72 + (16 * pi)})`
+  }
+
+  public calculateMethodTransform(mi: number) {
+    return `translate(25 ${188 + (16 * mi)})`
+  }
 }

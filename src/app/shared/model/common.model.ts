@@ -49,7 +49,7 @@ export class UMLElement {
     this.selected = obj.selected ?? false;
   }
   // name: The name or identifier of the element(e.g., "customer", "employee", "account").
-  // type: The type of the element(e.g., "class", "interface", "actor").
+  // type: The type of the element(e.g., "class", "interface", "abstract").
   // visibility: The visibility level of the element(e.g., "public", "private", "protected").
   // properties: An array of properties associated with the element(e.g., ["id", "name", "age"]).
   // showProperties: show/hide properties
