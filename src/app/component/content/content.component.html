@@ -13,7 +13,7 @@
             <g style="box-sizing:initial;">
 
 
-              <!-- drag hightlight -->
+              <!-- DRAG HIGHLIGHT -->
               <ng-container *ngIf="!isDragging && mouseDown != null && mouseMove != null">
                 <g [style.transform]="blueHighlightCSS()">
                   <rect [attr.width]="(mouseMove.mouseX - mouseDown.mouseX) | absolute"
@@ -23,6 +23,7 @@
               </ng-container>
 
 
+              <!-- LIST OF NODES -->
               <ng-container *ngFor="let item of umlDiagram.elements">
                 <!-- UML CLASS DIAGRAM NODE -->
                 <g class="uml-node" [attr.data-selected]="item.selected"
