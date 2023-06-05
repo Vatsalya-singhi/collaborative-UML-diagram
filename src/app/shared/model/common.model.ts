@@ -1,4 +1,4 @@
-import { UMLDiagramType, UMLElementDimension, UMLElementType, UMLElementVisibilityType, UMLMultiplicityType, UMLRelationshipType } from "../enum/common.enum";
+import { CommonValues, UMLDiagramType, UMLElementDimension, UMLElementType, UMLElementVisibilityType, UMLMultiplicityType, UMLRelationshipType } from "../enum/common.enum";
 
 // UMLDiagram class representing the UML diagram
 export class UMLDiagram {
@@ -45,9 +45,73 @@ export class UMLElement {
     this.x = obj.x ?? 0;
     this.y = obj.y ?? 0;
     this.width = obj.width ?? UMLElementDimension.WIDTH;
-    this.height = obj.height ?? UMLElementDimension.HEIGHT;
+    this.height = this.calcTotalHeight ?? UMLElementDimension.HEIGHT;
     this.selected = obj.selected ?? false;
   }
+
+
+  public toggleShowProperties() {
+    this.showProperties = !this.showProperties;
+  }
+
+  public toggleShowMethods() {
+    this.showMethods = !this.showMethods;
+  }
+
+  get propertyHeaderTransform() {
+    const nodeHeaderHeight = CommonValues.NODE_HEADER_HEIGHT; // node header g tag
+    const lineBreakRectHeight = CommonValues.LINE_BREAK; // line break rect tag
+    return nodeHeaderHeight + lineBreakRectHeight;
+  }
+
+  get propertyBodyYCoordinate() {
+    const currentHeight = this.propertyHeaderTransform;
+    const propertyHeaderHeight = CommonValues.HEADER_HEIGHT; // Attribute Row g tag
+    return currentHeight + propertyHeaderHeight;
+  }
+
+  get methodHeaderTransform() {
+    const currentHeight = this.propertyBodyYCoordinate;
+    const propertyParentHeight = this.calPropertyParentHeight;
+    return currentHeight + propertyParentHeight;
+  }
+
+  get methodBodyYCoordinate() {
+    const currentHeight = this.methodHeaderTransform;
+    const methodHeaderHeight = CommonValues.HEADER_HEIGHT; // Operation Row g tag
+    return currentHeight + methodHeaderHeight;
+  }
+
+  get lastRowYCoordinate() {
+    const currentHeight = this.methodBodyYCoordinate;
+    const methodParentHeight = this.calMethodParentHeight;
+    return currentHeight + methodParentHeight;
+  }
+
+  get calcTotalHeight() {
+    const currentHeight = this.lastRowYCoordinate;
+    const buffer = CommonValues.BUFFER_HEIGHT;
+    return currentHeight + buffer;
+  }
+
+  get calPropertyParentHeight() {
+    const propertyHeight = this.showProperties ? CommonValues.ROW_HEIGHT * this.properties.length : 0;
+    return propertyHeight;
+  }
+
+  get calMethodParentHeight() {
+    const methodHeight = this.showMethods ? CommonValues.ROW_HEIGHT * this.methods.length : 0;
+    return methodHeight;
+  }
+
+  get isAbstract() {
+    return this.type === UMLElementType.ABSTRACT;
+  }
+
+  get isInterface() {
+    return this.type === UMLElementType.INTERFACE;
+  }
+
   // name: The name or identifier of the element(e.g., "customer", "employee", "account").
   // type: The type of the element(e.g., "class", "interface", "abstract").
   // visibility: The visibility level of the element(e.g., "public", "private", "protected").

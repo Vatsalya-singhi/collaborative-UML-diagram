@@ -29,6 +29,14 @@ export enum UMLElementDimension {
   HEIGHT = 102,
 }
 
+export enum CommonValues {
+  ROW_HEIGHT = 16,
+  HEADER_HEIGHT = 20,
+  BUFFER_HEIGHT = 8,
+  LINE_BREAK = 2,
+  NODE_HEADER_HEIGHT = 50,
+}
+
 export enum UMLRelationshipType {
   ASSOCIATION = "ASSOCIATION",
   INHERITANCE = "INHERITANCE",

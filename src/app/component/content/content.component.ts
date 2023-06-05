@@ -1,5 +1,5 @@
 import { Component, HostListener } from '@angular/core';
-import { UMLElementDimension, UMLElementType } from 'src/app/shared/enum/common.enum';
+import { CommonValues, UMLElementDimension, UMLElementType } from 'src/app/shared/enum/common.enum';
 import { UMLDiagram, UMLElement } from 'src/app/shared/model/common.model';
 
 import * as _ from "lodash";
@@ -12,15 +12,13 @@ import * as _ from "lodash";
 export class ContentComponent {
 
   public umlDiagram: UMLDiagram;
-
-  // TEST VARS
   public mouseDown: { mouseX: number, mouseY: number } = null as any;
   public mouseMove: { mouseX: number, mouseY: number } = null as any;
   public mouseUp: { mouseX: number, mouseY: number } = null as any;
-
   public isDragging: boolean = false;
-  public dragStartX: number = 0;
-  public dragStartY: number = 0;
+
+  // TEST VARS
+  public ignoreMouseClick: boolean = false;
 
   constructor() {
     this.umlDiagram = new UMLDiagram();
@@ -116,7 +114,7 @@ export class ContentComponent {
 
     // element drag case
     if (this.isDragging) {
-      console.log('drag called on mouse up')
+      // console.log('drag called on mouse up')
       _.forEach(this.umlDiagram.elements, (element: UMLElement) => {
         const deltaX = this.mouseUp.mouseX - this.mouseMove.mouseX
         const deltaY = this.mouseUp.mouseY - this.mouseMove.mouseY
@@ -126,16 +124,21 @@ export class ContentComponent {
         }
       })
     } else {
-      // simple mouse click
-      if (_.isEqual(this.mouseDown, this.mouseUp)) {
-        // SIMPLE CLICK - check if an element has been clicked
-        const elementClicked = this.elementClickChecker(ctrlPressed, mouseX, mouseY)
-        if (!elementClicked) {
-          this.createShape(mouseX, mouseY)
+      // ignore if mouse click is on toggle, add, remove buttons
+      if (!this.ignoreMouseClick) {
+        // simple mouse click
+        if (_.isEqual(this.mouseDown, this.mouseUp)) {
+          // SIMPLE CLICK - check if an element has been clicked
+          const elementClicked = this.elementClickChecker(ctrlPressed, mouseX, mouseY)
+          if (!elementClicked) {
+            this.createShape(mouseX, mouseY)
+          }
+        } else {
+          // HIGHLIGHT - select elements under the hightlight
+          this.selectOnHighlight()
         }
       } else {
-        // HIGHLIGHT - select elements under the hightlight
-        this.selectOnHighlight()
+        // console.log("mouse click on toggle/add/remove buttons");
       }
     }
 
@@ -204,8 +207,8 @@ export class ContentComponent {
     const newShape: UMLElement = new UMLElement({
       x: mouseX - (UMLElementDimension.WIDTH / 2),
       y: mouseY - (UMLElementDimension.HEIGHT / 2),
-      // properties: ["name", "address", "email", "userId", "password", "loginState"],
-      // methods: ["verifyLogin()"],
+      properties: ["name", "address", "email", "userId", "password", "loginState"],
+      methods: ["verifyLogin()"],
     });
     this.umlDiagram.elements.push(newShape);
   }
@@ -223,27 +226,16 @@ export class ContentComponent {
   }
 
 
-  public isAbstract(item: UMLElement) {
-    return item.type === UMLElementType.ABSTRACT;
+
+  public calculatePropertyTransform(item: UMLElement, pi: number) {
+    return `translate(25 ${item.propertyBodyYCoordinate + (CommonValues.ROW_HEIGHT * pi)})`
   }
 
-  public isInterface(item: UMLElement) {
-    return item.type === UMLElementType.INTERFACE;
+  public calculateMethodTransform(item: UMLElement, mi: number) {
+    return `translate(25 ${item.methodBodyYCoordinate + (CommonValues.ROW_HEIGHT * mi)})`
   }
 
-  public toggleShowProperties(index: number) {
-    this.umlDiagram.elements[index].showProperties = !this.umlDiagram.elements[index].showProperties;
-  }
-
-  public toggleShowMethods(index: number) {
-    this.umlDiagram.elements[index].showMethods = !this.umlDiagram.elements[index].showMethods;
-  }
-
-  public calculatePropertyTransform(pi: number) {
-    return `translate(25 ${72 + (16 * pi)})`
-  }
-
-  public calculateMethodTransform(mi: number) {
-    return `translate(25 ${188 + (16 * mi)})`
+  public setIgnoreMouseClick(value: boolean) {
+    this.ignoreMouseClick = value;
   }
 }
