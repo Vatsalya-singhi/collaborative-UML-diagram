@@ -33,6 +33,8 @@ export class UMLElement {
   height: UMLElementDimension;
   selected: boolean;
 
+  showNodeNameInput: boolean;
+
   constructor(obj: any = {}) {
     this.id = obj.id ?? crypto.randomUUID();
     this.name = obj.name ?? "USER";
@@ -47,6 +49,16 @@ export class UMLElement {
     this.width = obj.width ?? UMLElementDimension.WIDTH;
     this.height = this.calcTotalHeight ?? UMLElementDimension.HEIGHT;
     this.selected = obj.selected ?? false;
+
+    this.showNodeNameInput = obj.showNodeNameInput ?? false;
+  }
+
+  public toggleNodeNameInput() {
+    this.showNodeNameInput = !this.showNodeNameInput;
+  }
+
+  public updateNodeName($event: any) {
+    this.name = $event.target.value;
   }
 
 

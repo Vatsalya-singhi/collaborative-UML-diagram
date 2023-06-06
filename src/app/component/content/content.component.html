@@ -37,10 +37,20 @@
 
 
                   <!-- HEADING -->
-                  <g transform="translate(0 0)">
-                    <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
-                      text-decoration="none" text-anchor="middle" fill="rgb(255,255,255)" fill-opacity="1"
-                      dy="0.9166666666666666em" transform="translate(62.5 18)">User</text>
+                  <g transform="translate(0 0)" (dblclick)="!item.showNodeNameInput && item.toggleNodeNameInput();"
+                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+
+                    <text *ngIf="!item.showNodeNameInput" font-family="'Arial'" font-size="12px" font-style="normal"
+                      font-weight="normal" text-decoration="none" text-anchor="middle" fill="rgb(255,255,255)"
+                      cursor="pointer" fill-opacity="1" dy="0.9166666666666666em" transform="translate(62.5 18)">
+                      {{item.name}}
+                    </text>
+
+                    <foreignObject *ngIf="item.showNodeNameInput" transform="translate(5 18)">
+                      <input class="editable-node-input" type="text" [value]="item.name"
+                        (keyup.enter)="item.updateNodeName($event); item.toggleNodeNameInput();"
+                        (keydown.esc)="item.showNodeNameInput = false;" (blur)="item.showNodeNameInput = false;">
+                    </foreignObject>
                   </g>
 
 
