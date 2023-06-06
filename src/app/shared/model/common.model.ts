@@ -34,6 +34,8 @@ export class UMLElement {
   selected: boolean;
 
   showNodeNameInput: boolean;
+  showPropertyInput: boolean;
+  showMethodInput: boolean;
 
   constructor(obj: any = {}) {
     this.id = obj.id ?? crypto.randomUUID();
@@ -51,6 +53,8 @@ export class UMLElement {
     this.selected = obj.selected ?? false;
 
     this.showNodeNameInput = obj.showNodeNameInput ?? false;
+    this.showPropertyInput = obj.showPropertyInput ?? false;
+    this.showMethodInput = obj.showMethodInput ?? false;
   }
 
   public toggleNodeNameInput() {
@@ -59,6 +63,28 @@ export class UMLElement {
 
   public updateNodeName($event: any) {
     this.name = $event.target.value;
+  }
+
+  public togglePropertyInput() {
+    this.showPropertyInput = !this.showPropertyInput;
+  }
+
+  public insertProperty($event: any) {
+    const value: string = $event.target.value;
+    if (value.length > 0) {
+      this.properties.push(value);
+    }
+  }
+
+  public toggleMethodInput() {
+    this.showMethodInput = !this.showMethodInput;
+  }
+
+  public insertMethod($event: any) {
+    const value: string = $event.target.value;
+    if (value.length > 0) {
+      this.methods.push(value);
+    }
   }
 
 
@@ -108,12 +134,14 @@ export class UMLElement {
 
   get calPropertyParentHeight() {
     const propertyHeight = this.showProperties ? CommonValues.ROW_HEIGHT * this.properties.length : 0;
-    return propertyHeight;
+    const inputBuffer = this.showPropertyInput ? CommonValues.INPUT_HEIGHT : 0;
+    return propertyHeight + inputBuffer;
   }
 
   get calMethodParentHeight() {
     const methodHeight = this.showMethods ? CommonValues.ROW_HEIGHT * this.methods.length : 0;
-    return methodHeight;
+    const inputBuffer = this.showMethodInput ? CommonValues.INPUT_HEIGHT : 0;
+    return methodHeight + inputBuffer;
   }
 
   get isAbstract() {

@@ -31,6 +31,7 @@ export enum UMLElementDimension {
 
 export enum CommonValues {
   ROW_HEIGHT = 16,
+  INPUT_HEIGHT = 18,
   HEADER_HEIGHT = 20,
   BUFFER_HEIGHT = 8,
   LINE_BREAK = 2,

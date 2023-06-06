@@ -201,6 +201,7 @@ export class ContentComponent {
     _.map(this.umlDiagram.elements, (element: UMLElement) => {
       element.selected = selectValue;
       element.showNodeNameInput = false;
+      element.showPropertyInput = false;
     })
   }
 
@@ -226,12 +227,12 @@ export class ContentComponent {
     return `${translateProp} ${scaleProp} `;
   }
 
-  public calculatePropertyTransform(item: UMLElement, pi: number) {
-    return `translate(25 ${item.propertyBodyYCoordinate + (CommonValues.ROW_HEIGHT * pi)})`
+  public calculatePropertyTransform(item: UMLElement, pi: number, overridetranslateX: number = null as any) {
+    return `translate(${overridetranslateX ?? 25} ${item.propertyBodyYCoordinate + (CommonValues.ROW_HEIGHT * pi)})`
   }
 
-  public calculateMethodTransform(item: UMLElement, mi: number) {
-    return `translate(25 ${item.methodBodyYCoordinate + (CommonValues.ROW_HEIGHT * mi)})`
+  public calculateMethodTransform(item: UMLElement, mi: number, overridetranslateX: number = null as any) {
+    return `translate(${overridetranslateX ?? 25} ${item.methodBodyYCoordinate + (CommonValues.ROW_HEIGHT * mi)})`
   }
 
   public setIgnoreMouseClick(value: boolean) {

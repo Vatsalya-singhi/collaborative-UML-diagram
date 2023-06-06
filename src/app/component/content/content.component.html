@@ -90,7 +90,9 @@
                       </polygon>
                     </g>
                     <!-- ADD button -->
-                    <g class="uml-button" cursor="pointer">
+                    <g class="uml-button" cursor="pointer"
+                      (click)="!item.showPropertyInput && item.togglePropertyInput();"
+                      (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
                       <rect fill="rgb(96,125,139)" fill-opacity="1" x="88px" y="2px" width="16px" height="16px"></rect>
                       <path fill="white"
                         d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-4v4h-2v-4h-4v-2h4v-4h2v4h4V25.5z"
@@ -127,7 +129,15 @@
                       </g>
                     </ng-container>
                   </ng-container>
-
+                  <!-- ADD PROPERTY INPUT -->
+                  <g (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <foreignObject *ngIf="item.showPropertyInput"
+                      [attr.transform]="calculatePropertyTransform(item, item.properties.length, 3)">
+                      <input class="editable-node-input" type="text" value="" [autofocus]="item.showPropertyInput"
+                        (keyup.enter)="item.insertProperty($event); item.togglePropertyInput();"
+                        (keydown.esc)="item.showPropertyInput = false;" (blur)="item.showPropertyInput = false;">
+                    </foreignObject>
+                  </g>
 
                   <!--  -->
                   <!--  -->
@@ -149,7 +159,8 @@
                       </polygon>
                     </g>
                     <!-- ADD BUTTON -->
-                    <g class="uml-button" cursor="pointer">
+                    <g class="uml-button" cursor="pointer" (click)="!item.showMethodInput && item.toggleMethodInput();"
+                      (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
                       <rect fill="rgb(96,125,139)" fill-opacity="1" x="88px" y="2px" width="16px" height="16px"></rect>
                       <path fill="white"
                         d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-4v4h-2v-4h-4v-2h4v-4h2v4h4V25.5z"
@@ -184,6 +195,15 @@
                       </g>
                     </ng-container>
                   </ng-container>
+                  <!-- ADD METHOD INPUT -->
+                  <g (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <foreignObject *ngIf="item.showMethodInput"
+                      [attr.transform]="calculateMethodTransform(item, item.methods.length, 3)">
+                      <input class="editable-node-input" type="text" value="" [autofocus]="item.showMethodInput"
+                        (keyup.enter)="item.insertMethod($event); item.toggleMethodInput();"
+                        (keydown.esc)="item.showMethodInput = false;" (blur)="item.showMethodInput = false;">
+                    </foreignObject>
+                  </g>
 
                   <!--  -->
                   <!--  -->
