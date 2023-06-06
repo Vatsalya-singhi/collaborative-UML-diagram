@@ -91,7 +91,7 @@
                     </g>
                     <!-- ADD button -->
                     <g class="uml-button" cursor="pointer"
-                      (click)="!item.showPropertyInput && item.togglePropertyInput();"
+                      (click)="!item.showPropertyInput && (item.showProperties = true) && item.togglePropertyInput();"
                       (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
                       <rect fill="rgb(96,125,139)" fill-opacity="1" x="88px" y="2px" width="16px" height="16px"></rect>
                       <path fill="white"
@@ -159,7 +159,8 @@
                       </polygon>
                     </g>
                     <!-- ADD BUTTON -->
-                    <g class="uml-button" cursor="pointer" (click)="!item.showMethodInput && item.toggleMethodInput();"
+                    <g class="uml-button" cursor="pointer"
+                      (click)="!item.showMethodInput  && (item.showMethods = true) && item.toggleMethodInput();"
                       (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
                       <rect fill="rgb(96,125,139)" fill-opacity="1" x="88px" y="2px" width="16px" height="16px"></rect>
                       <path fill="white"
