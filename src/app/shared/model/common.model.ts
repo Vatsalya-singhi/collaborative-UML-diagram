@@ -1,4 +1,5 @@
 import { CommonValues, UMLDiagramType, UMLElementDimension, UMLElementType, UMLElementVisibilityType, UMLMultiplicityType, UMLRelationshipType } from "../enum/common.enum";
+import * as _ from 'lodash';
 
 // UMLDiagram class representing the UML diagram
 export class UMLDiagram {
@@ -37,6 +38,9 @@ export class UMLElement {
   showPropertyInput: boolean;
   showMethodInput: boolean;
 
+  activeProperty: number;
+  activeMethod: number;
+
   constructor(obj: any = {}) {
     this.id = obj.id ?? crypto.randomUUID();
     this.name = obj.name ?? "USER";
@@ -55,6 +59,9 @@ export class UMLElement {
     this.showNodeNameInput = obj.showNodeNameInput ?? false;
     this.showPropertyInput = obj.showPropertyInput ?? false;
     this.showMethodInput = obj.showMethodInput ?? false;
+
+    this.activeProperty = obj.activeProperty ?? null as any;
+    this.activeMethod = obj.activeMethod ?? null as any;
   }
 
   public toggleNodeNameInput() {
@@ -76,6 +83,19 @@ export class UMLElement {
     }
   }
 
+  public deleteProperty() {
+    this.properties.splice(this.activeProperty, 1);
+    this.setActiveProperty(null as any);
+  }
+
+  public setActiveProperty(value: number) {
+    if (this.activeProperty === value) {
+      this.activeProperty = null as any;
+    } else {
+      this.activeProperty = value;
+    }
+  }
+
   public toggleMethodInput() {
     this.showMethodInput = !this.showMethodInput;
   }
@@ -84,6 +104,19 @@ export class UMLElement {
     const value: string = $event.target.value;
     if (value.length > 0) {
       this.methods.push(value);
+    }
+  }
+
+  public deleteMethod() {
+    this.methods.splice(this.activeMethod, 1);
+    this.setActiveMethod(null as any);
+  }
+
+  public setActiveMethod(value: number) {
+    if (this.activeMethod === value) {
+      this.activeMethod = null as any;
+    } else {
+      this.activeMethod = value;
     }
   }
 

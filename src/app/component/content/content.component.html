@@ -99,12 +99,13 @@
                         transform="matrix(0.8 0 0 0.8 89 -10)"></path>
                     </g>
                     <!-- REMOVE button -->
-                    <g class="uml-button disabled" cursor="pointer">
+                    <g class="uml-button" cursor="pointer"
+                      (click)="(item.activeProperty != null) && item.deleteProperty();"
+                      (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
                       <rect fill="rgb(96,125,139)" fill-opacity="1" x="106px" y="2px" width="16px" height="16px"></rect>
-                      <path fill="white" fill-opacity="0.5"
+                      <path fill="white" [attr.fill-opacity]="(item.activeProperty === null) ? 0.5 : 1"
                         d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-10v-2h10V25.5z"
                         transform="matrix(0.8 0 0 0.8 107 -10)">
-                        <!-- change fill opacity based on field selection -->
                       </path>
                     </g>
                   </g>
@@ -122,7 +123,16 @@
                   <!-- BODY CONTENT -->
                   <ng-container *ngIf="item.showProperties">
                     <ng-container *ngFor="let property of item.properties; let pi = index;">
-                      <g [attr.transform]="calculatePropertyTransform(item, pi)">
+
+                      <!-- BLOCK HIGHTLIGHT CASE -->
+                      <g *ngIf="item.activeProperty == pi" [attr.transform]="calculatePropertyTransform(item, pi, 1)">
+                        <rect fill="rgb(163,241,187)" stroke="none" fill-opacity="1" y="0" width="123" height="16"
+                          rx="0" x="0" ry="0"></rect>
+                      </g>
+
+                      <g cursor="pointer" [attr.transform]="calculatePropertyTransform(item, pi)"
+                        (click)="item.setActiveProperty(pi)" (mouseenter)="setIgnoreMouseClick(true)"
+                        (mouseleave)="setIgnoreMouseClick(false)">
                         <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
                           text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1"
                           dy="0.9166666666666666em" transform="translate(0 1)">{{property}}</text>
@@ -168,9 +178,10 @@
                         transform="matrix(0.8 0 0 0.8 89 -10)"></path>
                     </g>
                     <!-- REMOVE BUTTON -->
-                    <g class="uml-button disabled" cursor="pointer">
+                    <g class="uml-button" cursor="pointer" (click)="(item.activeMethod != null) && item.deleteMethod();"
+                      (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
                       <rect fill="rgb(96,125,139)" fill-opacity="1" x="106px" y="2px" width="16px" height="16px"></rect>
-                      <path fill="white" fill-opacity="0.5"
+                      <path fill="white" [attr.fill-opacity]="(item.activeMethod === null) ? 0.5 : 1"
                         d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-10v-2h10V25.5z"
                         transform="matrix(0.8 0 0 0.8 107 -10)"></path>
                     </g>
@@ -189,7 +200,16 @@
                   <!-- BODY CONTENT -->
                   <ng-container *ngIf="item.showMethods">
                     <ng-container *ngFor="let method of item.methods; let mi = index;">
-                      <g [attr.transform]="calculateMethodTransform(item, mi)">
+
+                      <!-- BLOCK HIGHTLIGHT CASE -->
+                      <g *ngIf="item.activeMethod == mi" [attr.transform]="calculateMethodTransform(item, mi, 1)">
+                        <rect fill="rgb(163,241,187)" stroke="none" fill-opacity="1" y="0" width="123" height="16"
+                          rx="0" x="0" ry="0"></rect>
+                      </g>
+
+                      <g cursor="pointer" [attr.transform]="calculateMethodTransform(item, mi)"
+                        (click)="item.setActiveMethod(mi)" (mouseenter)="setIgnoreMouseClick(true)"
+                        (mouseleave)="setIgnoreMouseClick(false)">
                         <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
                           text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1"
                           dy="0.9166666666666666em" transform="translate(0 1)">{{method}}</text>

@@ -228,11 +228,11 @@ export class ContentComponent {
   }
 
   public calculatePropertyTransform(item: UMLElement, pi: number, overridetranslateX: number = null as any) {
-    return `translate(${overridetranslateX ?? 25} ${item.propertyBodyYCoordinate + (CommonValues.ROW_HEIGHT * pi)})`
+    return `translate(${overridetranslateX ?? 25} ${item.propertyBodyYCoordinate + (CommonValues.ROW_HEIGHT * pi)})`;
   }
 
   public calculateMethodTransform(item: UMLElement, mi: number, overridetranslateX: number = null as any) {
-    return `translate(${overridetranslateX ?? 25} ${item.methodBodyYCoordinate + (CommonValues.ROW_HEIGHT * mi)})`
+    return `translate(${overridetranslateX ?? 25} ${item.methodBodyYCoordinate + (CommonValues.ROW_HEIGHT * mi)})`;
   }
 
   public setIgnoreMouseClick(value: boolean) {
