@@ -238,9 +238,4 @@ export class ContentComponent {
     this.ignoreMouseClick = value;
   }
 
-  // public updateNodeName($event: any, index: number) {
-  //   this.umlDiagram.elements[index].name = $event.target.value;
-  // }
-
-
 }
