@@ -14,12 +14,14 @@ const routes: Routes = [
   },
   {
     path: "",
-    redirectTo: "/editor",
+    // redirectTo: "/editor",
+    redirectTo: "/test",
     pathMatch: "full",
   },
   {
     path: "**",
-    redirectTo: "/editor",
+    // redirectTo: "/editor",
+    redirectTo: "/test",
   },
 ];
 

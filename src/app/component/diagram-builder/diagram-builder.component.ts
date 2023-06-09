@@ -1,4 +1,5 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
+import { AStarService } from 'src/app/shared/path-finder-algo/a-star.service';
 
 @Component({
   selector: 'app-diagram-builder',
@@ -14,6 +15,11 @@ export class DiagramBuilderComponent {
   public dragStartX: number = 0;
   public dragStartY: number = 0;
   public isDragging: boolean = false;
+
+
+  constructor(public astar: AStarService) {
+
+  }
 
   public createShape(shapeType: string, x: number, y: number): void {
     const shape = {

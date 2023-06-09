@@ -1,3 +1,30 @@
 #svgContainer {
   background: aliceblue;
 }
+
+.row {
+  width: 100%;
+  display: flex;
+}
+
+.col {
+  width: 5px;
+  height: 5px;
+  border: 1px solid black;
+}
+
+.wall {
+  background: black;
+}
+
+.startNode {
+  background-color: green;
+}
+
+.endNode {
+  background-color: green;
+}
+
+.pathNode {
+  background-color: red;
+}
