@@ -10,7 +10,7 @@ export class UMLDiagram {
   layout: DiagramLayout;
 
   constructor(obj: any = {}) {
-    this.name = obj.name ?? "DEMO DIAGRAM";
+    this.name = obj.name ?? "Collaborative UML Editor Demo";
     this.type = obj.type ?? UMLDiagramType.CLASS;
     this.elements = obj.elements ?? [] as UMLElement[];
     this.relationships = obj.relationships ?? [] as UMLRelationship[];
@@ -214,6 +214,10 @@ export class UMLElement {
 
 // UMLRelationship class representing the relationships between elements in the UML diagram
 export class UMLRelationship {
+  id: number;
+  selected: boolean;
+  // path: any[] = []; // path calculation
+
   type: UMLRelationshipType;
   sourceElement: string;
   targetElement: string;
@@ -221,6 +225,9 @@ export class UMLRelationship {
   role: string;
 
   constructor(obj: any = {}) {
+    this.id = obj.id ?? crypto.randomUUID();
+    this.selected = obj.selected ?? false;
+
     this.type = obj.type ?? UMLRelationshipType.ASSOCIATION;
     this.sourceElement = obj.sourceElement ?? null;
     this.targetElement = obj.targetElement ?? null;

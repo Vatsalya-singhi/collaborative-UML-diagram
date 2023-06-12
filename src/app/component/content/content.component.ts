@@ -260,7 +260,7 @@ export class ContentComponent {
     }
   }
 
-  
+
 
 
   public blueHighlightCSS() {
@@ -317,5 +317,15 @@ export class ContentComponent {
   public calcAssociation(x: number, y: number) {
     return `matrix(1.3221601489757915 0 0 1.3221601489757915 ${x + 64} ${y - 43})`;
   }
+
+  public onRelationBtnClick() {
+    // get select element
+    // on next mouse click check if it is on a DIFFERENT element
+    // if yes create and push new UML relationship
+    // if not reset the variables
+    // run for loop on relationships and create path between start and end central points
+    // on escape key press reset variables
+  }
+
 
 }
