@@ -25,7 +25,7 @@ export class NodeItem {
     this.h = 0;
 
     // for test only
-    if (Math.random() < 0.0) {
+    if (Math.random() < 0.2) {
       this.wall = true;
     }
 

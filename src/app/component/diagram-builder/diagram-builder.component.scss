@@ -8,9 +8,10 @@
 }
 
 .col {
-  width: 5px;
-  height: 5px;
-  border: 1px solid black;
+  width: 1px;
+  height: 1px;
+  background: white;
+  // border: 1px solid black;
 }
 
 .wall {
@@ -18,13 +19,13 @@
 }
 
 .startNode {
-  background-color: green;
+  background: green;
 }
 
 .endNode {
-  background-color: green;
+  background: green;
 }
 
 .pathNode {
-  background-color: red;
+  background: red;
 }

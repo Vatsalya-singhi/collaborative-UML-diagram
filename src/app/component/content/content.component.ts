@@ -1,7 +1,6 @@
 import { Component, HostListener } from '@angular/core';
 import { CommonValues, UMLElementDimension, UMLElementType } from 'src/app/shared/enum/common.enum';
 import { UMLDiagram, UMLElement } from 'src/app/shared/model/common.model';
-
 import * as _ from "lodash";
 
 @Component({
@@ -12,6 +11,7 @@ import * as _ from "lodash";
 export class ContentComponent {
 
   public umlDiagram: UMLDiagram;
+
   public mouseDown: { mouseX: number, mouseY: number } = null as any;
   public mouseMove: { mouseX: number, mouseY: number } = null as any;
   public mouseUp: { mouseX: number, mouseY: number } = null as any;
@@ -19,6 +19,8 @@ export class ContentComponent {
 
   // TEST VARS
   public ignoreMouseClick: boolean = false;
+
+  public selectedList: UMLElement[] = [] as any;
 
   constructor() {
     this.umlDiagram = new UMLDiagram();
@@ -28,7 +30,13 @@ export class ContentComponent {
    * LIFECYCLE FUNCTIONS
   */
 
-  public ngOnInit(): void { }
+  public ngOnInit(): void {
+    // const svgElement = document.getElementById("svg");
+    // if (svgElement) {
+    //   console.log("clientHeight=>", svgElement?.clientHeight);
+    //   console.log("clientWidth=>", svgElement?.clientWidth);
+    // }
+  }
 
   public ngOnDestroy(): void { }
 
@@ -40,18 +48,25 @@ export class ContentComponent {
   @HostListener('document:keydown.escape', ['$event'])
   public escapeKeyHandler(event: KeyboardEvent) {
     event.preventDefault();
+    // unselect all elements
     this.operateAllElement(false);
+    // update selectedList
+    this.calcSelectedNodeList();
   }
 
   @HostListener('document:keydown.control.a', ['$event'])
   public ctrlAllHandler(event: KeyboardEvent) {
     event.preventDefault();
     this.operateAllElement(true);
+    // update selectedList
+    this.calcSelectedNodeList();
   }
 
   @HostListener('document:keydown.delete', ['$event'])
   public deleteHandler(event: KeyboardEvent) {
     _.remove(this.umlDiagram.elements, (element: UMLElement) => element.selected)
+    // update selectedList
+    this.calcSelectedNodeList();
   }
 
   /**
@@ -140,6 +155,9 @@ export class ContentComponent {
       } else {
         // console.log("mouse click on toggle/add/remove buttons");
       }
+
+      // update selectedList
+      this.calcSelectedNodeList();
     }
 
 
@@ -198,7 +216,7 @@ export class ContentComponent {
   }
 
   public operateAllElement(selectValue: boolean) {
-    _.map(this.umlDiagram.elements, (element: UMLElement) => {
+    _.forEach(this.umlDiagram.elements, (element: UMLElement) => {
       element.selected = selectValue;
       element.showNodeNameInput = false;
       element.showPropertyInput = false;
@@ -214,6 +232,34 @@ export class ContentComponent {
     });
     this.umlDiagram.elements.push(newShape);
   }
+
+
+  public calcSelectedNodeList() {
+    this.selectedList = _.filter(this.umlDiagram.elements, (element: UMLElement) => element.selected);
+  }
+
+
+  public toggleInterface(item: UMLElement) {
+    const index = _.findIndex(this.umlDiagram.elements, (element: UMLElement) => element.id === item.id);
+    if (this.umlDiagram.elements[index].type == UMLElementType.CLASS
+      || this.umlDiagram.elements[index].type == UMLElementType.ABSTRACT) {
+      this.umlDiagram.elements[index].type = UMLElementType.INTERFACE;
+    }
+    else {
+      this.umlDiagram.elements[index].type = UMLElementType.CLASS;
+    }
+  }
+
+  public toggleAbstract(item: UMLElement) {
+    const index = _.findIndex(this.umlDiagram.elements, (element: UMLElement) => element.id === item.id);
+    if (this.umlDiagram.elements[index].type == UMLElementType.CLASS
+      || this.umlDiagram.elements[index].type == UMLElementType.INTERFACE) {
+      this.umlDiagram.elements[index].type = UMLElementType.ABSTRACT;
+    } else {
+      this.umlDiagram.elements[index].type = UMLElementType.CLASS;
+    }
+  }
+
 
 
   public blueHighlightCSS() {
@@ -237,6 +283,38 @@ export class ContentComponent {
 
   public setIgnoreMouseClick(value: boolean) {
     this.ignoreMouseClick = value;
+  }
+
+  // selectedNodeOptionsCSS
+  public calcInterface(x: number, y: number) {
+    return `matrix(1.3221601489757915 0 0 1.3221601489757915 ${x + 15} ${y - 22})`;
+  }
+  public calcAbstract(x: number, y: number) {
+    return `matrix(1.3221601489757915 0 0 1.3221601489757915 ${x + 52} ${y - 22})`;
+  }
+  // RELATIONSHIPS
+  public calcRealization(x: number, y: number) {
+    return `matrix(1.3221601489757915 0 0 1.3221601489757915 ${x + 158} ${y + 57})`;
+  }
+
+  public calcComposition(x: number, y: number) {
+    return `matrix(1.3221601489757915 0 0 1.3221601489757915 ${x + 187} ${y + 22})`;
+  }
+
+  public calcAggregation(x: number, y: number) {
+    return `matrix(1.3221601489757915 0 0 1.3221601489757915 ${x + 187} ${y - 23})`;
+  }
+
+  public calcDependency(x: number, y: number) {
+    return `matrix(1.3221601489757915 0 0 1.3221601489757915 ${x + 148} ${y - 58})`;
+  }
+
+  public calcInheritance(x: number, y: number) {
+    return `matrix(1.3221601489757915 0 0 1.3221601489757915 ${x + 103} ${y - 66})`;
+  }
+
+  public calcAssociation(x: number, y: number) {
+    return `matrix(1.3221601489757915 0 0 1.3221601489757915 ${x + 64} ${y - 43})`;
   }
 
 }

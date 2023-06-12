@@ -41,6 +41,8 @@ export class UMLElement {
   activeProperty: number;
   activeMethod: number;
 
+  centerPoint: { x: number, y: number };
+
   constructor(obj: any = {}) {
     this.id = obj.id ?? crypto.randomUUID();
     this.name = obj.name ?? "USER";
@@ -62,6 +64,9 @@ export class UMLElement {
 
     this.activeProperty = obj.activeProperty ?? null as any;
     this.activeMethod = obj.activeMethod ?? null as any;
+
+    // x,y coords to join nodesF
+    this.centerPoint = this.calcCenterPoint ?? { x: 0, y: 0 };
   }
 
   public toggleNodeNameInput() {
@@ -164,6 +169,14 @@ export class UMLElement {
     const buffer = CommonValues.BUFFER_HEIGHT;
     return currentHeight + buffer;
   }
+
+  // to join nodes using center points
+  get calcCenterPoint() {
+    const centerX = this.x + this.width / 2;
+    const centerY = this.x + this.height / 2;
+    return { x: centerX, y: centerY };
+  }
+
 
   get calPropertyParentHeight() {
     const propertyHeight = this.showProperties ? CommonValues.ROW_HEIGHT * this.properties.length : 0;

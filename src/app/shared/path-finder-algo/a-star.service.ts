@@ -8,6 +8,8 @@ import * as _ from "lodash";
 })
 export class AStarService {
 
+  // public rows: number = 557;
+  // public cols: number = 1364;
   public rows: number = 90;
   public cols: number = 190;
   public grid: NodeItem[][] = Array(this.rows).fill(Array(this.cols).fill(null));
@@ -29,7 +31,9 @@ export class AStarService {
     this.createGrid();
 
     this.startNode = this.grid[0][0];
+    this.startNode.wall = false;
     this.endNode = this.grid[this.rows - 1][this.cols - 1];
+    this.endNode.wall = false;
 
     this.openSet.push(this.startNode);
 

@@ -30,9 +30,12 @@
                   [style.transform]=" 'translateX(' + item.x + 'px)' + 'translateY(' + item.y + 'px)'   ">
 
                   <!-- FULL BODY -->
-                  <rect fill="rgb(96,125,139)" stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1"
-                    stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"
-                    [attr.width]="item.width" [attr.height]="item.calcTotalHeight" x="0" rx="10" ry="10" y="0">
+                  <rect
+                    [attr.fill]="item.isInterface ? 'rgb(46,139,87)': item.isAbstract ? 'rgb(220,20,60)' : 'rgb(96,125,139)'"
+                    [attr.stroke]="item.isInterface ? 'rgb(46,139,87)': item.isAbstract ? 'rgb(220,20,60)' : 'rgb(96,125,139)'"
+                    fill-opacity="1" stroke-opacity="1" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"
+                    stroke-miterlimit="10" [attr.width]="item.width" [attr.height]="item.calcTotalHeight" x="0" rx="10"
+                    ry="10" y="0">
                   </rect>
 
 
@@ -78,8 +81,9 @@
                   <!-- PROPERTIES ROW -->
                   <g [style.transform]=" 'translateX(0px)' + 'translateY(' + item.propertyHeaderTransform + 'px)' ">
                     <!-- BACKGROUND -->
-                    <rect fill="rgb(96,125,139)" stroke="none" fill-opacity="1" width="125" height="20" x="0" rx="0"
-                      ry="0" y="0">
+                    <rect
+                      [attr.fill]="item.isInterface ? 'rgb(46,139,87)': item.isAbstract ? 'rgb(220,20,60)' : 'rgb(96,125,139)'"
+                      stroke="none" fill-opacity="1" width="125" height="20" x="0" rx="0" ry="0" y="0">
                     </rect>
                     <!-- ARROW -->
                     <g cursor="pointer" (mouseenter)="setIgnoreMouseClick(true)"
@@ -93,7 +97,9 @@
                     <g class="uml-button" cursor="pointer"
                       (click)="!item.showPropertyInput && (item.showProperties = true) && item.togglePropertyInput();"
                       (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
-                      <rect fill="rgb(96,125,139)" fill-opacity="1" x="88px" y="2px" width="16px" height="16px"></rect>
+                      <rect
+                        [attr.fill]="item.isInterface ? 'rgb(46,139,87)': item.isAbstract ? 'rgb(220,20,60)' : 'rgb(96,125,139)'"
+                        fill-opacity="1" x="88px" y="2px" width="16px" height="16px"></rect>
                       <path fill="white"
                         d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-4v4h-2v-4h-4v-2h4v-4h2v4h4V25.5z"
                         transform="matrix(0.8 0 0 0.8 89 -10)"></path>
@@ -102,7 +108,9 @@
                     <g class="uml-button" cursor="pointer"
                       (click)="(item.activeProperty != null) && item.deleteProperty();"
                       (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
-                      <rect fill="rgb(96,125,139)" fill-opacity="1" x="106px" y="2px" width="16px" height="16px"></rect>
+                      <rect
+                        [attr.fill]="item.isInterface ? 'rgb(46,139,87)': item.isAbstract ? 'rgb(220,20,60)' : 'rgb(96,125,139)'"
+                        fill-opacity="1" x="106px" y="2px" width="16px" height="16px"></rect>
                       <path fill="white" [attr.fill-opacity]="(item.activeProperty === null) ? 0.5 : 1"
                         d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-10v-2h10V25.5z"
                         transform="matrix(0.8 0 0 0.8 107 -10)">
@@ -157,8 +165,9 @@
                   <!-- METHODS ROW -->
                   <g [style.transform]=" 'translateX(0px)' + 'translateY(' + item.methodHeaderTransform + 'px)' ">
                     <!-- BACKGROUND -->
-                    <rect fill="rgb(96,125,139)" stroke="none" fill-opacity="1" width="125" height="20" x="0" rx="0"
-                      ry="0" y="0">
+                    <rect
+                      [attr.fill]="item.isInterface ? 'rgb(46,139,87)': item.isAbstract ? 'rgb(220,20,60)' : 'rgb(96,125,139)'"
+                      stroke="none" fill-opacity="1" width="125" height="20" x="0" rx="0" ry="0" y="0">
                     </rect>
                     <!-- ARROW -->
                     <g cursor="pointer" (mouseenter)="setIgnoreMouseClick(true)"
@@ -172,7 +181,9 @@
                     <g class="uml-button" cursor="pointer"
                       (click)="!item.showMethodInput  && (item.showMethods = true) && item.toggleMethodInput();"
                       (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
-                      <rect fill="rgb(96,125,139)" fill-opacity="1" x="88px" y="2px" width="16px" height="16px"></rect>
+                      <rect
+                        [attr.fill]="item.isInterface ? 'rgb(46,139,87)': item.isAbstract ? 'rgb(220,20,60)' : 'rgb(96,125,139)'"
+                        fill-opacity="1" x="88px" y="2px" width="16px" height="16px"></rect>
                       <path fill="white"
                         d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-4v4h-2v-4h-4v-2h4v-4h2v4h4V25.5z"
                         transform="matrix(0.8 0 0 0.8 89 -10)"></path>
@@ -180,7 +191,9 @@
                     <!-- REMOVE BUTTON -->
                     <g class="uml-button" cursor="pointer" (click)="(item.activeMethod != null) && item.deleteMethod();"
                       (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
-                      <rect fill="rgb(96,125,139)" fill-opacity="1" x="106px" y="2px" width="16px" height="16px"></rect>
+                      <rect
+                        [attr.fill]="item.isInterface ? 'rgb(46,139,87)': item.isAbstract ? 'rgb(220,20,60)' : 'rgb(96,125,139)'"
+                        fill-opacity="1" x="106px" y="2px" width="16px" height="16px"></rect>
                       <path fill="white" [attr.fill-opacity]="(item.activeMethod === null) ? 0.5 : 1"
                         d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-10v-2h10V25.5z"
                         transform="matrix(0.8 0 0 0.8 107 -10)"></path>
@@ -251,10 +264,184 @@
 
 
 
+              <!-- GREEN CENTRAL DOT -->
+              <!-- <g transform="matrix(1.3221601489757913 0 0 1.3221601489757913 -366.44868500494647 -13.221601489757857)">
+                <use href="#ygc1_29" class="yfiles-port-candidate"
+                  transform="translate(577.7007961637009 242.19577464788733)" style="pointer-events: none;" y="0" x="0"
+                  height="6" width="6"></use>
+              </g> -->
+
+
+              <!-- SELECTED ELEMENT OPTIONS -->
+              <ng-container *ngIf="selectedList && selectedList.length === 1">
+                <ng-container *ngFor="let item of selectedList">
+                  <!-- INTERFACE TOGGLE -->
+                  <g [attr.transform]="calcInterface(item.x,item.y)" (click)="toggleInterface(item)" cursor="pointer"
+                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <g class="context-button">
+                      <g transform="translate(-11.5 -11.5)" class="interface-toggle">
+                        <rect [attr.fill]="item.isInterface ? 'rgb(46,139,87)' : 'rgb(255,255,255)'"
+                          stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" ry="0" y="0" x="0"
+                          height="23" rx="0" width="23"></rect><text font-family="monospace" font-size="18px"
+                          font-style="normal" font-weight="normal" text-decoration="none" text-anchor="middle"
+                          [attr.fill]="item.isInterface ? 'rgb(255,255,255)' : 'rgb(0,0,0)'" fill-opacity="1"
+                          dy="0.9444444444444444em" transform="translate(11.5 0.5)">I</text>
+                      </g>
+                    </g>
+                  </g>
+                  <!-- ABSTRACT TOGGLE -->
+                  <g [attr.transform]="calcAbstract(item.x,item.y)" (click)="toggleAbstract(item)" cursor="pointer"
+                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <g class="context-button">
+                      <g transform="translate(-11.5 -11.5)" class="abstract-toggle">
+                        <rect [attr.fill]="item.isAbstract ? 'rgb(220,20,60)' : 'rgb(255,255,255)'"
+                          stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" ry="0" y="0" x="0"
+                          height="23" rx="0" width="23"></rect><text font-family="monospace" font-size="18px"
+                          font-style="normal" font-weight="normal" text-decoration="none" text-anchor="middle"
+                          [attr.fill]="item.isAbstract ? 'rgb(255,255,255)' : 'rgb(0,0,0)'" fill-opacity="1"
+                          dy="0.9444444444444444em" transform="translate(11.5 0.5)">A</text>
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- RELATIONSHIP LINES -->
+                  <!-- REALIZATION -->
+                  <g [attr.transform]="calcRealization(item.x,item.y)" cursor="pointer"
+                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <g>
+                      <g transform="translate(-15 -15)">
+                        <rect fill="rgb(255,255,255)" stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1"
+                          stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10"
+                          ry="15" y="0" x="0" height="30" rx="15" width="30"></rect>
+                      </g>
+                      <g>
+                        <path fill="none" stroke="rgb(0,0,0)" d="M -5,0 L 10,0" stroke-opacity="1" stroke-width="1"
+                          stroke-dasharray="2,2" stroke-dashoffset="1" stroke-linecap="butt" stroke-linejoin="miter"
+                          stroke-miterlimit="10"></path>
+                        <g></g>
+                        <use href="#ygc1_001" transform="translate(-9.292893218813452 0)" style="pointer-events: none;">
+                        </use>
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- COMPOSITION -->
+                  <g [attr.transform]="calcComposition(item.x,item.y)" cursor="pointer"
+                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <g>
+                      <g transform="translate(-15 -15)">
+                        <rect fill="rgb(255,255,255)" stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1"
+                          stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10"
+                          ry="15" y="0" x="0" height="30" rx="15" width="30"></rect>
+                      </g>
+                      <g>
+                        <path fill="none" stroke="rgb(0,0,0)" d="M -5,0 L 10,0" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                        <g></g>
+                        <use href="#ygc1_001" transform="translate(-9.292893218813452 0)" style="pointer-events: none;">
+                        </use>
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- AGGREGATION -->
+                  <g [attr.transform]="calcAggregation(item.x,item.y)" cursor="pointer"
+                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <g>
+                      <g transform="translate(-15 -15)">
+                        <rect fill="rgb(255,255,255)" stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1"
+                          stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10"
+                          ry="15" y="0" x="0" height="30" rx="15" width="30"></rect>
+                      </g>
+                      <g>
+                        <path fill="none" stroke="rgb(0,0,0)" d="M 0,0 L 10,0" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                        <g></g>
+                        <use href="#ygc1_003" transform="translate(-9 0)" style="pointer-events: none;"></use>
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- DEPENDENCY -->
+                  <g [attr.transform]="calcDependency(item.x,item.y)" cursor="pointer"
+                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <g>
+                      <g transform="translate(-15 -15)">
+                        <rect fill="rgb(255,255,255)" stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1"
+                          stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10"
+                          ry="15" y="0" x="0" height="30" rx="15" width="30"></rect>
+                      </g>
+                      <g>
+                        <path fill="none" stroke="rgb(0,0,0)" d="M -10,0 L 4,0" stroke-opacity="1" stroke-width="1"
+                          stroke-dasharray="2,2" stroke-dashoffset="1" stroke-linecap="butt" stroke-linejoin="miter"
+                          stroke-miterlimit="10"></path>
+                        <use href="#ygc1_002" transform="matrix(-1 0 0 -1 9 0)" style="pointer-events: none;"></use>
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- INHERITANCE -->
+                  <g [attr.transform]="calcInheritance(item.x,item.y)" cursor="pointer"
+                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <g>
+                      <g transform="translate(-15 -15)">
+                        <rect fill="rgb(255,255,255)" stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1"
+                          stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10"
+                          ry="15" y="0" x="0" height="30" rx="15" width="30"></rect>
+                      </g>
+                      <g>
+                        <path fill="none" stroke="rgb(0,0,0)" d="M -10,0 L 4,0" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                        <use href="#ygc1_002" transform="matrix(-1 0 0 -1 9 0)" style="pointer-events: none;"></use>
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- ASSOCIATION -->
+                  <g [attr.transform]="calcAssociation(item.x,item.y)" cursor="pointer"
+                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <g>
+                      <g transform="translate(-15 -15)">
+                        <rect fill="rgb(255,255,255)" stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1"
+                          stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10"
+                          ry="15" y="0" x="0" height="30" rx="15" width="30"></rect>
+                      </g>
+                      <g>
+                        <path fill="none" stroke="rgb(0,0,0)" d="M -10,0 L 10,0" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                      </g>
+                    </g>
+                  </g>
+
+                </ng-container>
+              </ng-container>
+
+
+
 
 
             </g>
           </g>
+
+          <defs>
+            <!-- DEFAULT DEFINITIONS -->
+            <!-- LEFT ARROW WHITE BG -->
+            <path fill="rgb(255,255,255)" stroke="rgb(0,0,0)" d="M 5,-5 L 0,0 L 5,5 Z" fill-opacity="1"
+              stroke-opacity="1" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"
+              id="ygc1_001"></path>
+            <!-- RIGHT BLACK ARROW -->
+            <path fill="rgb(0,0,0)" stroke="rgb(0,0,0)" d="M 0,0 L 10,-5 L 5,0 L 10,5 Z" fill-opacity="1"
+              stroke-opacity="1" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"
+              id="ygc1_002"></path>
+            <!-- WHITE RHOMBUS -->
+            <path fill="rgb(255,255,255)" stroke="rgb(0,0,0)" d="M 0,0 L 5,-3 L 10,0 L 5,3 Z" fill-opacity="1"
+              stroke-opacity="1" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"
+              id="ygc1_003"></path>
+            <!-- DEFAULT DEFINITIONS -->
+
+          </defs>
 
         </svg>
 
