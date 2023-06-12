@@ -260,6 +260,7 @@ export class ContentComponent {
     }
   }
 
+  
 
 
   public blueHighlightCSS() {
