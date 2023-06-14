@@ -41,10 +41,10 @@ export enum CommonValues {
 export enum UMLRelationshipType {
   ASSOCIATION,
   INHERITANCE,
-  REALIZATION,
   DEPENDENCY,
   AGGREGATION,
   COMPOSITION,
+  REALIZATION,
 }
 
 export enum UMLMultiplicityType {

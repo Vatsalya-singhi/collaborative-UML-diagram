@@ -8,10 +8,9 @@ import * as _ from "lodash";
 })
 export class AStarService {
 
-  // public rows: number = 557;
-  // public cols: number = 1364;
-  public rows: number = 90;
-  public cols: number = 190;
+  public unit: number = 5;
+  public rows: number = 0;
+  public cols: number = 0;
   public grid: NodeItem[][] = Array(this.rows).fill(Array(this.cols).fill(null));
 
   public openSet: NodeItem[] = [];
@@ -24,30 +23,13 @@ export class AStarService {
   public euclidian_heuristics: boolean = false;
   public path: NodeItem[] = [];
 
-  constructor() {
-    console.time("concatenation");
-    console.log("----------------------------------------");
+  constructor() { }
 
+  public setGridDimensions(clientWidth: number, clientHeight: number) {
+    this.rows = Math.floor(clientWidth / this.unit);
+    this.cols = Math.floor(clientHeight / this.unit);
+    this.grid = Array(this.rows).fill(Array(this.cols).fill(null));
     this.createGrid();
-
-    this.startNode = this.grid[0][0];
-    this.startNode.wall = false;
-    this.endNode = this.grid[this.rows - 1][this.cols - 1];
-    this.endNode.wall = false;
-
-    this.openSet.push(this.startNode);
-
-
-    while (this.openSet.length > 0 && this.endNodeFound == false) {
-      this.draw();
-    }
-
-    if (this.endNodeFound == false) {
-      console.log("no solution exist!");
-    }
-
-    console.log("----------------------------------------");
-    console.timeEnd("concatenation");
   }
 
   public createGrid() {
@@ -58,42 +40,85 @@ export class AStarService {
       }
       this.grid[x] = arr;
     }
-
+    // set neighbours
     for (let x = 0; x < this.rows; x++) {
       for (let y = 0; y < this.cols; y++) {
         this.grid[x][y].addNeighbours(this.grid, this.rows, this.cols);
       }
     }
+  }
+
+
+  public setStartNode(x: number, y: number) {
+    const gridcoordX = Math.floor(x / this.unit);
+    const gridcoordY = Math.floor(y / this.unit);
+    this.startNode = this.grid[gridcoordX][gridcoordY];
+    this.startNode.setWall(false); // just to be sure
+    this.openSet = [this.startNode]; // add to openset
+  }
+  public setEndNode(x: number, y: number) {
+    const gridcoordX = Math.floor(x / this.unit);
+    const gridcoordY = Math.floor(y / this.unit);
+    this.endNode = this.grid[gridcoordX][gridcoordY];
+    this.endNode.setWall(false); // just to be sure
+  }
+  public setWall(x: number, y: number) {
+    const gridcoordX = Math.floor(x / this.unit);
+    const gridcoordY = Math.floor(y / this.unit);
+    this.grid[gridcoordX][gridcoordY].setWall(true);
+  }
+
+
+
+  public startPathFindingOperation() {
+    // reset params before next function call
+    this.closeSet = [];
+    this.endNodeFound = false;
+    this.createGrid();    // reset grid weights VERY VERY IMPORTANT
+    // reset params before next function call
+
+    while (this.openSet.length > 0 && this.endNodeFound == false) {
+      this.draw();
+    }
+
+    const unit = this.unit;
+    if (this.endNodeFound) {
+      console.log("PATH FOUND");
+      let start = `M ${this.startNode.x * unit} ${this.startNode.y * unit} `;
+      _.forEach(this.path, (node: NodeItem) => {
+        start = start + ` L ${Math.floor(node.x * unit)} ${Math.floor(node.y * unit)} `
+      });
+      return start;
+    } else {
+      console.log("NO PATH FOUND!");
+      return `M ${Math.floor(this.startNode.x * unit)} ${Math.floor(this.startNode.y * unit)} L ${Math.floor(this.endNode.x * unit)} ${Math.floor(this.endNode.y * unit)}`;
+    }
 
   }
 
+
+
   public draw() {
     if (this.openSet.length > 0) {
-      // keep going
+      // find lowest f value in openset
       var winner: number = 0;
-      for (var i = 0; i < this.openSet.length; i++) {
+      for (let i = 0; i < this.openSet.length; i++) {
         if (this.openSet[i].f < this.openSet[winner].f) {
           winner = i;
         }
       }
 
       var current = this.openSet[winner];
-
-      if (_.isEqual(current, this.endNode)) {
+      // endNode found -> path ends
+      if (current.id == this.endNode.id) {
         this.endNodeFound = true;
-        var path = [];
-        var temp = current;
+        let path = [];
+        let temp = current;
         path.push(temp);
         while (temp.previous) {
           path.unshift(temp.previous);
-          // path.push(temp.previous);
           temp = temp.previous;
         }
-        console.log("PATH FOUND => ");
-        _.forEach(path, (element: NodeItem) => {
-          console.log(element.x, element.y);
-        })
-
         this.path = path;
         return;
       }
@@ -101,9 +126,7 @@ export class AStarService {
       this.openSet.splice(winner, 1);
       this.closeSet.push(current);
 
-      const neighbours = current.neighbours;
-      for (let i = 0; i < neighbours.length; i++) {
-        const neighbour = neighbours[i];
+      for (const neighbour of current.neighbours) {
 
         if (!this.closeSet.includes(neighbour) && !neighbour.wall) {
           var tempG = current.g + 1
@@ -135,11 +158,19 @@ export class AStarService {
 
   public calculate_heuristics(a: NodeItem, b: NodeItem) {
     if (this.euclidian_heuristics) {
-      return Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)); // EUCLIDIAN distance
+      // EUCLIDIAN distance (SLOWER)
+      return Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
     } else {
-      return Math.abs(a.x - b.x) + Math.abs(a.y - b.y); // MANHATTAN distance
+      // MANHATTAN distance (FASTER)
+      return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
     }
   }
+
+
+
+
+
+  // UNNECESSARY FUNCTIONS
 
   public isStartNode(node: NodeItem) {
     return _.isEqual(node, this.startNode);

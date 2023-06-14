@@ -15,20 +15,15 @@ export class NodeItem {
   public neighbours: NodeItem[] = [];
   public previous: NodeItem = null as any;
 
+  public includeNeighbours: boolean = false;
+
   constructor(x: number, y: number) {
     this.id = crypto.randomUUID();
-
     this.x = x;
     this.y = y;
     this.f = 0;
     this.g = 0;
     this.h = 0;
-
-    // for test only
-    if (Math.random() < 0.2) {
-      this.wall = true;
-    }
-
   }
 
   public addNeighbours(grid: NodeItem[][], rows: number, cols: number) {
@@ -45,21 +40,30 @@ export class NodeItem {
     if (this.y > 0) {
       arr.push(grid[this.x][this.y - 1]);
     }
+
+
     // diagonals
-    if (this.x > 0 && this.y > 0) {
-      arr.push(grid[this.x - 1][this.y - 1]);
+    if (this.includeNeighbours) {
+      if (this.x > 0 && this.y > 0) {
+        arr.push(grid[this.x - 1][this.y - 1]);
+      }
+      if (this.x < rows - 1 && this.y > 0) {
+        arr.push(grid[this.x + 1][this.y - 1]);
+      }
+      if (this.x > 0 && this.y < cols - 1) {
+        arr.push(grid[this.x - 1][this.y + 1]);
+      }
+      if (this.x < rows - 1 && this.y < cols - 1) {
+        arr.push(grid[this.x + 1][this.y + 1]);
+      }
     }
-    if (this.x < rows - 1 && this.y > 0) {
-      arr.push(grid[this.x + 1][this.y - 1]);
-    }
-    if (this.x > 0 && this.y < cols - 1) {
-      arr.push(grid[this.x - 1][this.y + 1]);
-    }
-    if (this.x < rows - 1 && this.y < cols - 1) {
-      arr.push(grid[this.x + 1][this.y + 1]);
-    }
+
+
     this.neighbours = arr;
   }
 
+  public setWall(value: boolean) {
+    this.wall = value;
+  }
 
 }

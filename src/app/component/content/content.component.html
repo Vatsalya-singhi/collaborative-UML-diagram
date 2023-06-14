@@ -264,11 +264,13 @@
 
 
               <!-- GREEN CENTRAL DOT -->
-              <!-- <g transform="matrix(1.3221601489757913 0 0 1.3221601489757913 -366.44868500494647 -13.221601489757857)">
-                <use href="#ygc1_004" class="yfiles-port-candidate"
-                  transform="translate(577.7007961637009 242.19577464788733)" style="pointer-events: none;" y="0" x="0"
-                  height="6" width="6"></use>
-              </g> -->
+              <!-- <ng-container *ngFor="let item of umlDiagram.elements; let index = index;">
+                <g
+                  [attr.transform]=" 'matrix(1.3221601489757913 0 0 1.3221601489757913' + item.centerPoint.x + ' ' + item.centerPoint.y + ')'  ">
+                  <use href="#ygc1_004" transform="translate(577.7007961637009 242.19577464788733)"
+                    style="pointer-events: none;" y="0" x="0" height="6" width="6"></use>
+                </g>
+              </ng-container> -->
 
 
               <!-- SELECTED ELEMENT OPTIONS -->
@@ -306,53 +308,74 @@
                   </g>
 
                   <!-- RELATIONSHIP LINES -->
-                  <!-- REALIZATION -->
-                  <g [attr.transform]="calcRealization(item.x,item.y)" cursor="pointer"
+                  <!-- ASSOCIATION -->
+                  <g (click)="setActiveRelation(UMLRelationshipType.ASSOCIATION);"
+                    [attr.transform]="calcAssociation(item.x,item.y)" cursor="pointer"
                     (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
                     <g>
                       <g transform="translate(-15 -15)">
-                        <rect fill="rgb(255,255,255)" stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1"
-                          stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10"
-                          ry="15" y="0" x="0" height="30" rx="15" width="30"></rect>
+                        <rect
+                          [attr.fill]="activeRelationship === UMLRelationshipType.ASSOCIATION ? '#89ff00' : 'rgb(255,255,255)' "
+                          stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" ry="15" y="0" x="0"
+                          height="30" rx="15" width="30" class="uml-relationship"></rect>
                       </g>
                       <g>
-                        <path fill="none" stroke="rgb(0,0,0)" d="M -5,0 L 10,0" stroke-opacity="1" stroke-width="1"
+                        <path fill="none" stroke="rgb(0,0,0)" d="M -10,0 L 10,0" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                      </g>
+                    </g>
+                  </g>
+                  <!-- INHERITANCE -->
+                  <g (click)="setActiveRelation(UMLRelationshipType.INHERITANCE);"
+                    [attr.transform]="calcInheritance(item.x,item.y)" cursor="pointer"
+                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <g>
+                      <g transform="translate(-15 -15)">
+                        <rect
+                          [attr.fill]="activeRelationship === UMLRelationshipType.INHERITANCE ? '#89ff00' : 'rgb(255,255,255)' "
+                          stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" ry="15" y="0" x="0"
+                          height="30" rx="15" width="30" class="uml-relationship"></rect>
+                      </g>
+                      <g>
+                        <path fill="none" stroke="rgb(0,0,0)" d="M -10,0 L 4,0" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                        <use href="#ygc1_002" transform="matrix(-1 0 0 -1 9 0)" style="pointer-events: none;"></use>
+                      </g>
+                    </g>
+                  </g>
+                  <!-- DEPENDENCY -->
+                  <g (click)="setActiveRelation(UMLRelationshipType.DEPENDENCY);"
+                    [attr.transform]="calcDependency(item.x,item.y)" cursor="pointer"
+                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <g>
+                      <g transform="translate(-15 -15)">
+                        <rect
+                          [attr.fill]="activeRelationship === UMLRelationshipType.DEPENDENCY ? '#89ff00' : 'rgb(255,255,255)' "
+                          stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" ry="15" y="0" x="0"
+                          height="30" rx="15" width="30" class="uml-relationship"></rect>
+                      </g>
+                      <g>
+                        <path fill="none" stroke="rgb(0,0,0)" d="M -10,0 L 4,0" stroke-opacity="1" stroke-width="1"
                           stroke-dasharray="2,2" stroke-dashoffset="1" stroke-linecap="butt" stroke-linejoin="miter"
                           stroke-miterlimit="10"></path>
-                        <g></g>
-                        <use href="#ygc1_001" transform="translate(-9.292893218813452 0)" style="pointer-events: none;">
-                        </use>
+                        <use href="#ygc1_002" transform="matrix(-1 0 0 -1 9 0)" style="pointer-events: none;"></use>
                       </g>
                     </g>
                   </g>
-
-                  <!-- COMPOSITION -->
-                  <g [attr.transform]="calcComposition(item.x,item.y)" cursor="pointer"
-                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
-                    <g>
-                      <g transform="translate(-15 -15)">
-                        <rect fill="rgb(255,255,255)" stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1"
-                          stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10"
-                          ry="15" y="0" x="0" height="30" rx="15" width="30"></rect>
-                      </g>
-                      <g>
-                        <path fill="none" stroke="rgb(0,0,0)" d="M -5,0 L 10,0" stroke-opacity="1" stroke-width="1"
-                          stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
-                        <g></g>
-                        <use href="#ygc1_001" transform="translate(-9.292893218813452 0)" style="pointer-events: none;">
-                        </use>
-                      </g>
-                    </g>
-                  </g>
-
                   <!-- AGGREGATION -->
-                  <g [attr.transform]="calcAggregation(item.x,item.y)" cursor="pointer"
+                  <g (click)="setActiveRelation(UMLRelationshipType.AGGREGATION);"
+                    [attr.transform]="calcAggregation(item.x,item.y)" cursor="pointer"
                     (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
                     <g>
                       <g transform="translate(-15 -15)">
-                        <rect fill="rgb(255,255,255)" stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1"
-                          stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10"
-                          ry="15" y="0" x="0" height="30" rx="15" width="30"></rect>
+                        <rect
+                          [attr.fill]="activeRelationship === UMLRelationshipType.AGGREGATION ? '#89ff00' : 'rgb(255,255,255)' "
+                          stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" ry="15" y="0" x="0"
+                          height="30" rx="15" width="30" class="uml-relationship"></rect>
                       </g>
                       <g>
                         <path fill="none" stroke="rgb(0,0,0)" d="M 0,0 L 10,0" stroke-opacity="1" stroke-width="1"
@@ -362,60 +385,151 @@
                       </g>
                     </g>
                   </g>
-
-                  <!-- DEPENDENCY -->
-                  <g [attr.transform]="calcDependency(item.x,item.y)" cursor="pointer"
+                  <!-- COMPOSITION -->
+                  <g (click)="setActiveRelation(UMLRelationshipType.COMPOSITION);"
+                    [attr.transform]="calcComposition(item.x,item.y)" cursor="pointer"
                     (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
                     <g>
                       <g transform="translate(-15 -15)">
-                        <rect fill="rgb(255,255,255)" stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1"
-                          stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10"
-                          ry="15" y="0" x="0" height="30" rx="15" width="30"></rect>
+                        <rect
+                          [attr.fill]="activeRelationship === UMLRelationshipType.COMPOSITION ? '#89ff00' : 'rgb(255,255,255)' "
+                          stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" ry="15" y="0" x="0"
+                          height="30" rx="15" width="30" class="uml-relationship"></rect>
                       </g>
                       <g>
-                        <path fill="none" stroke="rgb(0,0,0)" d="M -10,0 L 4,0" stroke-opacity="1" stroke-width="1"
+                        <path fill="none" stroke="rgb(0,0,0)" d="M -5,0 L 10,0" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                        <g></g>
+                        <use href="#ygc1_001" transform="translate(-9.292893218813452 0)" style="pointer-events: none;">
+                        </use>
+                      </g>
+                    </g>
+                  </g>
+                  <!-- REALIZATION -->
+                  <g (click)="setActiveRelation(UMLRelationshipType.REALIZATION);"
+                    [attr.transform]="calcRealization(item.x,item.y)" cursor="pointer"
+                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <g>
+                      <g transform="translate(-15 -15)">
+                        <rect
+                          [attr.fill]="activeRelationship === UMLRelationshipType.REALIZATION ? '#89ff00' : 'rgb(255,255,255)' "
+                          stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" ry="15" y="0" x="0"
+                          height="30" rx="15" width="30" class="uml-relationship"></rect>
+                      </g>
+                      <g>
+                        <path fill="none" stroke="rgb(0,0,0)" d="M -5,0 L 10,0" stroke-opacity="1" stroke-width="1"
                           stroke-dasharray="2,2" stroke-dashoffset="1" stroke-linecap="butt" stroke-linejoin="miter"
                           stroke-miterlimit="10"></path>
-                        <use href="#ygc1_002" transform="matrix(-1 0 0 -1 9 0)" style="pointer-events: none;"></use>
+                        <g></g>
+                        <use href="#ygc1_001" transform="translate(-9.292893218813452 0)" style="pointer-events: none;">
+                        </use>
                       </g>
                     </g>
                   </g>
-
-                  <!-- INHERITANCE -->
-                  <g [attr.transform]="calcInheritance(item.x,item.y)" cursor="pointer"
-                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
-                    <g>
-                      <g transform="translate(-15 -15)">
-                        <rect fill="rgb(255,255,255)" stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1"
-                          stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10"
-                          ry="15" y="0" x="0" height="30" rx="15" width="30"></rect>
-                      </g>
-                      <g>
-                        <path fill="none" stroke="rgb(0,0,0)" d="M -10,0 L 4,0" stroke-opacity="1" stroke-width="1"
-                          stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
-                        <use href="#ygc1_002" transform="matrix(-1 0 0 -1 9 0)" style="pointer-events: none;"></use>
-                      </g>
-                    </g>
-                  </g>
-
-                  <!-- ASSOCIATION -->
-                  <g [attr.transform]="calcAssociation(item.x,item.y)" cursor="pointer"
-                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
-                    <g>
-                      <g transform="translate(-15 -15)">
-                        <rect fill="rgb(255,255,255)" stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1"
-                          stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10"
-                          ry="15" y="0" x="0" height="30" rx="15" width="30"></rect>
-                      </g>
-                      <g>
-                        <path fill="none" stroke="rgb(0,0,0)" d="M -10,0 L 10,0" stroke-opacity="1" stroke-width="1"
-                          stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
-                      </g>
-                    </g>
-                  </g>
-
                 </ng-container>
               </ng-container>
+
+              <!-- free flow line on mousemove when activeRelationship is active -->
+              <ng-container *ngIf="activeRelationship !== null && mouseMove != null">
+                <!-- ASSOCIATION -->
+                <g *ngIf="activeRelationship === UMLRelationshipType.ASSOCIATION">
+                  <path fill="none" stroke="rgb(0,0,0)" [attr.d]="calculateHoverPath()" stroke-opacity="1"
+                    stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                </g>
+                <!-- INHERITANCE -->
+                <g *ngIf="activeRelationship === UMLRelationshipType.INHERITANCE">
+                  <path fill="none" stroke="rgb(0,0,0)" d="M 75.5,216.5 L 462.75,216.5" stroke-opacity="1"
+                    stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                  <use href="#ygc1_002" transform="matrix(-1 0 0 -1 467.75 216.5)" style="pointer-events: none;"></use>
+                </g>
+                <!-- DEPENDENCY -->
+                <g *ngIf="activeRelationship === UMLRelationshipType.DEPENDENCY">
+                  <path fill="none" stroke="rgb(0,0,0)" d="M 75.5,216.5 L 462.75,216.5" stroke-opacity="1"
+                    stroke-width="1" stroke-dasharray="2,2" stroke-dashoffset="1" stroke-linecap="butt"
+                    stroke-linejoin="miter" stroke-miterlimit="10">
+                  </path>
+                  <use href="#ygc1_002" transform="matrix(-1 0 0 -1 467.75 216.5)" style="pointer-events: none;"></use>
+                </g>
+                <!-- AGGREGATION -->
+                <g *ngIf="activeRelationship === UMLRelationshipType.AGGREGATION">
+                  <path fill="none" stroke="rgb(0,0,0)" d="M 85.5,216.5 L 468.75,216.5" stroke-opacity="1"
+                    stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                  <g></g>
+                  <use href="#ygc1_003" transform="translate(76.5 216.5)" style="pointer-events: none;"></use>
+                </g>
+                <!-- COMPOSITION -->
+                <g *ngIf="activeRelationship === UMLRelationshipType.COMPOSITION">
+                  <path fill="none" stroke="rgb(0,0,0)" d="M 80.5,216.5 L 468.75,216.5" stroke-opacity="1"
+                    stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                  <g></g>
+                  <use href="#ygc1_001" transform="translate(76.20710678118655 216.5)" style="pointer-events: none;">
+                  </use>
+                </g>
+                <!-- REALIZATION -->
+                <g *ngIf="activeRelationship === UMLRelationshipType.REALIZATION">
+                  <path fill="none" stroke="rgb(0,0,0)" d="M 80.5,216.5 L 468.75,216.5" stroke-opacity="1"
+                    stroke-width="1" stroke-dasharray="2,2" stroke-dashoffset="1" stroke-linecap="butt"
+                    stroke-linejoin="miter" stroke-miterlimit="10">
+                  </path>
+                  <g></g>
+                  <use href="#ygc1_001" transform="translate(76.20710678118655 216.5)" style="pointer-events: none;">
+                  </use>
+                </g>
+              </ng-container>
+
+              <!-- LIST OF RELATIONSHIPS -->
+              <ng-container *ngFor="let item of umlDiagram.relationships; let index = index;">
+                <!-- ASSOCIATION -->
+                <g *ngIf="item.type === UMLRelationshipType.ASSOCIATION">
+                  <path fill="none" stroke="rgb(0,0,0)" [attr.d]="item.path" stroke-opacity="1"
+                    stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                </g>
+                <!-- INHERITANCE -->
+                <g *ngIf="item.type === UMLRelationshipType.INHERITANCE">
+                  <path fill="none" stroke="rgb(0,0,0)" d="M 75.5,216.5 L 462.75,216.5" stroke-opacity="1"
+                    stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                  <use href="#ygc1_002" transform="matrix(-1 0 0 -1 467.75 216.5)" style="pointer-events: none;"></use>
+                </g>
+                <!-- DEPENDENCY -->
+                <g *ngIf="item.type === UMLRelationshipType.DEPENDENCY">
+                  <path fill="none" stroke="rgb(0,0,0)" d="M 75.5,216.5 L 462.75,216.5" stroke-opacity="1"
+                    stroke-width="1" stroke-dasharray="2,2" stroke-dashoffset="1" stroke-linecap="butt"
+                    stroke-linejoin="miter" stroke-miterlimit="10">
+                  </path>
+                  <use href="#ygc1_002" transform="matrix(-1 0 0 -1 467.75 216.5)" style="pointer-events: none;"></use>
+                </g>
+                <!-- AGGREGATION -->
+                <g *ngIf="item.type === UMLRelationshipType.AGGREGATION">
+                  <path fill="none" stroke="rgb(0,0,0)" d="M 85.5,216.5 L 468.75,216.5" stroke-opacity="1"
+                    stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                  <g></g>
+                  <use href="#ygc1_003" transform="translate(76.5 216.5)" style="pointer-events: none;"></use>
+                </g>
+                <!-- COMPOSITION -->
+                <g *ngIf="item.type === UMLRelationshipType.COMPOSITION">
+                  <path fill="none" stroke="rgb(0,0,0)" d="M 80.5,216.5 L 468.75,216.5" stroke-opacity="1"
+                    stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                  <g></g>
+                  <use href="#ygc1_001" transform="translate(76.20710678118655 216.5)" style="pointer-events: none;">
+                  </use>
+                </g>
+                <!-- REALIZATION -->
+                <g *ngIf="item.type === UMLRelationshipType.REALIZATION">
+                  <path fill="none" stroke="rgb(0,0,0)" d="M 80.5,216.5 L 468.75,216.5" stroke-opacity="1"
+                    stroke-width="1" stroke-dasharray="2,2" stroke-dashoffset="1" stroke-linecap="butt"
+                    stroke-linejoin="miter" stroke-miterlimit="10">
+                  </path>
+                  <g></g>
+                  <use href="#ygc1_001" transform="translate(76.20710678118655 216.5)" style="pointer-events: none;">
+                  </use>
+                </g>
+              </ng-container>
+
+
+
+
 
             </g>
           </g>

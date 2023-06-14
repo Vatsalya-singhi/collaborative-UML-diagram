@@ -1,7 +1,8 @@
 import { Component, HostListener } from '@angular/core';
-import { CommonValues, UMLElementDimension, UMLElementType } from 'src/app/shared/enum/common.enum';
-import { UMLDiagram, UMLElement } from 'src/app/shared/model/common.model';
+import { CommonValues, UMLElementDimension, UMLElementType, UMLRelationshipType } from 'src/app/shared/enum/common.enum';
+import { UMLDiagram, UMLElement, UMLRelationship } from 'src/app/shared/model/common.model';
 import * as _ from "lodash";
+import { AStarService } from 'src/app/shared/path-finder-algo/a-star.service';
 
 @Component({
   selector: 'app-content',
@@ -19,10 +20,13 @@ export class ContentComponent {
 
   // TEST VARS
   public ignoreMouseClick: boolean = false;
-
   public selectedList: UMLElement[] = [] as any;
 
-  constructor() {
+  // setting relations
+  public UMLRelationshipType = UMLRelationshipType;
+  public activeRelationship: UMLRelationshipType = null as any;
+
+  constructor(public astar: AStarService) {
     this.umlDiagram = new UMLDiagram();
   }
 
@@ -31,11 +35,14 @@ export class ContentComponent {
   */
 
   public ngOnInit(): void {
-    // const svgElement = document.getElementById("svg");
-    // if (svgElement) {
-    //   console.log("clientHeight=>", svgElement?.clientHeight);
-    //   console.log("clientWidth=>", svgElement?.clientWidth);
-    // }
+    const svgElement: HTMLElement = document.getElementById("svg")!;
+    if (svgElement) {
+      const clientHeight = svgElement.clientHeight;
+      const clientWidth = svgElement.clientWidth;
+      this.astar.setGridDimensions(clientWidth, clientHeight);
+    } else {
+      console.error("grid not set!");
+    }
   }
 
   public ngOnDestroy(): void { }
@@ -52,6 +59,8 @@ export class ContentComponent {
     this.operateAllElement(false);
     // update selectedList
     this.calcSelectedNodeList();
+    //  reset activeRelationship variable
+    this.resetActiveRelationship();
   }
 
   @HostListener('document:keydown.control.a', ['$event'])
@@ -60,13 +69,18 @@ export class ContentComponent {
     this.operateAllElement(true);
     // update selectedList
     this.calcSelectedNodeList();
+    //  reset activeRelationship variable
+    this.resetActiveRelationship();
   }
 
   @HostListener('document:keydown.delete', ['$event'])
   public deleteHandler(event: KeyboardEvent) {
+    event.preventDefault();
     _.remove(this.umlDiagram.elements, (element: UMLElement) => element.selected)
     // update selectedList
     this.calcSelectedNodeList();
+    //  reset activeRelationship variable
+    this.resetActiveRelationship();
   }
 
   /**
@@ -117,6 +131,12 @@ export class ContentComponent {
       }
     } else {
       // regular mouse move so ignore
+
+      // relationship case -> to show floating line
+      if (this.activeRelationship !== null) {
+        this.mouseMove = { mouseX, mouseY }
+      }
+
     }
   }
 
@@ -138,15 +158,28 @@ export class ContentComponent {
           element.y += deltaY
         }
       })
+
+      // recalculate relationship paths for all elements
+      this.recalculatePath();
+
     } else {
       // ignore if mouse click is on toggle, add, remove buttons
       if (!this.ignoreMouseClick) {
         // simple mouse click
         if (_.isEqual(this.mouseDown, this.mouseUp)) {
-          // SIMPLE CLICK - check if an element has been clicked
-          const elementClicked = this.elementClickChecker(ctrlPressed, mouseX, mouseY)
-          if (!elementClicked) {
-            this.createShape(mouseX, mouseY)
+
+          // check for activeRelationship
+          // relationship click 
+          if (this.activeRelationship !== null) {
+            this.saveRelationship(mouseX, mouseY);
+          } else {
+            // SIMPLE CLICK - check if an element was clicked and select that
+            const elementClicked = this.elementClickChecker(ctrlPressed, mouseX, mouseY)
+            if (!elementClicked) {
+              // click on blank canvas -> create new shape
+              this.createShape(mouseX, mouseY)
+            }
+
           }
         } else {
           // HIGHLIGHT - select elements under the hightlight
@@ -241,22 +274,19 @@ export class ContentComponent {
 
   public toggleInterface(item: UMLElement) {
     const index = _.findIndex(this.umlDiagram.elements, (element: UMLElement) => element.id === item.id);
-    if (this.umlDiagram.elements[index].type == UMLElementType.CLASS
-      || this.umlDiagram.elements[index].type == UMLElementType.ABSTRACT) {
-      this.umlDiagram.elements[index].type = UMLElementType.INTERFACE;
-    }
-    else {
+    if (this.umlDiagram.elements[index].type === UMLElementType.INTERFACE) {
       this.umlDiagram.elements[index].type = UMLElementType.CLASS;
+    } else {
+      this.umlDiagram.elements[index].type = UMLElementType.INTERFACE;
     }
   }
 
   public toggleAbstract(item: UMLElement) {
     const index = _.findIndex(this.umlDiagram.elements, (element: UMLElement) => element.id === item.id);
-    if (this.umlDiagram.elements[index].type == UMLElementType.CLASS
-      || this.umlDiagram.elements[index].type == UMLElementType.INTERFACE) {
-      this.umlDiagram.elements[index].type = UMLElementType.ABSTRACT;
-    } else {
+    if (this.umlDiagram.elements[index].type === UMLElementType.ABSTRACT) {
       this.umlDiagram.elements[index].type = UMLElementType.CLASS;
+    } else {
+      this.umlDiagram.elements[index].type = UMLElementType.ABSTRACT;
     }
   }
 
@@ -318,14 +348,62 @@ export class ContentComponent {
     return `matrix(1.3221601489757915 0 0 1.3221601489757915 ${x + 64} ${y - 43})`;
   }
 
-  public onRelationBtnClick() {
-    // get select element
-    // on next mouse click check if it is on a DIFFERENT element
-    // if yes create and push new UML relationship
-    // if not reset the variables
-    // run for loop on relationships and create path between start and end central points
-    // on escape key press reset variables
+  public setActiveRelation(type: UMLRelationshipType) {
+    this.activeRelationship = type;
   }
 
+  public resetActiveRelationship() {
+    this.activeRelationship = null as any;
+  }
+
+  public calculateHoverPath() {
+    const startX = this.selectedList[0].centerPoint.x;
+    const startY = this.selectedList[0].centerPoint.y;
+    const endX = this.mouseMove.mouseX;
+    const endY = this.mouseMove.mouseY;
+    return `M ${startX},${startY} L ${endX},${endY}`;
+  }
+
+  public saveRelationship(mouseX: number, mouseY: number) {
+    const sourceElement = this.selectedList[0];
+    const targetElement = _.find(this.umlDiagram.elements, (element: UMLElement) => {
+      return (mouseX >= element.x
+        && mouseX <= element.x + element.width
+        && mouseY >= element.y
+        && mouseY <= element.y + element.height
+        && element.id !== sourceElement.id); // source and target elements should be different
+    })
+
+    // if yes create and push new UML relationship
+    if (targetElement) {
+      // find path
+      this.astar.setStartNode(sourceElement.centerPoint.x, sourceElement.centerPoint.y);
+      this.astar.setEndNode(targetElement.centerPoint.x, targetElement.centerPoint.y);
+      let newRelationship = new UMLRelationship({
+        type: this.activeRelationship,
+        sourceElement: sourceElement.id,
+        targetElement: targetElement.id,
+        path: this.astar.startPathFindingOperation(),
+      })
+      this.umlDiagram.relationships.push(newRelationship);
+    }
+
+    // reset variables
+    this.resetActiveRelationship();
+  }
+
+  // callled when moving element
+  public recalculatePath() {
+    this.umlDiagram.relationships.forEach((item: UMLRelationship) => {
+      let sourceElement: UMLElement = _.find(this.umlDiagram.elements, (element: UMLElement) => element.id === item.sourceElement)!;
+      let targetElement: UMLElement = _.find(this.umlDiagram.elements, (element: UMLElement) => element.id === item.targetElement)!;
+
+      if (sourceElement && targetElement) {
+        this.astar.setStartNode(sourceElement.centerPoint.x, sourceElement.centerPoint.y);
+        this.astar.setEndNode(targetElement.centerPoint.x, targetElement.centerPoint.y);
+        item.path = this.astar.startPathFindingOperation();
+      }
+    })
+  }
 
 }
