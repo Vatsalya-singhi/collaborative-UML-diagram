@@ -231,6 +231,7 @@ export class UMLRelationship {
     this.multiplicity = obj.multiplicity ?? UMLMultiplicityType.ONE_TO_ONE;
     this.role = obj.role ?? "";
   }
+
   // Role:
   // Empty or blank: If the role or label for the relationship is not required or not applicable.
   // Descriptive role names: You can provide descriptive role names to indicate the nature or purpose of the relationship.For example, "sender", "receiver", "parent", "child", etc.

@@ -169,7 +169,7 @@ export class ContentComponent {
         if (_.isEqual(this.mouseDown, this.mouseUp)) {
 
           // check for activeRelationship
-          // relationship click 
+          // relationship click
           if (this.activeRelationship !== null) {
             this.saveRelationship(mouseX, mouseY);
           } else {
@@ -178,6 +178,9 @@ export class ContentComponent {
             if (!elementClicked) {
               // click on blank canvas -> create new shape
               this.createShape(mouseX, mouseY)
+
+              // check if overlapping paths and elements
+              this.recalculatePath()
             }
 
           }
@@ -379,6 +382,9 @@ export class ContentComponent {
       // find path
       this.astar.setStartNode(sourceElement.centerPoint.x, sourceElement.centerPoint.y);
       this.astar.setEndNode(targetElement.centerPoint.x, targetElement.centerPoint.y);
+      // set walls if any
+      this.astar.setWalls(this.calculateWalls(sourceElement.id, targetElement.id));
+
       let newRelationship = new UMLRelationship({
         type: this.activeRelationship,
         sourceElement: sourceElement.id,
@@ -392,7 +398,7 @@ export class ContentComponent {
     this.resetActiveRelationship();
   }
 
-  // callled when moving element
+  // callled when creating, moving element
   public recalculatePath() {
     this.umlDiagram.relationships.forEach((item: UMLRelationship) => {
       let sourceElement: UMLElement = _.find(this.umlDiagram.elements, (element: UMLElement) => element.id === item.sourceElement)!;
@@ -401,9 +407,28 @@ export class ContentComponent {
       if (sourceElement && targetElement) {
         this.astar.setStartNode(sourceElement.centerPoint.x, sourceElement.centerPoint.y);
         this.astar.setEndNode(targetElement.centerPoint.x, targetElement.centerPoint.y);
+        this.astar.setWalls(this.calculateWalls(sourceElement.id, targetElement.id));
         item.path = this.astar.startPathFindingOperation();
       }
     })
+  }
+
+  // find walls
+  public calculateWalls(startNodeID: number, endNodeID: number) {
+    let wallArray: { x: number, y: number }[] = [];
+
+    _.forEach(this.umlDiagram.elements, (element: UMLElement) => {
+      // element is neither startnode nor endnode
+      if (![startNodeID, endNodeID].includes(element.id)) {
+        for (let x = element.x; x < (element.x + element.width); x++) {
+          for (let y = element.y; y < (element.y + element.height); y++) {
+            wallArray.push({ x, y });
+          }
+        }
+      }
+    })
+
+    return wallArray;
   }
 
 }

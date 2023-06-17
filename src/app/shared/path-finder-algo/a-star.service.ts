@@ -62,10 +62,12 @@ export class AStarService {
     this.endNode = this.grid[gridcoordX][gridcoordY];
     this.endNode.setWall(false); // just to be sure
   }
-  public setWall(x: number, y: number) {
-    const gridcoordX = Math.floor(x / this.unit);
-    const gridcoordY = Math.floor(y / this.unit);
-    this.grid[gridcoordX][gridcoordY].setWall(true);
+  public setWalls(wallArr: { x: number, y: number }[]) {
+    _.forEach(wallArr, ({ x, y }) => {
+      const gridcoordX = Math.floor(x / this.unit);
+      const gridcoordY = Math.floor(y / this.unit);
+      this.grid[gridcoordX][gridcoordY].setWall(true);
+    })
   }
 
 
