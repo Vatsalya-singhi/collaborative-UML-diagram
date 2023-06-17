@@ -81,6 +81,8 @@ export class ContentComponent {
     this.calcSelectedNodeList();
     //  reset activeRelationship variable
     this.resetActiveRelationship();
+    // recalculate paths
+    this.recalculatePath();
   }
 
   /**
@@ -385,11 +387,27 @@ export class ContentComponent {
       // set walls if any
       this.astar.setWalls(this.calculateWalls(sourceElement.id, targetElement.id));
 
+      // for in element line snippet calculation
+      let payload = {
+        source: {
+          startX: sourceElement.x,
+          endX: sourceElement.x + sourceElement.width,
+          startY: sourceElement.y,
+          endY: sourceElement.y + sourceElement.height,
+        },
+        target: {
+          startX: targetElement.x,
+          endX: targetElement.x + targetElement.width,
+          startY: targetElement.y,
+          endY: targetElement.y + targetElement.height,
+        }
+      }
+
       let newRelationship = new UMLRelationship({
         type: this.activeRelationship,
         sourceElement: sourceElement.id,
         targetElement: targetElement.id,
-        path: this.astar.startPathFindingOperation(),
+        path: this.astar.startPathFindingOperation(payload),
       })
       this.umlDiagram.relationships.push(newRelationship);
     }
@@ -398,7 +416,7 @@ export class ContentComponent {
     this.resetActiveRelationship();
   }
 
-  // callled when creating, moving element
+  // callled when creating, deleting, moving element
   public recalculatePath() {
     this.umlDiagram.relationships.forEach((item: UMLRelationship) => {
       let sourceElement: UMLElement = _.find(this.umlDiagram.elements, (element: UMLElement) => element.id === item.sourceElement)!;
@@ -408,7 +426,22 @@ export class ContentComponent {
         this.astar.setStartNode(sourceElement.centerPoint.x, sourceElement.centerPoint.y);
         this.astar.setEndNode(targetElement.centerPoint.x, targetElement.centerPoint.y);
         this.astar.setWalls(this.calculateWalls(sourceElement.id, targetElement.id));
-        item.path = this.astar.startPathFindingOperation();
+        // for in element line snippet calculation
+        let payload = {
+          source: {
+            startX: sourceElement.x,
+            endX: sourceElement.x + sourceElement.width,
+            startY: sourceElement.y,
+            endY: sourceElement.y + sourceElement.height,
+          },
+          target: {
+            startX: targetElement.x,
+            endX: targetElement.x + targetElement.width,
+            startY: targetElement.y,
+            endY: targetElement.y + targetElement.height,
+          }
+        }
+        item.path = this.astar.startPathFindingOperation(payload);
       }
     })
   }

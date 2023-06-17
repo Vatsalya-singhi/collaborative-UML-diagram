@@ -50,29 +50,43 @@ export class AStarService {
 
 
   public setStartNode(x: number, y: number) {
-    const gridcoordX = Math.floor(x / this.unit);
-    const gridcoordY = Math.floor(y / this.unit);
-    this.startNode = this.grid[gridcoordX][gridcoordY];
-    this.startNode.setWall(false); // just to be sure
-    this.openSet = [this.startNode]; // add to openset
+    try {
+      const gridcoordX = Math.floor(x / this.unit);
+      const gridcoordY = Math.floor(y / this.unit);
+      this.startNode = this.grid[gridcoordX][gridcoordY];
+      this.startNode.setWall(false); // just to be sure
+      this.openSet = [this.startNode]; // add to openset
+    } catch (err) {
+      console.error("Start Node ERROR");
+    }
   }
   public setEndNode(x: number, y: number) {
-    const gridcoordX = Math.floor(x / this.unit);
-    const gridcoordY = Math.floor(y / this.unit);
-    this.endNode = this.grid[gridcoordX][gridcoordY];
-    this.endNode.setWall(false); // just to be sure
+    try {
+      const gridcoordX = Math.floor(x / this.unit);
+      const gridcoordY = Math.floor(y / this.unit);
+      this.endNode = this.grid[gridcoordX][gridcoordY];
+      this.endNode.setWall(false); // just to be sure
+    } catch (err) {
+      console.error("End Node ERROR");
+    }
   }
   public setWalls(wallArr: { x: number, y: number }[]) {
     _.forEach(wallArr, ({ x, y }) => {
-      const gridcoordX = Math.floor(x / this.unit);
-      const gridcoordY = Math.floor(y / this.unit);
-      this.grid[gridcoordX][gridcoordY].setWall(true);
+      try {
+        const gridcoordX = Math.floor(x / this.unit);
+        const gridcoordY = Math.floor(y / this.unit);
+        if (this.grid[gridcoordX][gridcoordY]) {
+          this.grid[gridcoordX][gridcoordY]?.setWall(true);
+        }
+      } catch (err) {
+        console.error("set Wall ERROR");
+      }
     })
   }
 
 
 
-  public startPathFindingOperation() {
+  public startPathFindingOperation(payload: { source: { startX: number; endX: number; startY: number; endY: number; }; target: { startX: number; endX: number; startY: number; endY: number; }; }) {
     // reset params before next function call
     this.closeSet = [];
     this.endNodeFound = false;
@@ -83,19 +97,43 @@ export class AStarService {
       this.draw();
     }
 
+    return this.calcPath(payload);
+  }
+
+  public calcPath(payload: { source: { startX: number; endX: number; startY: number; endY: number; }; target: { startX: number; endX: number; startY: number; endY: number; }; }) {
     const unit = this.unit;
     if (this.endNodeFound) {
       console.log("PATH FOUND");
-      let start = `M ${this.startNode.x * unit} ${this.startNode.y * unit} `;
-      _.forEach(this.path, (node: NodeItem) => {
-        start = start + ` L ${Math.floor(node.x * unit)} ${Math.floor(node.y * unit)} `
+      let start = ``;
+      _.forEach(this.path, (node: NodeItem, index: number) => {
+
+        let xValue = Math.floor(node.x * unit);
+        let yValue = Math.floor(node.y * unit);
+
+        let pointInsideSourceCondition = (xValue >= payload.source.startX
+          && xValue <= payload.source.endX
+          && yValue >= payload.source.startY
+          && yValue <= payload.source.endY);
+
+        let pointInsideTargetCondition = (xValue >= payload.target.startX
+          && xValue <= payload.target.endX
+          && yValue >= payload.target.startY
+          && yValue <= payload.target.endY);
+
+        // add if x and y not inside the source or target
+        if (!(pointInsideSourceCondition || pointInsideTargetCondition)) {
+          if (start.length == 0) {
+            start = start + ` M ${xValue} ${yValue} `
+          } else {
+            start = start + ` L ${xValue} ${yValue} `
+          }
+        }
       });
       return start;
     } else {
-      console.log("NO PATH FOUND!");
+      console.log("NO PATH FOUND drawing straight line !");
       return `M ${Math.floor(this.startNode.x * unit)} ${Math.floor(this.startNode.y * unit)} L ${Math.floor(this.endNode.x * unit)} ${Math.floor(this.endNode.y * unit)}`;
     }
-
   }
 
 
