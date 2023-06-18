@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { NodeItem } from '../model/node.model';
 
 import * as _ from "lodash";
+import { UMLElementDimension } from '../enum/common.enum';
 
 @Injectable({
   providedIn: 'root'
@@ -58,6 +59,7 @@ export class AStarService {
       this.openSet = [this.startNode]; // add to openset
     } catch (err) {
       console.error("Start Node ERROR");
+      debugger;
     }
   }
   public setEndNode(x: number, y: number) {
@@ -68,6 +70,7 @@ export class AStarService {
       this.endNode.setWall(false); // just to be sure
     } catch (err) {
       console.error("End Node ERROR");
+      debugger;
     }
   }
   public setWalls(wallArr: { x: number, y: number }[]) {
@@ -80,13 +83,14 @@ export class AStarService {
         }
       } catch (err) {
         console.error("set Wall ERROR");
+        debugger;
       }
     })
   }
 
 
 
-  public startPathFindingOperation(payload: { source: { startX: number; endX: number; startY: number; endY: number; }; target: { startX: number; endX: number; startY: number; endY: number; }; }) {
+  public startPathFindingOperation(payload: { source: { centralX: number; centralY: number; width: UMLElementDimension; height: number; }; target: { centralX: number; centralY: number; width: UMLElementDimension; height: number; }; }) {
     // reset params before next function call
     this.closeSet = [];
     this.endNodeFound = false;
@@ -100,25 +104,39 @@ export class AStarService {
     return this.calcPath(payload);
   }
 
-  public calcPath(payload: { source: { startX: number; endX: number; startY: number; endY: number; }; target: { startX: number; endX: number; startY: number; endY: number; }; }) {
+  public calcPath(payload: { source: { centralX: number; centralY: number; width: UMLElementDimension; height: number; }; target: { centralX: number; centralY: number; width: UMLElementDimension; height: number; }; }) {
     const unit = this.unit;
+
+    // REMOVE THIS !!!!
+    this.endNodeFound = false;
+
     if (this.endNodeFound) {
       console.log("PATH FOUND");
       let start = ``;
-      _.forEach(this.path, (node: NodeItem, index: number) => {
+      _.forEach(this.path, (node: NodeItem) => {
 
         let xValue = Math.floor(node.x * unit);
         let yValue = Math.floor(node.y * unit);
 
-        let pointInsideSourceCondition = (xValue >= payload.source.startX
-          && xValue <= payload.source.endX
-          && yValue >= payload.source.startY
-          && yValue <= payload.source.endY);
+        // let pointInsideSourceCondition = (xValue >= payload.source.startX
+        //   && xValue <= payload.source.endX
+        //   && yValue >= payload.source.startY
+        //   && yValue <= payload.source.endY);
 
-        let pointInsideTargetCondition = (xValue >= payload.target.startX
-          && xValue <= payload.target.endX
-          && yValue >= payload.target.startY
-          && yValue <= payload.target.endY);
+        // let pointInsideTargetCondition = (xValue >= payload.target.startX
+        //   && xValue <= payload.target.endX
+        //   && yValue >= payload.target.startY
+        //   && yValue <= payload.target.endY);
+
+        let pointInsideSourceCondition = (xValue >= payload.source.centralX - (payload.source.width / 2)
+          && xValue <= payload.source.centralX + (payload.source.width / 2)
+          && yValue >= payload.source.centralY - (payload.source.height / 2)
+          && yValue <= payload.source.centralY + (payload.source.height / 2));
+
+        let pointInsideTargetCondition = (xValue >= payload.target.centralX - (payload.source.width / 2)
+          && xValue <= payload.target.centralX + (payload.source.width / 2)
+          && yValue >= payload.target.centralY - (payload.source.height / 2)
+          && yValue <= payload.target.centralY + (payload.source.height / 2));
 
         // add if x and y not inside the source or target
         if (!(pointInsideSourceCondition || pointInsideTargetCondition)) {
@@ -132,8 +150,54 @@ export class AStarService {
       return start;
     } else {
       console.log("NO PATH FOUND drawing straight line !");
-      return `M ${Math.floor(this.startNode.x * unit)} ${Math.floor(this.startNode.y * unit)} L ${Math.floor(this.endNode.x * unit)} ${Math.floor(this.endNode.y * unit)}`;
+
+      const slope = (payload.target.centralY - payload.source.centralY) / (payload.target.centralX - payload.source.centralX);
+      const tetha = Math.atan(slope);
+
+      // source calc
+      const source_x_offset = Math.floor(((payload.source.width / 2) * Math.cos(tetha)) / unit);
+      const source_y_offset = Math.floor(((payload.source.height / 2) * Math.sin(tetha)) / unit);
+
+      const centerX1 = Math.floor((payload.source.centralX) / unit);
+      const centerY1 = Math.floor((payload.source.centralY) / unit);
+      let finalSource: { x: number, y: number } = { x: 0, y: 0 };
+
+      if (centerX1 + source_x_offset <= this.endNode.x) {
+        finalSource.x = centerX1 + source_x_offset;
+      } else {
+        finalSource.x = centerX1 - source_x_offset;
+      }
+
+      if (centerY1 + source_y_offset <= this.endNode.y) {
+        finalSource.y = centerY1 + source_y_offset;
+      } else {
+        finalSource.y = centerY1 - source_y_offset;
+      }
+
+      // target calc
+      const target_x_offset = Math.floor(((payload.target.width / 2) * Math.cos(tetha)) / unit);
+      const target_y_offset = Math.floor(((payload.target.height / 2) * Math.sin(tetha)) / unit);
+
+      const centerX2 = Math.floor((payload.target.centralX) / unit);
+      const centerY2 = Math.floor((payload.target.centralY) / unit);
+      let finalTarget: { x: number, y: number } = { x: 0, y: 0 };
+
+      if (centerX2 - target_x_offset >= this.startNode.x) {
+        finalTarget.x = centerX2 - target_x_offset;
+      } else {
+        finalTarget.x = centerX2 + target_x_offset;
+      }
+
+      if (centerY2 + target_y_offset <= this.startNode.y) {
+        finalTarget.y = centerY2 + target_y_offset;
+      } else {
+        finalTarget.y = centerY2 - target_y_offset;
+      }
+
+      return `M ${Math.floor(finalSource.x * unit)} ${Math.floor(finalSource.y * unit)} L ${Math.floor(finalTarget.x * unit)} ${Math.floor(finalTarget.y * unit)}`;
+
     }
+
   }
 
 

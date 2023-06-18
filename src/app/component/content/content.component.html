@@ -89,7 +89,7 @@
                     <g cursor="pointer" (mouseenter)="setIgnoreMouseClick(true)"
                       (mouseleave)="setIgnoreMouseClick(false)">
                       <polygon fill="white" transform="translate(12 10)" class="uml-button"
-                        (click)="item.toggleShowProperties()"
+                        (click)="item.toggleShowProperties(); recalculatePath();"
                         [attr.points]="item.showProperties ? '-5,-3.5 5,-3.5 0,6' : '-3.5,5 6,0 -3.5,-5' ">
                       </polygon>
                     </g>
@@ -173,7 +173,7 @@
                     <g cursor="pointer" (mouseenter)="setIgnoreMouseClick(true)"
                       (mouseleave)="setIgnoreMouseClick(false)">
                       <polygon fill="white" transform="translate(12 10)" class="uml-button"
-                        (click)="item.toggleShowMethods()"
+                        (click)="item.toggleShowMethods(); recalculatePath();"
                         [attr.points]="item.showMethods ? '-5,-3.5 5,-3.5 0,6' : '-3.5,5 6,0 -3.5,-5' ">
                       </polygon>
                     </g>
@@ -262,15 +262,6 @@
                 </g>
               </ng-container>
 
-
-              <!-- GREEN CENTRAL DOT -->
-              <!-- <ng-container *ngFor="let item of umlDiagram.elements; let index = index;">
-                <g
-                  [attr.transform]=" 'matrix(1.3221601489757913 0 0 1.3221601489757913' + item.centerPoint.x + ' ' + item.centerPoint.y + ')'  ">
-                  <use href="#ygc1_004" transform="translate(577.7007961637009 242.19577464788733)"
-                    style="pointer-events: none;" y="0" x="0" height="6" width="6"></use>
-                </g>
-              </ng-container> -->
 
 
               <!-- SELECTED ELEMENT OPTIONS -->
@@ -483,8 +474,8 @@
               <ng-container *ngFor="let item of umlDiagram.relationships; let index = index;">
                 <!-- ASSOCIATION -->
                 <g *ngIf="item.type === UMLRelationshipType.ASSOCIATION">
-                  <path fill="none" stroke="rgb(0,0,0)" [attr.d]="item.path" stroke-opacity="1"
-                    stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                  <path fill="none" stroke="rgb(0,0,0)" [attr.d]="item.path" stroke-opacity="1" stroke-width="1"
+                    stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
                 </g>
                 <!-- INHERITANCE -->
                 <g *ngIf="item.type === UMLRelationshipType.INHERITANCE">
@@ -529,6 +520,14 @@
 
 
 
+              <!-- GREEN CENTRAL DOT -->
+              <ng-container *ngFor="let item of umlDiagram.elements; let index = index;">
+                <g *ngIf="true || item.selected" cursor="pointer"
+                  [style.transform]=" 'translateX(' + item.centerPoint.x + 'px)' + 'translateY(' + item.centerPoint.y + 'px)' ">
+                  <use href="#ygc1_004" style="pointer-events: none;" y="0" x="0" height="6" width="6">
+                  </use>
+                </g>
+              </ng-container>
 
 
             </g>
@@ -549,10 +548,10 @@
               stroke-opacity="1" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"
               id="ygc1_003"></path>
             <!-- GREEN DOT -->
-            <!-- <ellipse stroke="rgb(255,255,255)" stroke-opacity="1" stroke-width="1" stroke-linecap="butt"
+            <ellipse stroke="rgb(255,255,255)" stroke-opacity="1" stroke-width="1" stroke-linecap="butt"
               stroke-linejoin="miter" stroke-miterlimit="10" fill="rgb(97,160,68)" fill-opacity="1"
               transform="scale(1.4)" id="ygc1_004" ry="3" cy="0" rx="3" cx="0">
-            </ellipse> -->
+            </ellipse>
           </defs>
           <!-- DEFAULT DEFINITIONS -->
 

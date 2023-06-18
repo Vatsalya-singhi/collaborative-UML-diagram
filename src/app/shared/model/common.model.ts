@@ -169,7 +169,8 @@ export class UMLElement {
   // public calcCenterPoint()
   get centerPoint() {
     const centerX = this.x + (this.width / 2);
-    const centerY = this.y + (this.height / 2);
+    const centerY = this.y + (this.calcTotalHeight / 2);
+    // const centerY = this.y + (this.height / 2);
     return { x: centerX, y: centerY };
   }
 
