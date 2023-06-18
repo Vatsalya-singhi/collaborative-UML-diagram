@@ -107,9 +107,6 @@ export class AStarService {
   public calcPath(payload: { source: { centralX: number; centralY: number; width: UMLElementDimension; height: number; }; target: { centralX: number; centralY: number; width: UMLElementDimension; height: number; }; }) {
     const unit = this.unit;
 
-    // REMOVE THIS !!!!
-    this.endNodeFound = false;
-
     if (this.endNodeFound) {
       console.log("PATH FOUND");
       let start = ``;
@@ -152,49 +149,61 @@ export class AStarService {
       console.log("NO PATH FOUND drawing straight line !");
 
       const slope = (payload.target.centralY - payload.source.centralY) / (payload.target.centralX - payload.source.centralX);
-      const tetha = Math.atan(slope);
+      const tetha = Math.atan(slope) / unit;
 
-      // source calc
-      const source_x_offset = Math.floor(((payload.source.width / 2) * Math.cos(tetha)) / unit);
-      const source_y_offset = Math.floor(((payload.source.height / 2) * Math.sin(tetha)) / unit);
+      // source calculation
+      const source_x_offset = ((payload.source.width / 2) * Math.cos(tetha));
+      const source_y_offset = ((payload.source.height / 2) * Math.sin(tetha));
 
-      const centerX1 = Math.floor((payload.source.centralX) / unit);
-      const centerY1 = Math.floor((payload.source.centralY) / unit);
+      const centerX1 = payload.source.centralX;
+      const rightX1 = centerX1 + source_x_offset;
+      const leftX1 = centerX1 - source_x_offset;
+
+      const centerY1 = payload.source.centralY;
+      const topY1 = centerY1 + source_y_offset;
+      const bottomY1 = centerY1 - source_y_offset;
+
       let finalSource: { x: number, y: number } = { x: 0, y: 0 };
 
-      if (centerX1 + source_x_offset <= this.endNode.x) {
-        finalSource.x = centerX1 + source_x_offset;
+      if (rightX1 <= payload.target.centralX) {
+        finalSource.x = rightX1;
       } else {
-        finalSource.x = centerX1 - source_x_offset;
+        finalSource.x = leftX1;
       }
 
-      if (centerY1 + source_y_offset <= this.endNode.y) {
-        finalSource.y = centerY1 + source_y_offset;
+      if (topY1 <= payload.target.centralY) {
+        finalSource.y = topY1;
       } else {
-        finalSource.y = centerY1 - source_y_offset;
+        finalSource.y = bottomY1;
       }
 
-      // target calc
-      const target_x_offset = Math.floor(((payload.target.width / 2) * Math.cos(tetha)) / unit);
-      const target_y_offset = Math.floor(((payload.target.height / 2) * Math.sin(tetha)) / unit);
+      // target calculation
+      const target_x_offset = ((payload.target.width / 2) * Math.cos(tetha));
+      const target_y_offset = ((payload.target.height / 2) * Math.sin(tetha));
 
-      const centerX2 = Math.floor((payload.target.centralX) / unit);
-      const centerY2 = Math.floor((payload.target.centralY) / unit);
+      const centerX2 = payload.target.centralX;
+      const rightX2 = centerX2 + target_x_offset;
+      const leftX2 = centerX2 - target_x_offset;
+
+      const centerY2 = payload.target.centralY;
+      const topY2 = centerY2 + target_y_offset;
+      const bottomY2 = centerY2 - target_y_offset;
+
       let finalTarget: { x: number, y: number } = { x: 0, y: 0 };
 
-      if (centerX2 - target_x_offset >= this.startNode.x) {
-        finalTarget.x = centerX2 - target_x_offset;
+      if (rightX1 <= payload.source.centralX) {
+        finalTarget.x = rightX2;
       } else {
-        finalTarget.x = centerX2 + target_x_offset;
+        finalTarget.x = leftX2;
       }
 
-      if (centerY2 + target_y_offset <= this.startNode.y) {
-        finalTarget.y = centerY2 + target_y_offset;
+      if (topY2 <= payload.source.centralY) {
+        finalTarget.y = topY2;
       } else {
-        finalTarget.y = centerY2 - target_y_offset;
+        finalTarget.y = bottomY2;
       }
 
-      return `M ${Math.floor(finalSource.x * unit)} ${Math.floor(finalSource.y * unit)} L ${Math.floor(finalTarget.x * unit)} ${Math.floor(finalTarget.y * unit)}`;
+      return `M ${finalSource.x} ${finalSource.y} L ${finalTarget.x} ${finalTarget.y}`;
 
     }
 
