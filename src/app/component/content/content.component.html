@@ -522,7 +522,7 @@
 
               <!-- GREEN CENTRAL DOT -->
               <ng-container *ngFor="let item of umlDiagram.elements; let index = index;">
-                <g *ngIf="true || item.selected" cursor="pointer"
+                <g *ngIf="item.selected" cursor="pointer"
                   [style.transform]=" 'translateX(' + item.centerPoint.x + 'px)' + 'translateY(' + item.centerPoint.y + 'px)' ">
                   <use href="#ygc1_004" style="pointer-events: none;" y="0" x="0" height="6" width="6">
                   </use>
