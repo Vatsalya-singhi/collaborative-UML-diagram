@@ -61,6 +61,8 @@ export class ContentComponent {
     this.calcSelectedNodeList();
     //  reset activeRelationship variable
     this.resetActiveRelationship();
+
+    this.setIgnoreMouseClick(false);
   }
 
   @HostListener('document:keydown.control.a', ['$event'])
@@ -76,13 +78,23 @@ export class ContentComponent {
   @HostListener('document:keydown.delete', ['$event'])
   public deleteHandler(event: KeyboardEvent) {
     event.preventDefault();
-    _.remove(this.umlDiagram.elements, (element: UMLElement) => element.selected)
+
+    let removedElementIDArr: number[] = [];
+    _.remove(this.umlDiagram.elements, (element: UMLElement) => {
+      if (element.selected) {
+        removedElementIDArr.push(element.id);
+      }
+      return element.selected;
+    })
+    _.remove(this.umlDiagram.relationships, (element: UMLRelationship) => element.selected || removedElementIDArr.includes(element.sourceElement) || removedElementIDArr.includes(element.targetElement));
     // update selectedList
     this.calcSelectedNodeList();
     //  reset activeRelationship variable
     this.resetActiveRelationship();
     // recalculate paths
     this.recalculatePath();
+
+    this.setIgnoreMouseClick(false);
   }
 
   /**
@@ -259,6 +271,10 @@ export class ContentComponent {
       element.showNodeNameInput = false;
       element.showPropertyInput = false;
     })
+
+    _.forEach(this.umlDiagram.relationships, (relationship: UMLRelationship) => {
+      relationship.selected = selectValue;
+    })
   }
 
   public createShape(mouseX: number, mouseY: number) {
@@ -369,6 +385,29 @@ export class ContentComponent {
     return `M ${startX},${startY} L ${endX},${endY}`;
   }
 
+  public calculateHead(item: UMLRelationship = null as any) {
+    if (!item) {
+      try {
+        const scaleX = (this.selectedList[0].x < this.mouseMove.mouseX) ? -1 : 1;
+        const scaleY = (this.selectedList[0].y < this.mouseMove.mouseY) ? -1 : 1;
+        return `matrix(${scaleX} 0 0 ${scaleY} ${this.mouseMove.mouseX} ${this.mouseMove.mouseY})`;
+      } catch (err) {
+        return `matrix(${-1} 0 0 ${-1} ${this.mouseMove?.mouseX} ${this.mouseMove?.mouseY})`;
+      }
+    } else {
+      const sourceElement = _.find(this.umlDiagram.elements, (element: UMLElement) => element.id == item.sourceElement)!;
+      const targetElement = _.find(this.umlDiagram.elements, (element: UMLElement) => element.id == item.targetElement)!;
+
+      const scaleX = sourceElement.x <= targetElement.x ? -1 : 1;
+      const scaleY = sourceElement.y <= targetElement.y ? -1 : 1;
+
+      let pathArr = item.path.trimEnd().split(' ');
+      const x = Number(pathArr[pathArr.length - 2]);
+      const y = Number(pathArr[pathArr.length - 1]);
+      return `matrix(${scaleX} 0 0 ${scaleY} ${x} ${y})`;
+    }
+  }
+
   public saveRelationship(mouseX: number, mouseY: number) {
     const sourceElement = this.selectedList[0];
     const targetElement = _.find(this.umlDiagram.elements, (element: UMLElement) => {
@@ -392,6 +431,10 @@ export class ContentComponent {
 
     // reset variables
     this.resetActiveRelationship();
+    // unselect all elements
+    this.operateAllElement(false);
+    // update selectedList
+    this.calcSelectedNodeList();
   }
 
   // callled when creating, deleting, moving, toggle element

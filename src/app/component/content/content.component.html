@@ -23,6 +23,10 @@
               </ng-container>
 
 
+              <!------------------------>
+              <!--      UML NODE      -->
+              <!------------------------>
+
               <!-- LIST OF NODES -->
               <ng-container *ngFor="let item of umlDiagram.elements; let index = index;">
                 <!-- UML CLASS DIAGRAM NODE -->
@@ -248,11 +252,8 @@
                   <rect fill="rgb(255,255,255)" x="1" [attr.y]="item.lastRowYCoordinate" width="123" height="0"></rect>
                   <rect fill="rgb(255,255,255)" x="1" [attr.y]="item.lastRowYCoordinate" width="123" height="2"></rect>
                 </g>
-              </ng-container>
 
-
-              <!-- FOCUS ON SELECTED ELEMENTS -->
-              <ng-container *ngFor="let item of umlDiagram.elements">
+                <!-- FOCUS ON SELECTED ELEMENTS -->
                 <g *ngIf="item.selected"
                   [style.transform]=" 'translateX(' + item.x + 'px)' + 'translateY(' + item.y + 'px)' ">
                   <rect fill="none" stroke="black" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"
@@ -260,9 +261,19 @@
                     [attr.height]="item.calcTotalHeight" stroke-dasharray="5">
                   </rect>
                 </g>
+
+                <!-- GREEN CENTRAL DOT -->
+                <g *ngIf="item.selected" cursor="pointer"
+                  [style.transform]=" 'translateX(' + item.centerPoint.x + 'px)' + 'translateY(' + item.centerPoint.y + 'px)' ">
+                  <use href="#ygc1_004" style="pointer-events: none;" y="0" x="0" height="6" width="6">
+                  </use>
+                </g>
               </ng-container>
 
 
+              <!------------------------>
+              <!-- RELATIONSHIP LINES -->
+              <!------------------------>
 
               <!-- SELECTED ELEMENT OPTIONS -->
               <ng-container *ngIf="selectedList && selectedList.length === 1">
@@ -431,9 +442,10 @@
                 </g>
                 <!-- INHERITANCE -->
                 <g *ngIf="activeRelationship === UMLRelationshipType.INHERITANCE">
-                  <path fill="none" stroke="rgb(0,0,0)" d="M 75.5,216.5 L 462.75,216.5" stroke-opacity="1"
+                  <path fill="none" stroke="rgb(0,0,0)" [attr.d]="calculateHoverPath()" stroke-opacity="1"
                     stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
-                  <use href="#ygc1_002" transform="matrix(-1 0 0 -1 467.75 216.5)" style="pointer-events: none;"></use>
+                  <use href="#ygc1_002" [attr.transform]="calculateHead()" style="pointer-events: none;"></use>
+                  <!-- matrix(-1 0 0 -1 467.75 216.5) -->
                 </g>
                 <!-- DEPENDENCY -->
                 <g *ngIf="activeRelationship === UMLRelationshipType.DEPENDENCY">
@@ -473,18 +485,31 @@
               <!-- LIST OF RELATIONSHIPS -->
               <ng-container *ngFor="let item of umlDiagram.relationships; let index = index;">
                 <!-- ASSOCIATION -->
-                <g *ngIf="item.type === UMLRelationshipType.ASSOCIATION">
-                  <path fill="none" stroke="rgb(0,0,0)" [attr.d]="item.path" stroke-opacity="1" stroke-width="1"
-                    stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                <g *ngIf="item.type === UMLRelationshipType.ASSOCIATION" (click)="item.selected = !item.selected"
+                  cursor="pointer" (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                  <!-- not selected -->
+                  <path *ngIf="!item.selected" fill="none" stroke="rgb(0,0,0)" [attr.d]="item.path" stroke-opacity="1"
+                    stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                  <!-- if selected -->
+                  <path *ngIf="item.selected" fill="none" stroke="black" stroke-width="2" [attr.d]="item.path"
+                    stroke-opacity="1" stroke-width="3" stroke-linecap="butt" stroke-linejoin="miter"
+                    stroke-miterlimit="10" stroke-dasharray="5"></path>
                 </g>
                 <!-- INHERITANCE -->
-                <g *ngIf="item.type === UMLRelationshipType.INHERITANCE">
-                  <path fill="none" stroke="rgb(0,0,0)" d="M 75.5,216.5 L 462.75,216.5" stroke-opacity="1"
-                    stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
-                  <use href="#ygc1_002" transform="matrix(-1 0 0 -1 467.75 216.5)" style="pointer-events: none;"></use>
+                <g *ngIf="item.type === UMLRelationshipType.INHERITANCE" (click)="item.selected = !item.selected"
+                  cursor="pointer" (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                  <!-- not selected -->
+                  <path *ngIf="!item.selected" fill="none" stroke="rgb(0,0,0)" [attr.d]="item.path" stroke-opacity="1"
+                    stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                  <!-- if selected -->
+                  <path *ngIf="item.selected" fill="none" stroke="black" [attr.d]="item.path" stroke-opacity="1"
+                    stroke-width="3" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"
+                    stroke-dasharray="5"></path>
+                  <use href="#ygc1_002" [attr.transform]="calculateHead(item)" style="pointer-events: none;"></use>
                 </g>
                 <!-- DEPENDENCY -->
-                <g *ngIf="item.type === UMLRelationshipType.DEPENDENCY">
+                <g *ngIf="item.type === UMLRelationshipType.DEPENDENCY" (click)="item.selected = !item.selected"
+                  cursor="pointer" (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
                   <path fill="none" stroke="rgb(0,0,0)" d="M 75.5,216.5 L 462.75,216.5" stroke-opacity="1"
                     stroke-width="1" stroke-dasharray="2,2" stroke-dashoffset="1" stroke-linecap="butt"
                     stroke-linejoin="miter" stroke-miterlimit="10">
@@ -492,14 +517,16 @@
                   <use href="#ygc1_002" transform="matrix(-1 0 0 -1 467.75 216.5)" style="pointer-events: none;"></use>
                 </g>
                 <!-- AGGREGATION -->
-                <g *ngIf="item.type === UMLRelationshipType.AGGREGATION">
+                <g *ngIf="item.type === UMLRelationshipType.AGGREGATION" (click)="item.selected = !item.selected"
+                  cursor="pointer" (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
                   <path fill="none" stroke="rgb(0,0,0)" d="M 85.5,216.5 L 468.75,216.5" stroke-opacity="1"
                     stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
                   <g></g>
                   <use href="#ygc1_003" transform="translate(76.5 216.5)" style="pointer-events: none;"></use>
                 </g>
                 <!-- COMPOSITION -->
-                <g *ngIf="item.type === UMLRelationshipType.COMPOSITION">
+                <g *ngIf="item.type === UMLRelationshipType.COMPOSITION" (click)="item.selected = !item.selected"
+                  cursor="pointer" (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
                   <path fill="none" stroke="rgb(0,0,0)" d="M 80.5,216.5 L 468.75,216.5" stroke-opacity="1"
                     stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
                   <g></g>
@@ -507,7 +534,8 @@
                   </use>
                 </g>
                 <!-- REALIZATION -->
-                <g *ngIf="item.type === UMLRelationshipType.REALIZATION">
+                <g *ngIf="item.type === UMLRelationshipType.REALIZATION" (click)="item.selected = !item.selected"
+                  cursor="pointer" (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
                   <path fill="none" stroke="rgb(0,0,0)" d="M 80.5,216.5 L 468.75,216.5" stroke-opacity="1"
                     stroke-width="1" stroke-dasharray="2,2" stroke-dashoffset="1" stroke-linecap="butt"
                     stroke-linejoin="miter" stroke-miterlimit="10">
@@ -518,16 +546,6 @@
                 </g>
               </ng-container>
 
-
-
-              <!-- GREEN CENTRAL DOT -->
-              <ng-container *ngFor="let item of umlDiagram.elements; let index = index;">
-                <g *ngIf="item.selected" cursor="pointer"
-                  [style.transform]=" 'translateX(' + item.centerPoint.x + 'px)' + 'translateY(' + item.centerPoint.y + 'px)' ">
-                  <use href="#ygc1_004" style="pointer-events: none;" y="0" x="0" height="6" width="6">
-                  </use>
-                </g>
-              </ng-container>
 
 
             </g>
