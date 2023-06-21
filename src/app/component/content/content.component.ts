@@ -382,7 +382,7 @@ export class ContentComponent {
     const startY = this.selectedList[0].centerPoint.y;
     const endX = this.mouseMove.mouseX;
     const endY = this.mouseMove.mouseY;
-    return `M ${startX},${startY} L ${endX},${endY}`;
+    return `M ${startX},${startY} L ${endX},${endY} Z`;
   }
 
   public calculateHead(item: UMLRelationship = null as any) {
@@ -390,21 +390,41 @@ export class ContentComponent {
       try {
         const scaleX = (this.selectedList[0].x < this.mouseMove.mouseX) ? -1 : 1;
         const scaleY = (this.selectedList[0].y < this.mouseMove.mouseY) ? -1 : 1;
-        return `matrix(${scaleX} 0 0 ${scaleY} ${this.mouseMove.mouseX} ${this.mouseMove.mouseY})`;
+        // return `matrix(${scaleX} 0 0 ${scaleY} ${this.mouseMove.mouseX} ${this.mouseMove.mouseY})`;
+        // TESTING
+        return `translate(${this.mouseMove.mouseX} ${this.mouseMove.mouseY})`;
       } catch (err) {
-        return `matrix(${-1} 0 0 ${-1} ${this.mouseMove?.mouseX} ${this.mouseMove?.mouseY})`;
+        // return `matrix(${-1} 0 0 ${-1} ${this.mouseMove.mouseX} ${this.mouseMove.mouseY})`;
+        // TESTING
+        return `translate(${this.mouseMove.mouseX} ${this.mouseMove.mouseY})`;
       }
     } else {
-      const sourceElement = _.find(this.umlDiagram.elements, (element: UMLElement) => element.id == item.sourceElement)!;
+      // const sourceElement = _.find(this.umlDiagram.elements, (element: UMLElement) => element.id == item.sourceElement)!;
+      // const targetElement = _.find(this.umlDiagram.elements, (element: UMLElement) => element.id == item.targetElement)!;
+
+      // const scaleX = sourceElement.x <= targetElement.x ? -1 : 1;
+      // const scaleY = sourceElement.y <= targetElement.y ? -1 : 1;
+
+      // let pathArr = item.path.trimEnd().split(' ');
+      // const x = Number(pathArr[pathArr.length - 2]);
+      // const y = Number(pathArr[pathArr.length - 1]);
+      // // return `matrix(${scaleX} 0 0 ${scaleY} ${x} ${y})`;
+      // // return `matrix(${-1} 0 0 ${-1} ${x} ${y})`;
+      // // TESTING
+      // return `translate(${x} ${y})`;
+
+
       const targetElement = _.find(this.umlDiagram.elements, (element: UMLElement) => element.id == item.targetElement)!;
-
-      const scaleX = sourceElement.x <= targetElement.x ? -1 : 1;
-      const scaleY = sourceElement.y <= targetElement.y ? -1 : 1;
-
+      const targetCenterX = targetElement.centerPoint.x;
+      const targetCenterY = targetElement.centerPoint.y;
       let pathArr = item.path.trimEnd().split(' ');
       const x = Number(pathArr[pathArr.length - 2]);
       const y = Number(pathArr[pathArr.length - 1]);
-      return `matrix(${scaleX} 0 0 ${scaleY} ${x} ${y})`;
+
+      const theta = Math.atan2((targetCenterY - y), (targetCenterX - x)) * (180 / Math.PI);
+      return `translate(${x} ${y})`;
+      // return `translate(${x} ${y}) rotate(${90 + theta})`;
+
     }
   }
 
