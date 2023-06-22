@@ -8,6 +8,7 @@ import { EditorComponent } from './component/editor/editor.component';
 import { ToolbarComponent } from './component/toolbar/toolbar.component';
 import { ContentComponent } from './component/content/content.component';
 import { HeaderComponent } from './component/header/header.component';
+import { AbsolutePipe } from './shared/pipe/absolute.pipe';
 
 @NgModule({
   declarations: [
@@ -16,7 +17,8 @@ import { HeaderComponent } from './component/header/header.component';
     EditorComponent,
     ToolbarComponent,
     ContentComponent,
-    HeaderComponent
+    HeaderComponent,
+    AbsolutePipe
   ],
   imports: [
     BrowserModule,

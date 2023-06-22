@@ -1,4 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
+import { CommonValues, UMLElementDimension, UMLElementType, UMLRelationshipType } from 'src/app/shared/enum/common.enum';
+import { UMLDiagram, UMLElement, UMLRelationship } from 'src/app/shared/model/common.model';
+import * as _ from "lodash";
+import { AStarService } from 'src/app/shared/path-finder-algo/a-star.service';
 
 @Component({
   selector: 'app-content',
@@ -7,9 +11,23 @@ import { Component } from '@angular/core';
 })
 export class ContentComponent {
 
+  public umlDiagram: UMLDiagram;
 
-  constructor() {
+  public mouseDown: { mouseX: number, mouseY: number } = null as any;
+  public mouseMove: { mouseX: number, mouseY: number } = null as any;
+  public mouseUp: { mouseX: number, mouseY: number } = null as any;
+  public isDragging: boolean = false;
 
+  // TEST VARS
+  public ignoreMouseClick: boolean = false;
+  public selectedList: UMLElement[] = [] as any;
+
+  // setting relations
+  public UMLRelationshipType = UMLRelationshipType;
+  public activeRelationship: UMLRelationshipType = null as any;
+
+  constructor(public astar: AStarService) {
+    this.umlDiagram = new UMLDiagram();
   }
 
   /**
@@ -17,24 +35,467 @@ export class ContentComponent {
   */
 
   public ngOnInit(): void {
-
+    const svgElement: HTMLElement = document.getElementById("svg")!;
+    if (svgElement) {
+      const clientHeight = svgElement.clientHeight;
+      const clientWidth = svgElement.clientWidth;
+      this.astar.setGridDimensions(clientWidth, clientHeight);
+    } else {
+      console.error("grid not set!");
+    }
   }
 
-  public ngOnDestroy(): void {
+  public ngOnDestroy(): void { }
 
+
+  /**
+   * HOST LISTENERS
+  */
+
+  @HostListener('document:keydown.escape', ['$event'])
+  public escapeKeyHandler(event: KeyboardEvent) {
+    event.preventDefault();
+    // unselect all elements
+    this.operateAllElement(false);
+    // update selectedList
+    this.calcSelectedNodeList();
+    //  reset activeRelationship variable
+    this.resetActiveRelationship();
+
+    this.setIgnoreMouseClick(false);
+  }
+
+  @HostListener('document:keydown.control.a', ['$event'])
+  public ctrlAllHandler(event: KeyboardEvent) {
+    event.preventDefault();
+    this.operateAllElement(true);
+    // update selectedList
+    this.calcSelectedNodeList();
+    //  reset activeRelationship variable
+    this.resetActiveRelationship();
+  }
+
+  @HostListener('document:keydown.delete', ['$event'])
+  public deleteHandler(event: KeyboardEvent) {
+    event.preventDefault();
+
+    let removedElementIDArr: number[] = [];
+    _.remove(this.umlDiagram.elements, (element: UMLElement) => {
+      if (element.selected) {
+        removedElementIDArr.push(element.id);
+      }
+      return element.selected;
+    })
+    _.remove(this.umlDiagram.relationships, (element: UMLRelationship) => element.selected || removedElementIDArr.includes(element.sourceElement) || removedElementIDArr.includes(element.targetElement));
+    // update selectedList
+    this.calcSelectedNodeList();
+    //  reset activeRelationship variable
+    this.resetActiveRelationship();
+    // recalculate paths
+    this.recalculatePath();
+
+    this.setIgnoreMouseClick(false);
   }
 
   /**
    * PUBLIC FUNCTIONS
   */
 
-  public onClick(event: MouseEvent) {
-    console.log("onclick=>", event);
+  public onMouseDown(event: MouseEvent) {
+    const mouseX: number = event.offsetX
+    const mouseY: number = event.offsetY
+    this.mouseDown = { mouseX, mouseY }
   }
 
+  public onMouseMove(event: MouseEvent) {
+    const mouseX: number = event.offsetX
+    const mouseY: number = event.offsetY
+    // check if mousedown has x and y values else its regular mouse movement
+    if (this.mouseDown != null) {
+      this.mouseMove = { mouseX, mouseY }
+
+      // check if mousedown is inside one of the selected elements
+      if (!this.isDragging) {
+        const onSelectElementClickFlag = _.some(this.umlDiagram.elements, (element: UMLElement) => {
+          const condition1 = element.selected == true;
+          const condition2 = (this.mouseDown.mouseX >= element.x &&
+            this.mouseDown.mouseX <= element.x + element.width &&
+            this.mouseDown.mouseY >= element.y &&
+            this.mouseDown.mouseY <= element.y + element.height)
+          return condition1 && condition2;
+        })
+        if (onSelectElementClickFlag) {
+          this.isDragging = true;
+        }
+      }
+
+      if (this.isDragging) {
+        // ON DRAG EVENT update x and y coordinates of selected elements
+        _.forEach(this.umlDiagram.elements, (element: UMLElement) => {
+          if (element.selected) {
+            const deltaX = this.mouseMove.mouseX - this.mouseDown.mouseX
+            const deltaY = this.mouseMove.mouseY - this.mouseDown.mouseY
+            element.x += deltaX
+            element.y += deltaY
+          }
+        })
+
+        this.mouseDown.mouseX = this.mouseMove.mouseX;
+        this.mouseDown.mouseY = this.mouseMove.mouseY;
+      }
+    } else {
+      // regular mouse move so ignore
+
+      // relationship case -> to show floating line
+      if (this.activeRelationship !== null) {
+        this.mouseMove = { mouseX, mouseY }
+      }
+
+    }
+  }
+
+  public onMouseUp(event: MouseEvent) {
+
+    const mouseX: number = event.offsetX
+    const mouseY: number = event.offsetY
+    const ctrlPressed: boolean = event.ctrlKey
+    this.mouseUp = { mouseX, mouseY }
+
+    // element drag case
+    if (this.isDragging) {
+      // console.log('drag called on mouse up')
+      _.forEach(this.umlDiagram.elements, (element: UMLElement) => {
+        const deltaX = this.mouseUp.mouseX - this.mouseMove.mouseX
+        const deltaY = this.mouseUp.mouseY - this.mouseMove.mouseY
+        if (element.selected) {
+          element.x += deltaX
+          element.y += deltaY
+        }
+      })
+
+      // recalculate relationship paths for all elements
+      this.recalculatePath();
+
+    } else {
+      // ignore if mouse click is on toggle, add, remove buttons
+      if (!this.ignoreMouseClick) {
+        // simple mouse click
+        if (_.isEqual(this.mouseDown, this.mouseUp)) {
+
+          // check for activeRelationship
+          // relationship click
+          if (this.activeRelationship !== null) {
+            this.saveRelationship(mouseX, mouseY);
+          } else {
+            // SIMPLE CLICK - check if an element was clicked and select that
+            const elementClicked = this.elementClickChecker(ctrlPressed, mouseX, mouseY)
+            if (!elementClicked) {
+              // click on blank canvas -> create new shape
+              this.createShape(mouseX, mouseY)
+
+              // check if overlapping paths and elements
+              this.recalculatePath()
+            }
+
+          }
+        } else {
+          // HIGHLIGHT - select elements under the hightlight
+          this.selectOnHighlight()
+        }
+      } else {
+        // console.log("mouse click on toggle/add/remove buttons");
+      }
+
+      // update selectedList
+      this.calcSelectedNodeList();
+    }
+
+
+    // reset values
+    this.isDragging = false
+    this.mouseDown = null as any
+    this.mouseMove = null as any
+    this.mouseUp = null as any
+  }
 
   /**
    * HELPER FUNCTIONS
   */
+
+  public elementClickChecker(ctrlPressed: boolean, mouseX: number, mouseY: number) {
+    let clickFlag = false;
+    _.forEach(this.umlDiagram.elements, (element: UMLElement) => {
+      const elementClicked = (mouseX >= element.x
+        && mouseX <= element.x + element.width
+        && mouseY >= element.y
+        && mouseY <= element.y + element.height);
+
+      // confirms an element has been clicked
+      if (elementClicked) {
+        clickFlag = true
+      }
+
+      if (ctrlPressed) {
+        if (elementClicked) {
+          // toggle clicked element
+          element.selected = !element.selected
+        }
+      } else {
+        if (elementClicked) {
+          // toggle clicked element
+          element.selected = !element.selected
+        } else {
+          // unselect other elements
+          element.selected = false
+        }
+      }
+
+    });
+    return clickFlag;
+  }
+
+  public selectOnHighlight() {
+    _.forEach(this.umlDiagram.elements, (element: UMLElement) => {
+      const lowX = (this.mouseDown.mouseX > this.mouseUp.mouseX) ? this.mouseUp.mouseX : this.mouseDown.mouseX
+      const highX = (this.mouseDown.mouseX > this.mouseUp.mouseX) ? this.mouseDown.mouseX : this.mouseUp.mouseX
+      const lowY = (this.mouseDown.mouseY > this.mouseUp.mouseY) ? this.mouseUp.mouseY : this.mouseDown.mouseY
+      const highY = (this.mouseDown.mouseY > this.mouseUp.mouseY) ? this.mouseDown.mouseY : this.mouseUp.mouseY
+      const condition = (lowX <= element.x && element.x <= highX && lowY <= element.y && element.y <= highY)
+      element.selected = condition ? true : false;
+    })
+  }
+
+  public operateAllElement(selectValue: boolean) {
+    _.forEach(this.umlDiagram.elements, (element: UMLElement) => {
+      element.selected = selectValue;
+      element.showNodeNameInput = false;
+      element.showPropertyInput = false;
+    })
+
+    _.forEach(this.umlDiagram.relationships, (relationship: UMLRelationship) => {
+      relationship.selected = selectValue;
+    })
+  }
+
+  public createShape(mouseX: number, mouseY: number) {
+    const newShape: UMLElement = new UMLElement({
+      x: mouseX - (UMLElementDimension.WIDTH / 2),
+      y: mouseY - (UMLElementDimension.HEIGHT / 2),
+      properties: ["name", "address", "email", "userId", "password", "loginState"],
+      methods: ["verifyLogin()"],
+    });
+    this.umlDiagram.elements.push(newShape);
+  }
+
+
+  public calcSelectedNodeList() {
+    this.selectedList = _.filter(this.umlDiagram.elements, (element: UMLElement) => element.selected);
+  }
+
+
+  public toggleInterface(item: UMLElement) {
+    const index = _.findIndex(this.umlDiagram.elements, (element: UMLElement) => element.id === item.id);
+    if (this.umlDiagram.elements[index].type === UMLElementType.INTERFACE) {
+      this.umlDiagram.elements[index].type = UMLElementType.CLASS;
+    } else {
+      this.umlDiagram.elements[index].type = UMLElementType.INTERFACE;
+    }
+  }
+
+  public toggleAbstract(item: UMLElement) {
+    const index = _.findIndex(this.umlDiagram.elements, (element: UMLElement) => element.id === item.id);
+    if (this.umlDiagram.elements[index].type === UMLElementType.ABSTRACT) {
+      this.umlDiagram.elements[index].type = UMLElementType.CLASS;
+    } else {
+      this.umlDiagram.elements[index].type = UMLElementType.ABSTRACT;
+    }
+  }
+
+
+
+
+  public blueHighlightCSS() {
+    if (this.mouseDown === null || this.mouseMove === null) {
+      return ``;
+    }
+    const translateProp = `translateX(${this.mouseDown.mouseX}px) translateY(${this.mouseDown.mouseY}px)`;
+    const scaleXProp = (this.mouseDown.mouseX <= this.mouseMove.mouseX) ? 1 : -1;
+    const scaleYProp = (this.mouseDown.mouseY <= this.mouseMove.mouseY) ? 1 : -1;
+    const scaleProp = `scale(${scaleXProp}, ${scaleYProp})`;
+    return `${translateProp} ${scaleProp} `;
+  }
+
+  public calculatePropertyTransform(item: UMLElement, pi: number, overridetranslateX: number = null as any) {
+    return `translate(${overridetranslateX ?? 25} ${item.propertyBodyYCoordinate + (CommonValues.ROW_HEIGHT * pi)})`;
+  }
+
+  public calculateMethodTransform(item: UMLElement, mi: number, overridetranslateX: number = null as any) {
+    return `translate(${overridetranslateX ?? 25} ${item.methodBodyYCoordinate + (CommonValues.ROW_HEIGHT * mi)})`;
+  }
+
+  public setIgnoreMouseClick(value: boolean) {
+    this.ignoreMouseClick = value;
+  }
+
+  // selectedNodeOptionsCSS
+  public calcInterface(x: number, y: number) {
+    return `matrix(1.3221601489757915 0 0 1.3221601489757915 ${x + 15} ${y - 22})`;
+  }
+  public calcAbstract(x: number, y: number) {
+    return `matrix(1.3221601489757915 0 0 1.3221601489757915 ${x + 52} ${y - 22})`;
+  }
+  // RELATIONSHIPS
+  public calcRealization(x: number, y: number) {
+    return `matrix(1.3221601489757915 0 0 1.3221601489757915 ${x + 158} ${y + 57})`;
+  }
+
+  public calcComposition(x: number, y: number) {
+    return `matrix(1.3221601489757915 0 0 1.3221601489757915 ${x + 187} ${y + 22})`;
+  }
+
+  public calcAggregation(x: number, y: number) {
+    return `matrix(1.3221601489757915 0 0 1.3221601489757915 ${x + 187} ${y - 23})`;
+  }
+
+  public calcDependency(x: number, y: number) {
+    return `matrix(1.3221601489757915 0 0 1.3221601489757915 ${x + 148} ${y - 58})`;
+  }
+
+  public calcInheritance(x: number, y: number) {
+    return `matrix(1.3221601489757915 0 0 1.3221601489757915 ${x + 103} ${y - 66})`;
+  }
+
+  public calcAssociation(x: number, y: number) {
+    return `matrix(1.3221601489757915 0 0 1.3221601489757915 ${x + 64} ${y - 43})`;
+  }
+
+  public setActiveRelation(type: UMLRelationshipType) {
+    this.activeRelationship = type;
+  }
+
+  public resetActiveRelationship() {
+    this.activeRelationship = null as any;
+  }
+
+  public calculateHoverPath() {
+    const startX = this.selectedList[0].centerPoint.x;
+    const startY = this.selectedList[0].centerPoint.y;
+    const endX = this.mouseMove.mouseX;
+    const endY = this.mouseMove.mouseY;
+    return `M ${startX},${startY} L ${endX},${endY} Z`;
+  }
+
+  public calculateHead(item: UMLRelationship = null as any) {
+    if (!item) {
+      try {
+        const x = this.mouseMove.mouseX;
+        const y = this.mouseMove.mouseY;
+        const targetCenterX = this.selectedList[0].centerPoint.x;
+        const targetCenterY = this.selectedList[0].centerPoint.y;
+
+        const theta = Math.atan2((targetCenterY - y), (targetCenterX - x)) * (180 / Math.PI);
+        return `translate(${x}px, ${y}px) rotate(${theta}deg)`;
+      } catch (err) {
+        console.error("ERROR in path head calculation!");
+        debugger;
+        return `translate(${this.mouseMove.mouseX} ${this.mouseMove.mouseY})`;
+      }
+    } else {
+
+      const targetElement = _.find(this.umlDiagram.elements, (element: UMLElement) => element.id == item.targetElement)!;
+      const targetCenterX = targetElement.centerPoint.x;
+      const targetCenterY = targetElement.centerPoint.y;
+      let pathArr = item.path.trimEnd().split(' ');
+      const x = Number(pathArr[pathArr.length - 2]);
+      const y = Number(pathArr[pathArr.length - 1]);
+
+      const theta = Math.atan2((targetCenterY - y), (targetCenterX - x)) * (180 / Math.PI);
+      return `translate(${x}px, ${y}px) rotate(${180 + theta}deg)`;
+
+    }
+  }
+
+  public saveRelationship(mouseX: number, mouseY: number) {
+    const sourceElement = this.selectedList[0];
+    const targetElement = _.find(this.umlDiagram.elements, (element: UMLElement) => {
+      return (mouseX >= element.x
+        && mouseX <= element.x + element.width
+        && mouseY >= element.y
+        && mouseY <= element.y + element.height
+        && element.id !== sourceElement.id); // source and target elements should be different
+    })
+
+    // if yes create and push new UML relationship
+    if (sourceElement && targetElement) {
+      let newRelationship = new UMLRelationship({
+        type: this.activeRelationship,
+        sourceElement: sourceElement.id,
+        targetElement: targetElement.id,
+        path: this.corePathCalculation(sourceElement, targetElement),
+      })
+      this.umlDiagram.relationships.push(newRelationship);
+    }
+
+    // reset variables
+    this.resetActiveRelationship();
+    // unselect all elements
+    this.operateAllElement(false);
+    // update selectedList
+    this.calcSelectedNodeList();
+  }
+
+  // callled when creating, deleting, moving, toggle element
+  public recalculatePath() {
+    this.umlDiagram.relationships.forEach((item: UMLRelationship) => {
+      let sourceElement: UMLElement = _.find(this.umlDiagram.elements, (element: UMLElement) => element.id === item.sourceElement)!;
+      let targetElement: UMLElement = _.find(this.umlDiagram.elements, (element: UMLElement) => element.id === item.targetElement)!;
+
+      if (sourceElement && targetElement) {
+        let path = this.corePathCalculation(sourceElement, targetElement)
+        item.path = path;
+      }
+    })
+  }
+
+  public corePathCalculation(sourceElement: UMLElement, targetElement: UMLElement) {
+    this.astar.setStartNode(sourceElement.centerPoint.x, sourceElement.centerPoint.y);
+    this.astar.setEndNode(targetElement.centerPoint.x, targetElement.centerPoint.y);
+    this.astar.setWalls(this.calculateWalls(sourceElement.id, targetElement.id));
+    // for in element line snippet calculation
+    let payload = {
+      source: {
+        centralX: sourceElement.centerPoint.x,
+        centralY: sourceElement.centerPoint.y,
+        width: sourceElement.width,
+        height: sourceElement.calcTotalHeight,
+      },
+      target: {
+        centralX: targetElement.centerPoint.x,
+        centralY: targetElement.centerPoint.y,
+        width: targetElement.width,
+        height: targetElement.calcTotalHeight,
+      }
+    }
+    const path = this.astar.startPathFindingOperation(payload);
+    return path;
+  }
+
+  // find walls
+  public calculateWalls(startNodeID: number, endNodeID: number) {
+    let wallArray: { x: number, y: number }[] = [];
+
+    _.forEach(this.umlDiagram.elements, (element: UMLElement) => {
+      // element is neither startnode nor endnode
+      if (![startNodeID, endNodeID].includes(element.id)) {
+        for (let x = element.x; x < (element.x + element.width); x++) {
+          for (let y = element.y; y < (element.y + element.height); y++) {
+            wallArray.push({ x, y });
+          }
+        }
+      }
+    })
+
+    return wallArray;
+  }
 
 }

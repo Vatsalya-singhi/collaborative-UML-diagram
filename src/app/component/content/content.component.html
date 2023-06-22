@@ -1,158 +1,596 @@
 <div class="demo-content-dynamic">
-  <div id="graphComponent" tabindex="0" class="yfiles-canvascomponent">
+  <div id="graphComponent" tabindex="0" class="yfiles-canvascomponent" (mousedown)="onMouseDown($event)"
+    (mousemove)="onMouseMove($event)" (mouseup)="onMouseUp($event)">
+
     <div class="yfiles-svgpanel" style="position: absolute; inset: 0px; overflow: hidden;">
       <div style="position:absolute;top:0;left:0;height:100%;width:100%;">
 
 
-        <svg class="yfiles-canvascomponent-svg"
-          style="position:absolute; top:0;  left:0; height:100%;  width:100%; display:block;  pointer-events:none;  outline:0;  -webkit-tap-highlight-color:rgba(0,0,0,0);">
+        <svg id="svg" class="yfiles-canvascomponent-svg">
+
+          <!-- transform="matrix(0.756338 0 0 0.756338 277.159 10)" -->
+          <g style="pointer-events:visiblePainted" image-rendering="auto" shape-rendering="auto">
+            <g style="box-sizing:initial;">
 
 
-          <!-- UML CLASS DIAGRAM NODE -->
-          <g class="uml-node" transform="translate(10 200)">
+              <!-- DRAG HIGHLIGHT -->
+              <ng-container *ngIf="!isDragging && mouseDown != null && mouseMove != null">
+                <g [style.transform]="blueHighlightCSS()">
+                  <rect [attr.width]="(mouseMove.mouseX - mouseDown.mouseX) | absolute"
+                    [attr.height]="(mouseMove.mouseY - mouseDown.mouseY) | absolute"
+                    style="fill:#ADD8E6; stroke-width:1; stroke:#78bcd3" />
+                </g>
+              </ng-container>
 
-            <!-- FULL BODY -->
-            <rect fill="rgb(96,125,139)" stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1" stroke-width="2"
-              stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" width="125" height="214" x="0"
-              rx="10" ry="10" y="0"></rect>
+
+              <!------------------------>
+              <!--      UML NODE      -->
+              <!------------------------>
+
+              <!-- LIST OF NODES -->
+              <ng-container *ngFor="let item of umlDiagram.elements; let index = index;">
+                <!-- UML CLASS DIAGRAM NODE -->
+                <g class="uml-node" [attr.data-selected]="item.selected"
+                  [style.transform]=" 'translateX(' + item.x + 'px)' + 'translateY(' + item.y + 'px)'   ">
+
+                  <!-- FULL BODY -->
+                  <rect
+                    [attr.fill]="item.isInterface ? 'rgb(46,139,87)': item.isAbstract ? 'rgb(220,20,60)' : 'rgb(96,125,139)'"
+                    [attr.stroke]="item.isInterface ? 'rgb(46,139,87)': item.isAbstract ? 'rgb(220,20,60)' : 'rgb(96,125,139)'"
+                    fill-opacity="1" stroke-opacity="1" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"
+                    stroke-miterlimit="10" [attr.width]="item.width" [attr.height]="item.calcTotalHeight" x="0" rx="10"
+                    ry="10" y="0">
+                  </rect>
 
 
-            <!-- HEADING -->
-            <g transform="translate(0 0)">
-              <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
-                text-decoration="none" text-anchor="middle" fill="rgb(255,255,255)" fill-opacity="1"
-                dy="0.9166666666666666em" transform="translate(62.5 18)">User</text>
+                  <!-- HEADING -->
+                  <g transform="translate(0 0)" (dblclick)="!item.showNodeNameInput && item.toggleNodeNameInput();"
+                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+
+                    <text *ngIf="!item.showNodeNameInput" font-family="'Arial'" font-size="12px" font-style="normal"
+                      font-weight="normal" text-decoration="none" text-anchor="middle" fill="rgb(255,255,255)"
+                      cursor="pointer" fill-opacity="1" dy="0.9166666666666666em" transform="translate(62.5 18)">
+                      {{item.name}}
+                    </text>
+
+                    <foreignObject *ngIf="item.showNodeNameInput" transform="translate(5 18)">
+                      <input class="editable-node-input" type="text" [value]="item.name"
+                        (keyup.enter)="item.updateNodeName($event); item.toggleNodeNameInput();"
+                        (keydown.esc)="item.showNodeNameInput = false;" (blur)="item.showNodeNameInput = false;">
+                    </foreignObject>
+                  </g>
+
+
+                  <!-- IF ABSTRACT -->
+                  <g transform="translate(0 5)" *ngIf="item.isAbstract">
+                    <text font-family="Arial" font-size="10px" font-style="italic" font-weight="normal"
+                      text-decoration="none" text-anchor="middle" fill="rgb(255,255,255)" fill-opacity="1" dy="0.9em"
+                      transform="translate(62.5 29)">abstract</text>
+                  </g>
+
+                  <!-- IF INTERFACE -->
+                  <g transform="translate(0 5)" *ngIf="item.isInterface">
+                    <text font-family="Arial" font-size="10px" font-style="italic" font-weight="normal"
+                      text-decoration="none" text-anchor="middle" fill="rgb(255,255,255)" fill-opacity="1" dy="0.9em"
+                      transform="translate(62.5 0)">&lt;&lt;interface&gt;&gt;</text>
+                  </g>
+
+                  <!-- WHITE LINE BREAK -->
+                  <rect fill="rgb(255,255,255)" x="1" y="50" width="123" height="2"></rect>
+
+                  <!--  -->
+                  <!--  -->
+                  <!--  -->
+
+                  <!-- PROPERTIES ROW -->
+                  <g [style.transform]=" 'translateX(0px)' + 'translateY(' + item.propertyHeaderTransform + 'px)' ">
+                    <!-- BACKGROUND -->
+                    <rect
+                      [attr.fill]="item.isInterface ? 'rgb(46,139,87)': item.isAbstract ? 'rgb(220,20,60)' : 'rgb(96,125,139)'"
+                      stroke="none" fill-opacity="1" width="125" height="20" x="0" rx="0" ry="0" y="0">
+                    </rect>
+                    <!-- ARROW -->
+                    <g cursor="pointer" (mouseenter)="setIgnoreMouseClick(true)"
+                      (mouseleave)="setIgnoreMouseClick(false)">
+                      <polygon fill="white" transform="translate(12 10)" class="uml-button"
+                        (click)="item.toggleShowProperties(); recalculatePath();"
+                        [attr.points]="item.showProperties ? '-5,-3.5 5,-3.5 0,6' : '-3.5,5 6,0 -3.5,-5' ">
+                      </polygon>
+                    </g>
+                    <!-- ADD button -->
+                    <g class="uml-button" cursor="pointer"
+                      (click)="!item.showPropertyInput && (item.showProperties = true) && item.togglePropertyInput();"
+                      (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                      <rect
+                        [attr.fill]="item.isInterface ? 'rgb(46,139,87)': item.isAbstract ? 'rgb(220,20,60)' : 'rgb(96,125,139)'"
+                        fill-opacity="1" x="88px" y="2px" width="16px" height="16px"></rect>
+                      <path fill="white"
+                        d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-4v4h-2v-4h-4v-2h4v-4h2v4h4V25.5z"
+                        transform="matrix(0.8 0 0 0.8 89 -10)"></path>
+                    </g>
+                    <!-- REMOVE button -->
+                    <g class="uml-button" cursor="pointer"
+                      (click)="(item.activeProperty != null) && item.deleteProperty();"
+                      (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                      <rect
+                        [attr.fill]="item.isInterface ? 'rgb(46,139,87)': item.isAbstract ? 'rgb(220,20,60)' : 'rgb(96,125,139)'"
+                        fill-opacity="1" x="106px" y="2px" width="16px" height="16px"></rect>
+                      <path fill="white" [attr.fill-opacity]="(item.activeProperty === null) ? 0.5 : 1"
+                        d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-10v-2h10V25.5z"
+                        transform="matrix(0.8 0 0 0.8 107 -10)">
+                      </path>
+                    </g>
+                  </g>
+                  <!-- HEADING -->
+                  <g [style.transform]=" 'translateX(25px)' + 'translateY(' + item.propertyHeaderTransform + 'px)' "
+                    cursor="pointer">
+                    <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
+                      text-decoration="none" text-anchor="start" fill="rgb(255,255,255)" fill-opacity="1"
+                      dy="0.9166666666666666em" transform="translate(0 3)">Attributes</text>
+                  </g>
+                  <!-- BACKGROUND -->
+                  <rect fill="rgb(255,255,255)" x="1" [attr.y]="item.propertyBodyYCoordinate" width="123"
+                    [attr.height]="item.calPropertyParentHeight">
+                  </rect>
+                  <!-- BODY CONTENT -->
+                  <ng-container *ngIf="item.showProperties">
+                    <ng-container *ngFor="let property of item.properties; let pi = index;">
+
+                      <!-- BLOCK HIGHTLIGHT CASE -->
+                      <g *ngIf="item.activeProperty == pi" [attr.transform]="calculatePropertyTransform(item, pi, 1)">
+                        <rect fill="rgb(163,241,187)" stroke="none" fill-opacity="1" y="0" width="123" height="16"
+                          rx="0" x="0" ry="0"></rect>
+                      </g>
+
+                      <g cursor="pointer" [attr.transform]="calculatePropertyTransform(item, pi)"
+                        (click)="item.setActiveProperty(pi)" (mouseenter)="setIgnoreMouseClick(true)"
+                        (mouseleave)="setIgnoreMouseClick(false)">
+                        <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
+                          text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1"
+                          dy="0.9166666666666666em" transform="translate(0 1)">{{property}}</text>
+                      </g>
+                    </ng-container>
+                  </ng-container>
+                  <!-- ADD PROPERTY INPUT -->
+                  <g (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <foreignObject *ngIf="item.showPropertyInput"
+                      [attr.transform]="calculatePropertyTransform(item, item.properties.length, 3)">
+                      <input class="editable-node-input" type="text" value="" [autofocus]="item.showPropertyInput"
+                        (keyup.enter)="item.insertProperty($event); item.togglePropertyInput();"
+                        (keydown.esc)="item.showPropertyInput = false;" (blur)="item.showPropertyInput = false;">
+                    </foreignObject>
+                  </g>
+
+                  <!--  -->
+                  <!--  -->
+                  <!--  -->
+
+
+                  <!-- METHODS ROW -->
+                  <g [style.transform]=" 'translateX(0px)' + 'translateY(' + item.methodHeaderTransform + 'px)' ">
+                    <!-- BACKGROUND -->
+                    <rect
+                      [attr.fill]="item.isInterface ? 'rgb(46,139,87)': item.isAbstract ? 'rgb(220,20,60)' : 'rgb(96,125,139)'"
+                      stroke="none" fill-opacity="1" width="125" height="20" x="0" rx="0" ry="0" y="0">
+                    </rect>
+                    <!-- ARROW -->
+                    <g cursor="pointer" (mouseenter)="setIgnoreMouseClick(true)"
+                      (mouseleave)="setIgnoreMouseClick(false)">
+                      <polygon fill="white" transform="translate(12 10)" class="uml-button"
+                        (click)="item.toggleShowMethods(); recalculatePath();"
+                        [attr.points]="item.showMethods ? '-5,-3.5 5,-3.5 0,6' : '-3.5,5 6,0 -3.5,-5' ">
+                      </polygon>
+                    </g>
+                    <!-- ADD BUTTON -->
+                    <g class="uml-button" cursor="pointer"
+                      (click)="!item.showMethodInput  && (item.showMethods = true) && item.toggleMethodInput();"
+                      (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                      <rect
+                        [attr.fill]="item.isInterface ? 'rgb(46,139,87)': item.isAbstract ? 'rgb(220,20,60)' : 'rgb(96,125,139)'"
+                        fill-opacity="1" x="88px" y="2px" width="16px" height="16px"></rect>
+                      <path fill="white"
+                        d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-4v4h-2v-4h-4v-2h4v-4h2v4h4V25.5z"
+                        transform="matrix(0.8 0 0 0.8 89 -10)"></path>
+                    </g>
+                    <!-- REMOVE BUTTON -->
+                    <g class="uml-button" cursor="pointer" (click)="(item.activeMethod != null) && item.deleteMethod();"
+                      (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                      <rect
+                        [attr.fill]="item.isInterface ? 'rgb(46,139,87)': item.isAbstract ? 'rgb(220,20,60)' : 'rgb(96,125,139)'"
+                        fill-opacity="1" x="106px" y="2px" width="16px" height="16px"></rect>
+                      <path fill="white" [attr.fill-opacity]="(item.activeMethod === null) ? 0.5 : 1"
+                        d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-10v-2h10V25.5z"
+                        transform="matrix(0.8 0 0 0.8 107 -10)"></path>
+                    </g>
+                  </g>
+                  <!-- HEADING -->
+                  <g [style.transform]=" 'translateX(25px)' + 'translateY(' + item.methodHeaderTransform + 'px)' "
+                    cursor="pointer">
+                    <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
+                      text-decoration="none" text-anchor="start" fill="rgb(255,255,255)" fill-opacity="1"
+                      dy="0.9166666666666666em" transform="translate(0 3)">Operations</text>
+                  </g>
+                  <!-- BACKGROUND -->
+                  <rect fill="rgb(255,255,255)" x="1" [attr.y]="item.methodBodyYCoordinate" width="123"
+                    [attr.height]="item.calMethodParentHeight">
+                  </rect>
+                  <!-- BODY CONTENT -->
+                  <ng-container *ngIf="item.showMethods">
+                    <ng-container *ngFor="let method of item.methods; let mi = index;">
+
+                      <!-- BLOCK HIGHTLIGHT CASE -->
+                      <g *ngIf="item.activeMethod == mi" [attr.transform]="calculateMethodTransform(item, mi, 1)">
+                        <rect fill="rgb(163,241,187)" stroke="none" fill-opacity="1" y="0" width="123" height="16"
+                          rx="0" x="0" ry="0"></rect>
+                      </g>
+
+                      <g cursor="pointer" [attr.transform]="calculateMethodTransform(item, mi)"
+                        (click)="item.setActiveMethod(mi)" (mouseenter)="setIgnoreMouseClick(true)"
+                        (mouseleave)="setIgnoreMouseClick(false)">
+                        <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
+                          text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1"
+                          dy="0.9166666666666666em" transform="translate(0 1)">{{method}}</text>
+                      </g>
+                    </ng-container>
+                  </ng-container>
+                  <!-- ADD METHOD INPUT -->
+                  <g (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <foreignObject *ngIf="item.showMethodInput"
+                      [attr.transform]="calculateMethodTransform(item, item.methods.length, 3)">
+                      <input class="editable-node-input" type="text" value="" [autofocus]="item.showMethodInput"
+                        (keyup.enter)="item.insertMethod($event); item.toggleMethodInput();"
+                        (keydown.esc)="item.showMethodInput = false;" (blur)="item.showMethodInput = false;">
+                    </foreignObject>
+                  </g>
+
+                  <!--  -->
+                  <!--  -->
+                  <!--  -->
+
+
+                  <!-- WHITE LINE BREAK -->
+                  <rect fill="rgb(255,255,255)" x="1" [attr.y]="item.lastRowYCoordinate" width="123" height="0"></rect>
+                  <rect fill="rgb(255,255,255)" x="1" [attr.y]="item.lastRowYCoordinate" width="123" height="2"></rect>
+                </g>
+
+                <!-- FOCUS ON SELECTED ELEMENTS -->
+                <g *ngIf="item.selected"
+                  [style.transform]=" 'translateX(' + item.x + 'px)' + 'translateY(' + item.y + 'px)' ">
+                  <rect fill="none" stroke="black" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"
+                    stroke-miterlimit="10" style="pointer-events: none;" [attr.width]="item.width"
+                    [attr.height]="item.calcTotalHeight" stroke-dasharray="5">
+                  </rect>
+                </g>
+
+                <!-- GREEN CENTRAL DOT -->
+                <g *ngIf="item.selected" cursor="pointer"
+                  [style.transform]=" 'translateX(' + item.centerPoint.x + 'px)' + 'translateY(' + item.centerPoint.y + 'px)' ">
+                  <use href="#ygc1_004" style="pointer-events: none;" y="0" x="0" height="6" width="6">
+                  </use>
+                </g>
+              </ng-container>
+
+
+              <!------------------------>
+              <!-- RELATIONSHIP LINES -->
+              <!------------------------>
+
+              <!-- SELECTED ELEMENT OPTIONS -->
+              <ng-container *ngIf="selectedList && selectedList.length === 1">
+                <ng-container *ngFor="let item of selectedList">
+                  <!-- INTERFACE TOGGLE -->
+                  <g [attr.transform]="calcInterface(item.x,item.y)" (click)="toggleInterface(item)" cursor="pointer"
+                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <g class="context-button">
+                      <g transform="translate(-11.5 -11.5)" class="interface-toggle">
+                        <rect [attr.fill]="item.isInterface ? 'rgb(46,139,87)' : 'rgb(255,255,255)'"
+                          stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" ry="0" y="0" x="0"
+                          height="23" rx="0" width="23"></rect><text font-family="monospace" font-size="18px"
+                          font-style="normal" font-weight="normal" text-decoration="none" text-anchor="middle"
+                          [attr.fill]="item.isInterface ? 'rgb(255,255,255)' : 'rgb(0,0,0)'" fill-opacity="1"
+                          dy="0.9444444444444444em" transform="translate(11.5 0.5)">I</text>
+                      </g>
+                    </g>
+                  </g>
+                  <!-- ABSTRACT TOGGLE -->
+                  <g [attr.transform]="calcAbstract(item.x,item.y)" (click)="toggleAbstract(item)" cursor="pointer"
+                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <g class="context-button">
+                      <g transform="translate(-11.5 -11.5)" class="abstract-toggle">
+                        <rect [attr.fill]="item.isAbstract ? 'rgb(220,20,60)' : 'rgb(255,255,255)'"
+                          stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" ry="0" y="0" x="0"
+                          height="23" rx="0" width="23"></rect><text font-family="monospace" font-size="18px"
+                          font-style="normal" font-weight="normal" text-decoration="none" text-anchor="middle"
+                          [attr.fill]="item.isAbstract ? 'rgb(255,255,255)' : 'rgb(0,0,0)'" fill-opacity="1"
+                          dy="0.9444444444444444em" transform="translate(11.5 0.5)">A</text>
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- RELATIONSHIP LINES -->
+                  <!-- ASSOCIATION -->
+                  <g (click)="setActiveRelation(UMLRelationshipType.ASSOCIATION);"
+                    [attr.transform]="calcAssociation(item.x,item.y)" cursor="pointer"
+                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <g>
+                      <g transform="translate(-15 -15)">
+                        <rect
+                          [attr.fill]="activeRelationship === UMLRelationshipType.ASSOCIATION ? '#89ff00' : 'rgb(255,255,255)' "
+                          stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" ry="15" y="0" x="0"
+                          height="30" rx="15" width="30" class="uml-relationship"></rect>
+                      </g>
+                      <g>
+                        <path fill="none" stroke="rgb(0,0,0)" d="M -10,0 L 10,0" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                      </g>
+                    </g>
+                  </g>
+                  <!-- INHERITANCE -->
+                  <g (click)="setActiveRelation(UMLRelationshipType.INHERITANCE);"
+                    [attr.transform]="calcInheritance(item.x,item.y)" cursor="pointer"
+                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <g>
+                      <g transform="translate(-15 -15)">
+                        <rect
+                          [attr.fill]="activeRelationship === UMLRelationshipType.INHERITANCE ? '#89ff00' : 'rgb(255,255,255)' "
+                          stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" ry="15" y="0" x="0"
+                          height="30" rx="15" width="30" class="uml-relationship"></rect>
+                      </g>
+                      <g>
+                        <path fill="none" stroke="rgb(0,0,0)" d="M -10,0 L 4,0" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                        <use href="#ygc1_002" transform="matrix(-1 0 0 -1 9 0)" style="pointer-events: none;"></use>
+                      </g>
+                    </g>
+                  </g>
+                  <!-- DEPENDENCY -->
+                  <g (click)="setActiveRelation(UMLRelationshipType.DEPENDENCY);"
+                    [attr.transform]="calcDependency(item.x,item.y)" cursor="pointer"
+                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <g>
+                      <g transform="translate(-15 -15)">
+                        <rect
+                          [attr.fill]="activeRelationship === UMLRelationshipType.DEPENDENCY ? '#89ff00' : 'rgb(255,255,255)' "
+                          stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" ry="15" y="0" x="0"
+                          height="30" rx="15" width="30" class="uml-relationship"></rect>
+                      </g>
+                      <g>
+                        <path fill="none" stroke="rgb(0,0,0)" d="M -10,0 L 4,0" stroke-opacity="1" stroke-width="1"
+                          stroke-dasharray="2,2" stroke-dashoffset="1" stroke-linecap="butt" stroke-linejoin="miter"
+                          stroke-miterlimit="10"></path>
+                        <use href="#ygc1_002" transform="matrix(-1 0 0 -1 9 0)" style="pointer-events: none;"></use>
+                      </g>
+                    </g>
+                  </g>
+                  <!-- AGGREGATION -->
+                  <g (click)="setActiveRelation(UMLRelationshipType.AGGREGATION);"
+                    [attr.transform]="calcAggregation(item.x,item.y)" cursor="pointer"
+                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <g>
+                      <g transform="translate(-15 -15)">
+                        <rect
+                          [attr.fill]="activeRelationship === UMLRelationshipType.AGGREGATION ? '#89ff00' : 'rgb(255,255,255)' "
+                          stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" ry="15" y="0" x="0"
+                          height="30" rx="15" width="30" class="uml-relationship"></rect>
+                      </g>
+                      <g>
+                        <path fill="none" stroke="rgb(0,0,0)" d="M 0,0 L 10,0" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                        <g></g>
+                        <use href="#ygc1_003" transform="translate(-9 0)" style="pointer-events: none;"></use>
+                      </g>
+                    </g>
+                  </g>
+                  <!-- COMPOSITION -->
+                  <g (click)="setActiveRelation(UMLRelationshipType.COMPOSITION);"
+                    [attr.transform]="calcComposition(item.x,item.y)" cursor="pointer"
+                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <g>
+                      <g transform="translate(-15 -15)">
+                        <rect
+                          [attr.fill]="activeRelationship === UMLRelationshipType.COMPOSITION ? '#89ff00' : 'rgb(255,255,255)' "
+                          stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" ry="15" y="0" x="0"
+                          height="30" rx="15" width="30" class="uml-relationship"></rect>
+                      </g>
+                      <g>
+                        <path fill="none" stroke="rgb(0,0,0)" d="M -5,0 L 10,0" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                        <g></g>
+                        <use href="#ygc1_001" transform="translate(-9.292893218813452 0)" style="pointer-events: none;">
+                        </use>
+                      </g>
+                    </g>
+                  </g>
+                  <!-- REALIZATION -->
+                  <g (click)="setActiveRelation(UMLRelationshipType.REALIZATION);"
+                    [attr.transform]="calcRealization(item.x,item.y)" cursor="pointer"
+                    (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                    <g>
+                      <g transform="translate(-15 -15)">
+                        <rect
+                          [attr.fill]="activeRelationship === UMLRelationshipType.REALIZATION ? '#89ff00' : 'rgb(255,255,255)' "
+                          stroke="rgb(96,125,139)" fill-opacity="1" stroke-opacity="1" stroke-width="1"
+                          stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" ry="15" y="0" x="0"
+                          height="30" rx="15" width="30" class="uml-relationship"></rect>
+                      </g>
+                      <g>
+                        <path fill="none" stroke="rgb(0,0,0)" d="M -5,0 L 10,0" stroke-opacity="1" stroke-width="1"
+                          stroke-dasharray="2,2" stroke-dashoffset="1" stroke-linecap="butt" stroke-linejoin="miter"
+                          stroke-miterlimit="10"></path>
+                        <g></g>
+                        <use href="#ygc1_001" transform="translate(-9.292893218813452 0)" style="pointer-events: none;">
+                        </use>
+                      </g>
+                    </g>
+                  </g>
+                </ng-container>
+              </ng-container>
+
+              <!-- free flow line on mousemove when activeRelationship is active -->
+              <ng-container *ngIf="activeRelationship !== null && mouseMove != null">
+                <!-- ASSOCIATION -->
+                <g *ngIf="activeRelationship === UMLRelationshipType.ASSOCIATION">
+                  <path fill="none" stroke="rgb(0,0,0)" [attr.d]="calculateHoverPath()" stroke-opacity="1"
+                    stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                </g>
+                <!-- INHERITANCE -->
+                <g *ngIf="activeRelationship === UMLRelationshipType.INHERITANCE">
+                  <path fill="none" stroke="rgb(0,0,0)" [attr.d]="calculateHoverPath()" stroke-opacity="1"
+                    stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                  <use href="#ygc1_002" [style.transform]="calculateHead()" style="pointer-events: none;"></use>
+                </g>
+                <!-- DEPENDENCY -->
+                <g *ngIf="activeRelationship === UMLRelationshipType.DEPENDENCY">
+                  <path fill="none" stroke="rgb(0,0,0)" [attr.d]="calculateHoverPath()" stroke-opacity="1"
+                    stroke-width="1" stroke-dasharray="2,2" stroke-dashoffset="1" stroke-linecap="butt"
+                    stroke-linejoin="miter" stroke-miterlimit="10">
+                  </path>
+                  <use href="#ygc1_002" [style.transform]="calculateHead()" style="pointer-events: none;"></use>
+                </g>
+                <!-- AGGREGATION -->
+                <g *ngIf="activeRelationship === UMLRelationshipType.AGGREGATION">
+                  <path fill="none" stroke="rgb(0,0,0)" [attr.d]="calculateHoverPath()" stroke-opacity="1"
+                    stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                  <g></g>
+                  <use href="#ygc1_003" [style.transform]="calculateHead()" style="pointer-events: none;"></use>
+                </g>
+                <!-- COMPOSITION -->
+                <g *ngIf="activeRelationship === UMLRelationshipType.COMPOSITION">
+                  <path fill="none" stroke="rgb(0,0,0)" [attr.d]="calculateHoverPath()" stroke-opacity="1"
+                    stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                  <g></g>
+                  <use href="#ygc1_001" [style.transform]="calculateHead()" style="pointer-events: none;">
+                  </use>
+                </g>
+                <!-- REALIZATION -->
+                <g *ngIf="activeRelationship === UMLRelationshipType.REALIZATION">
+                  <path fill="none" stroke="rgb(0,0,0)" [attr.d]="calculateHoverPath()" stroke-opacity="1"
+                    stroke-width="1" stroke-dasharray="2,2" stroke-dashoffset="1" stroke-linecap="butt"
+                    stroke-linejoin="miter" stroke-miterlimit="10">
+                  </path>
+                  <g></g>
+                  <use href="#ygc1_001" [style.transform]="calculateHead()" style="pointer-events: none;">
+                  </use>
+                </g>
+              </ng-container>
+
+              <!-- LIST OF RELATIONSHIPS -->
+              <ng-container *ngFor="let item of umlDiagram.relationships; let index = index;">
+                <!-- ASSOCIATION -->
+                <g *ngIf="item.type === UMLRelationshipType.ASSOCIATION" (click)="item.selected = !item.selected"
+                  cursor="pointer" (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                  <!-- not selected -->
+                  <path *ngIf="!item.selected" fill="none" stroke="rgb(0,0,0)" [attr.d]="item.path" stroke-opacity="1"
+                    stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                  <!-- if selected -->
+                  <path *ngIf="item.selected" fill="none" stroke="black" stroke-width="2" [attr.d]="item.path"
+                    stroke-opacity="1" stroke-width="3" stroke-linecap="butt" stroke-linejoin="miter"
+                    stroke-miterlimit="10" stroke-dasharray="5"></path>
+                </g>
+                <!-- INHERITANCE -->
+                <g *ngIf="item.type === UMLRelationshipType.INHERITANCE" (click)="item.selected = !item.selected"
+                  cursor="pointer" (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                  <!-- not selected -->
+                  <path *ngIf="!item.selected" fill="none" stroke="rgb(0,0,0)" [attr.d]="item.path" stroke-opacity="1"
+                    stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                  <!-- if selected -->
+                  <path *ngIf="item.selected" fill="none" stroke="black" [attr.d]="item.path" stroke-opacity="1"
+                    stroke-width="3" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"
+                    stroke-dasharray="5"></path>
+                  <use href="#ygc1_002" [style.transform]="calculateHead(item)" style="pointer-events: none;"></use>
+                </g>
+                <!-- DEPENDENCY -->
+                <g *ngIf="item.type === UMLRelationshipType.DEPENDENCY" (click)="item.selected = !item.selected"
+                  cursor="pointer" (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                  <!-- not selected -->
+                  <path *ngIf="!item.selected" fill="none" stroke="rgb(0,0,0)" [attr.d]="item.path" stroke-opacity="1"
+                    stroke-width="2" stroke-dasharray="2,2" stroke-dashoffset="1" stroke-linecap="butt"
+                    stroke-linejoin="miter" stroke-miterlimit="10">
+                  </path>
+                  <!-- if selected -->
+                  <path *ngIf="item.selected" fill="none" stroke="black" [attr.d]="item.path" stroke-opacity="1"
+                    stroke-width="3" stroke-dasharray="2,2" stroke-dashoffset="1" stroke-linecap="butt"
+                    stroke-linejoin="miter" stroke-miterlimit="10">
+                  </path>
+                  <use href="#ygc1_002" [style.transform]="calculateHead(item)" style="pointer-events: none;"></use>
+                </g>
+                <!-- AGGREGATION -->
+                <g *ngIf="item.type === UMLRelationshipType.AGGREGATION" (click)="item.selected = !item.selected"
+                  cursor="pointer" (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                  <!-- not selected -->
+                  <path *ngIf="!item.selected" fill="none" stroke="rgb(0,0,0)" [attr.d]="item.path" stroke-opacity="1"
+                    stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                  <!-- if selected -->
+                  <path *ngIf="item.selected" fill="none" stroke="black" [attr.d]="item.path" stroke-opacity="1"
+                    stroke-width="3" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                  <g></g>
+                  <use href="#ygc1_003" [style.transform]="calculateHead(item)" style="pointer-events: none;"></use>
+                </g>
+                <!-- COMPOSITION -->
+                <g *ngIf="item.type === UMLRelationshipType.COMPOSITION" (click)="item.selected = !item.selected"
+                  cursor="pointer" (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                  <!-- not selected -->
+                  <path *ngIf="!item.selected" fill="none" stroke="rgb(0,0,0)" [attr.d]="item.path" stroke-opacity="1"
+                    stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                  <!-- if selected -->
+                  <path *ngIf="item.selected" fill="none" stroke="black" [attr.d]="item.path" stroke-opacity="1"
+                    stroke-width="3" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+                  <g></g>
+                  <use href="#ygc1_001" [style.transform]="calculateHead(item)" style="pointer-events: none;">
+                  </use>
+                </g>
+                <!-- REALIZATION -->
+                <g *ngIf="item.type === UMLRelationshipType.REALIZATION" (click)="item.selected = !item.selected"
+                  cursor="pointer" (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
+                  <!-- not selected -->
+                  <path *ngIf="!item.selected" fill="none" stroke="rgb(0,0,0)" [attr.d]="item.path" stroke-opacity="1"
+                    stroke-width="2" stroke-dasharray="2,2" stroke-dashoffset="1" stroke-linecap="butt"
+                    stroke-linejoin="miter" stroke-miterlimit="10"> </path>
+                  <!-- if selected -->
+                  <path *ngIf="item.selected" fill="none" stroke="rgb(0,0,0)" [attr.d]="item.path" stroke-opacity="1"
+                    stroke-width="3" stroke-dasharray="2,2" stroke-dashoffset="1" stroke-linecap="butt"
+                    stroke-linejoin="miter" stroke-miterlimit="10">
+                  </path>
+                  <g></g>
+                  <use href="#ygc1_001" [style.transform]="calculateHead(item)" style="pointer-events: none;">
+                  </use>
+                </g>
+              </ng-container>
+
+
+
             </g>
-
-
-            <!-- IF ABSTRACT -->
-            <g transform="translate(0 5)">
-              <text font-family="Arial" font-size="10px" font-style="italic" font-weight="normal" text-decoration="none"
-                text-anchor="middle" fill="rgb(255,255,255)" fill-opacity="1" dy="0.9em"
-                transform="translate(62.5 29)">abstract</text>
-            </g>
-
-            <!-- IF INTERFACE -->
-            <g transform="translate(0 5)">
-              <text font-family="Arial" font-size="10px" font-style="italic" font-weight="normal" text-decoration="none"
-                text-anchor="middle" fill="rgb(255,255,255)" fill-opacity="1" dy="0.9em"
-                transform="translate(62.5 0)">&lt;&lt;interface&gt;&gt;</text>
-            </g>
-
-            <!-- WHITE LINE BREAK -->
-            <rect fill="rgb(255,255,255)" x="1" y="50" width="123" height="2"></rect>
-
-            <!-- NEXT ROW -->
-            <g transform="translate(0 52)" cursor="pointer">
-              <!-- BACKGROUND -->
-              <rect fill="rgb(96,125,139)" stroke="none" fill-opacity="1" width="125" height="20" x="0" rx="0" ry="0"
-                y="0">
-              </rect>
-              <!-- ARROW -->
-              <polygon fill="white" points="-5,-3.5 5,-3.5 0,6" transform="translate(12 10)" class="uml-button">
-              </polygon>
-              <!-- ADD button -->
-              <g class="uml-button">
-                <rect fill="rgb(96,125,139)" fill-opacity="1" x="88px" y="2px" width="16px" height="16px"></rect>
-                <path fill="white"
-                  d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-4v4h-2v-4h-4v-2h4v-4h2v4h4V25.5z"
-                  transform="matrix(0.8 0 0 0.8 89 -10)"></path>
-              </g>
-              <!-- REMOVE button -->
-              <g class="uml-button disabled">
-                <rect fill="rgb(96,125,139)" fill-opacity="1" x="106px" y="2px" width="16px" height="16px"></rect>
-                <path fill="white" fill-opacity="0.5"
-                  d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-10v-2h10V25.5z"
-                  transform="matrix(0.8 0 0 0.8 107 -10)"></path>
-              </g>
-            </g>
-            <!-- HEADING -->
-            <g transform="translate(25 52)" cursor="pointer">
-              <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
-                text-decoration="none" text-anchor="start" fill="rgb(255,255,255)" fill-opacity="1"
-                dy="0.9166666666666666em" transform="translate(0 3)">Attributes</text>
-            </g>
-            <!-- BODY -->
-            <rect fill="rgb(255,255,255)" x="1" y="72" width="123" height="96"></rect>
-
-            <!-- BODY CONTENT -->
-            <g transform="translate(25 72)">
-              <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
-                text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1" dy="0.9166666666666666em"
-                transform="translate(0 1)">name</text>
-            </g>
-            <g transform="translate(25 88)">
-              <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
-                text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1" dy="0.9166666666666666em"
-                transform="translate(0 1)">address</text>
-            </g>
-            <g transform="translate(25 104)">
-              <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
-                text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1" dy="0.9166666666666666em"
-                transform="translate(0 1)">email</text>
-            </g>
-            <g transform="translate(25 120)">
-              <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
-                text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1" dy="0.9166666666666666em"
-                transform="translate(0 1)">userId</text>
-            </g>
-            <g transform="translate(25 136)">
-              <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
-                text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1" dy="0.9166666666666666em"
-                transform="translate(0 1)">password</text>
-            </g>
-            <g transform="translate(25 152)">
-              <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
-                text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1" dy="0.9166666666666666em"
-                transform="translate(0 1)">loginState</text>
-            </g>
-
-
-
-            <!-- NEXT ROW -->
-            <g transform="translate(0 168)" cursor="pointer">
-              <!-- BACKGROUND -->
-              <rect fill="rgb(96,125,139)" stroke="none" fill-opacity="1" width="125" height="20" x="0" rx="0" ry="0"
-                y="0">
-              </rect>
-              <!-- ARROW -->
-              <polygon fill="white" points="-5,-3.5 5,-3.5 0,6" transform="translate(12 10)" class="uml-button">
-              </polygon>
-              <!-- ADD BUTTON -->
-              <g class="uml-button">
-                <rect fill="rgb(96,125,139)" fill-opacity="1" x="88px" y="2px" width="16px" height="16px"></rect>
-                <path fill="white"
-                  d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-4v4h-2v-4h-4v-2h4v-4h2v4h4V25.5z"
-                  transform="matrix(0.8 0 0 0.8 89 -10)"></path>
-              </g>
-              <!-- REMOVE BUTTON -->
-              <g class="uml-button disabled">
-                <rect fill="rgb(96,125,139)" fill-opacity="1" x="106px" y="2px" width="16px" height="16px"></rect>
-                <path fill="white" fill-opacity="0.5"
-                  d="M8.5,16.5c-4.418,0-8,3.582-8,8s3.582,8,8,8c4.418,0,8-3.582,8-8S12.918,16.5,8.5,16.5z M13.5,25.5h-10v-2h10V25.5z"
-                  transform="matrix(0.8 0 0 0.8 107 -10)"></path>
-              </g>
-            </g>
-            <!-- HEADING -->
-            <g transform="translate(25 168)" cursor="pointer">
-              <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
-                text-decoration="none" text-anchor="start" fill="rgb(255,255,255)" fill-opacity="1"
-                dy="0.9166666666666666em" transform="translate(0 3)">Operations</text>
-            </g>
-
-
-            <!-- BACKGROUND -->
-            <rect fill="rgb(255,255,255)" x="1" y="188" width="123" height="16"></rect>
-            <!-- BODY CONTENT -->
-            <g transform="translate(25 188)">
-              <text font-family="'Arial'" font-size="12px" font-style="normal" font-weight="normal"
-                text-decoration="none" text-anchor="start" fill="rgb(0,0,0)" fill-opacity="1" dy="0.9166666666666666em"
-                transform="translate(0 1)">verifyLogin()</text>
-            </g>
-            <!-- SEEMS DUMMY WHITE LINE BREAK -->
-            <rect fill="rgb(255,255,255)" x="1" y="204" width="123" height="0"></rect>
           </g>
 
+          <!-- DEFAULT DEFINITIONS -->
+          <defs>
+            <!-- LEFT ARROW WHITE BG -->
+            <path fill="rgb(255,255,255)" stroke="rgb(0,0,0)" d="M 5,-5 L 0,0 L 5,5 Z" fill-opacity="1"
+              stroke-opacity="1" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"
+              id="ygc1_001"></path>
+            <!-- RIGHT BLACK ARROW -->
+            <path fill="rgb(0,0,0)" stroke="rgb(0,0,0)" d="M 0,0 L 10,-5 L 5,0 L 10,5 Z" fill-opacity="1"
+              stroke-opacity="1" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"
+              id="ygc1_002">
+            </path>
+            <!-- WHITE RHOMBUS -->
+            <path fill="rgb(255,255,255)" stroke="rgb(0,0,0)" d="M 0,0 L 5,-3 L 10,0 L 5,3 Z" fill-opacity="1"
+              stroke-opacity="1" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"
+              id="ygc1_003"></path>
+            <!-- GREEN DOT -->
+            <ellipse stroke="rgb(255,255,255)" stroke-opacity="1" stroke-width="1" stroke-linecap="butt"
+              stroke-linejoin="miter" stroke-miterlimit="10" fill="rgb(97,160,68)" fill-opacity="1"
+              transform="scale(1.4)" id="ygc1_004" ry="3" cy="0" rx="3" cx="0">
+            </ellipse>
+          </defs>
+          <!-- DEFAULT DEFINITIONS -->
 
         </svg>
 

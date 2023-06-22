@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, Inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 
 @Component({
   selector: 'app-header',
@@ -6,5 +7,16 @@ import { Component } from '@angular/core';
   styleUrls: ['./header.component.scss']
 })
 export class HeaderComponent {
+
+  constructor(@Inject(DOCUMENT) private document: Document) { }
+
+  public async toggleFullScreen() {
+    if (!document.fullscreen) {
+      await this.document.documentElement.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+  }
+
 
 }

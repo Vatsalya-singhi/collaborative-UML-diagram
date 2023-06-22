@@ -1,4 +1,15 @@
-<svg #svgContainer id="svgContainer" width="800" height="600" (mousedown)="onMouseDown($event)"
+<ng-container *ngIf="astar.grid">
+  <div class="row" *ngFor="let row of astar.grid">
+    <div class="col" *ngFor="let col of row"
+      [ngClass]="{'col': true, 'wall': col.wall, 'startNode': astar.isStartNode(col),'endNode': astar.isEndNode(col), 'pathNode': astar.partOfPath(col) }">
+    </div>
+  </div>
+</ng-container>
+
+
+
+
+<!-- <svg #svgContainer id="svgContainer" width="800" height="600" (mousedown)="onMouseDown($event)"
   (mousemove)="onMouseMove($event)" (mouseup)="onMouseUp($event)" height="100%" width="100%">
   <ng-container *ngFor="let line of lines">
     <line [attr.x1]="line.startX" [attr.y1]="line.startY" [attr.x2]="line.endX" [attr.y2]="line.endY" stroke="#000000"
@@ -15,4 +26,4 @@
       <polygon points="0 0, 10 3.5, 0 7" fill="#000000"></polygon>
     </marker>
   </defs>
-</svg>
+</svg> -->
