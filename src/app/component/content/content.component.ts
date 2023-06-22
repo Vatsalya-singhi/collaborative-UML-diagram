@@ -388,31 +388,19 @@ export class ContentComponent {
   public calculateHead(item: UMLRelationship = null as any) {
     if (!item) {
       try {
-        const scaleX = (this.selectedList[0].x < this.mouseMove.mouseX) ? -1 : 1;
-        const scaleY = (this.selectedList[0].y < this.mouseMove.mouseY) ? -1 : 1;
-        // return `matrix(${scaleX} 0 0 ${scaleY} ${this.mouseMove.mouseX} ${this.mouseMove.mouseY})`;
-        // TESTING
-        return `translate(${this.mouseMove.mouseX} ${this.mouseMove.mouseY})`;
+        const x = this.mouseMove.mouseX;
+        const y = this.mouseMove.mouseY;
+        const targetCenterX = this.selectedList[0].centerPoint.x;
+        const targetCenterY = this.selectedList[0].centerPoint.y;
+
+        const theta = Math.atan2((targetCenterY - y), (targetCenterX - x)) * (180 / Math.PI);
+        return `translate(${x}px, ${y}px) rotate(${theta}deg)`;
       } catch (err) {
-        // return `matrix(${-1} 0 0 ${-1} ${this.mouseMove.mouseX} ${this.mouseMove.mouseY})`;
-        // TESTING
+        console.error("ERROR in path head calculation!");
+        debugger;
         return `translate(${this.mouseMove.mouseX} ${this.mouseMove.mouseY})`;
       }
     } else {
-      // const sourceElement = _.find(this.umlDiagram.elements, (element: UMLElement) => element.id == item.sourceElement)!;
-      // const targetElement = _.find(this.umlDiagram.elements, (element: UMLElement) => element.id == item.targetElement)!;
-
-      // const scaleX = sourceElement.x <= targetElement.x ? -1 : 1;
-      // const scaleY = sourceElement.y <= targetElement.y ? -1 : 1;
-
-      // let pathArr = item.path.trimEnd().split(' ');
-      // const x = Number(pathArr[pathArr.length - 2]);
-      // const y = Number(pathArr[pathArr.length - 1]);
-      // // return `matrix(${scaleX} 0 0 ${scaleY} ${x} ${y})`;
-      // // return `matrix(${-1} 0 0 ${-1} ${x} ${y})`;
-      // // TESTING
-      // return `translate(${x} ${y})`;
-
 
       const targetElement = _.find(this.umlDiagram.elements, (element: UMLElement) => element.id == item.targetElement)!;
       const targetCenterX = targetElement.centerPoint.x;
@@ -422,8 +410,7 @@ export class ContentComponent {
       const y = Number(pathArr[pathArr.length - 1]);
 
       const theta = Math.atan2((targetCenterY - y), (targetCenterX - x)) * (180 / Math.PI);
-      return `translate(${x} ${y})`;
-      // return `translate(${x} ${y}) rotate(${90 + theta})`;
+      return `translate(${x}px, ${y}px) rotate(${180 + theta}deg)`;
 
     }
   }

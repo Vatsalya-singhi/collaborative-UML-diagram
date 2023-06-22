@@ -444,7 +444,7 @@
                 <g *ngIf="activeRelationship === UMLRelationshipType.INHERITANCE">
                   <path fill="none" stroke="rgb(0,0,0)" [attr.d]="calculateHoverPath()" stroke-opacity="1"
                     stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
-                  <use href="#ygc1_002" [attr.transform]="calculateHead()" style="pointer-events: none;"></use>
+                  <use href="#ygc1_002" [style.transform]="calculateHead()" style="pointer-events: none;"></use>
                 </g>
                 <!-- DEPENDENCY -->
                 <g *ngIf="activeRelationship === UMLRelationshipType.DEPENDENCY">
@@ -452,21 +452,21 @@
                     stroke-width="1" stroke-dasharray="2,2" stroke-dashoffset="1" stroke-linecap="butt"
                     stroke-linejoin="miter" stroke-miterlimit="10">
                   </path>
-                  <use href="#ygc1_002" [attr.transform]="calculateHead()" style="pointer-events: none;"></use>
+                  <use href="#ygc1_002" [style.transform]="calculateHead()" style="pointer-events: none;"></use>
                 </g>
                 <!-- AGGREGATION -->
                 <g *ngIf="activeRelationship === UMLRelationshipType.AGGREGATION">
                   <path fill="none" stroke="rgb(0,0,0)" [attr.d]="calculateHoverPath()" stroke-opacity="1"
                     stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
                   <g></g>
-                  <use href="#ygc1_003" [attr.transform]="calculateHead()" style="pointer-events: none;"></use>
+                  <use href="#ygc1_003" [style.transform]="calculateHead()" style="pointer-events: none;"></use>
                 </g>
                 <!-- COMPOSITION -->
                 <g *ngIf="activeRelationship === UMLRelationshipType.COMPOSITION">
                   <path fill="none" stroke="rgb(0,0,0)" [attr.d]="calculateHoverPath()" stroke-opacity="1"
                     stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
                   <g></g>
-                  <use href="#ygc1_001" [attr.transform]="calculateHead()" style="pointer-events: none;">
+                  <use href="#ygc1_001" [style.transform]="calculateHead()" style="pointer-events: none;">
                   </use>
                 </g>
                 <!-- REALIZATION -->
@@ -476,7 +476,7 @@
                     stroke-linejoin="miter" stroke-miterlimit="10">
                   </path>
                   <g></g>
-                  <use href="#ygc1_001" [attr.transform]="calculateHead()" style="pointer-events: none;">
+                  <use href="#ygc1_001" [style.transform]="calculateHead()" style="pointer-events: none;">
                   </use>
                 </g>
               </ng-container>
@@ -504,7 +504,7 @@
                   <path *ngIf="item.selected" fill="none" stroke="black" [attr.d]="item.path" stroke-opacity="1"
                     stroke-width="3" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"
                     stroke-dasharray="5"></path>
-                  <use href="#ygc1_002" [attr.transform]="calculateHead(item)" style="pointer-events: none;"></use>
+                  <use href="#ygc1_002" [style.transform]="calculateHead(item)" style="pointer-events: none;"></use>
                 </g>
                 <!-- DEPENDENCY -->
                 <g *ngIf="item.type === UMLRelationshipType.DEPENDENCY" (click)="item.selected = !item.selected"
@@ -519,7 +519,7 @@
                     stroke-width="3" stroke-dasharray="2,2" stroke-dashoffset="1" stroke-linecap="butt"
                     stroke-linejoin="miter" stroke-miterlimit="10">
                   </path>
-                  <use href="#ygc1_002" [attr.transform]="calculateHead(item)" style="pointer-events: none;"></use>
+                  <use href="#ygc1_002" [style.transform]="calculateHead(item)" style="pointer-events: none;"></use>
                 </g>
                 <!-- AGGREGATION -->
                 <g *ngIf="item.type === UMLRelationshipType.AGGREGATION" (click)="item.selected = !item.selected"
@@ -531,7 +531,7 @@
                   <path *ngIf="item.selected" fill="none" stroke="black" [attr.d]="item.path" stroke-opacity="1"
                     stroke-width="3" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
                   <g></g>
-                  <use href="#ygc1_003" [attr.transform]="calculateHead(item)" style="pointer-events: none;"></use>
+                  <use href="#ygc1_003" [style.transform]="calculateHead(item)" style="pointer-events: none;"></use>
                 </g>
                 <!-- COMPOSITION -->
                 <g *ngIf="item.type === UMLRelationshipType.COMPOSITION" (click)="item.selected = !item.selected"
@@ -543,7 +543,7 @@
                   <path *ngIf="item.selected" fill="none" stroke="black" [attr.d]="item.path" stroke-opacity="1"
                     stroke-width="3" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"></path>
                   <g></g>
-                  <use href="#ygc1_001" [attr.transform]="calculateHead(item)" style="pointer-events: none;">
+                  <use href="#ygc1_001" [style.transform]="calculateHead(item)" style="pointer-events: none;">
                   </use>
                 </g>
                 <!-- REALIZATION -->
@@ -559,7 +559,7 @@
                     stroke-linejoin="miter" stroke-miterlimit="10">
                   </path>
                   <g></g>
-                  <use href="#ygc1_001" [attr.transform]="calculateHead(item)" style="pointer-events: none;">
+                  <use href="#ygc1_001" [style.transform]="calculateHead(item)" style="pointer-events: none;">
                   </use>
                 </g>
               </ng-container>
