@@ -5,9 +5,9 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "build-prod": "ng build --configuration production --aot",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test",
-    "code-commit": "git add . && git commit -m \"element onclick dynamic \" && git push origin dev/b1"
+    "test": "ng test"
   },
   "private": true,
   "dependencies": {
@@ -22,6 +22,9 @@
     "lodash": "^4.17.21",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
+    "y-webrtc": "^10.2.5",
+    "y-websocket": "^1.5.0",
+    "yjs": "^13.6.6",
     "zone.js": "~0.13.0"
   },
   "devDependencies": {

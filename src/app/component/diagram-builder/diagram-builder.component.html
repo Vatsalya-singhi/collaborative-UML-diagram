@@ -1,3 +1,24 @@
-<div>
-  HELLO WORLD
-</div>
+<button style="display: block; margin: 10px;" (click)="createRoom()">
+  Create room
+</button>
+
+<button style="display: block; margin: 10px;" (click)="joinRoom()">
+  Join room
+</button>
+
+
+
+<ng-container *ngIf="type === 'create'">
+  <h1>CREATE</h1>
+  <h3 *ngFor="let item of sendArr">
+    {{item | json}}
+  </h3>
+</ng-container>
+
+
+<ng-container *ngIf="type === 'join'">
+  <h1>JOIN</h1>
+  <h3 *ngFor="let item of recieveArr">
+    {{item | json}}
+  </h3>
+</ng-container>
