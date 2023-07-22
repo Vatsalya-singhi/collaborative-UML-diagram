@@ -7,7 +7,8 @@
     "build": "ng build",
     "build-prod": "ng build --configuration production --aot",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "signaling-server": "node ./node_modules/y-webrtc/bin/server.js PORT 4444"
   },
   "private": true,
   "dependencies": {
