@@ -2,25 +2,44 @@ import { CommonValues, UMLDiagramType, UMLElementDimension, UMLElementType, UMLE
 import * as _ from 'lodash';
 
 // UMLDiagram class representing the UML diagram
-export class UMLDiagram {
+export interface I_UMLDiagram {
   name: string;
   type: UMLDiagramType;
   elements: UMLElement[];
   relationships: UMLRelationship[];
   layout: DiagramLayout;
+}
+export class UMLDiagram {
+  public name: string;
+  public type: UMLDiagramType;
+  public elements: UMLElement[];
+  public relationships: UMLRelationship[];
+  public layout: DiagramLayout;
 
-  constructor(obj: any = {}) {
+  constructor(obj: Partial<I_UMLDiagram> = {}) {
     this.name = obj.name ?? "Collaborative UML Editor Demo";
     this.type = obj.type ?? UMLDiagramType.CLASS;
     this.elements = obj.elements ?? [] as UMLElement[];
+    if (obj.elements) {
+      this.elements = [];
+      obj.elements.forEach((x) => this.elements.push(new UMLElement(x)));
+    } else {
+      this.elements = [] as UMLElement[];
+    }
     this.relationships = obj.relationships ?? [] as UMLRelationship[];
+    if (obj.relationships) {
+      this.relationships = [];
+      obj.relationships.forEach((x) => this.relationships.push(new UMLRelationship(x)));
+    } else {
+      this.relationships = [] as UMLRelationship[];
+    }
     this.layout = obj.layout ?? new DiagramLayout();
   }
 }
 
 // UMLElement class representing an individual element/component in the UML diagram
-export class UMLElement {
-  id: number;
+export interface I_UMLElement {
+  id: string;
   name: string;
   type: UMLElementType;
   visibility: UMLElementVisibilityType;
@@ -40,8 +59,30 @@ export class UMLElement {
 
   activeProperty: number;
   activeMethod: number;
+}
+export class UMLElement {
+  public id: string;
+  public name: string;
+  public type: UMLElementType;
+  public visibility: UMLElementVisibilityType;
+  public properties: string[];
+  public showProperties: boolean;
+  public methods: string[];
+  public showMethods: boolean;
+  public x: number;
+  public y: number;
+  public width: UMLElementDimension;
+  public height: UMLElementDimension;
+  public selected: boolean;
 
-  constructor(obj: any = {}) {
+  public showNodeNameInput: boolean;
+  public showPropertyInput: boolean;
+  public showMethodInput: boolean;
+
+  public activeProperty: number;
+  public activeMethod: number;
+
+  constructor(obj: Partial<I_UMLElement> = {}) {
     this.id = obj.id ?? crypto.randomUUID();
     this.name = obj.name ?? "USER";
     this.type = obj.type ?? UMLElementType.CLASS;
@@ -210,25 +251,36 @@ export class UMLElement {
 }
 
 // UMLRelationship class representing the relationships between elements in the UML diagram
-export class UMLRelationship {
-  id: number;
+export interface I_UMLRelationship {
+  id: string;
   selected: boolean;
   path: string;
 
   type: UMLRelationshipType;
-  sourceElement: number;
-  targetElement: number;
+  sourceElement: string;
+  targetElement: string;
   multiplicity: string;
   role: string;
+}
+export class UMLRelationship {
+  public id: string;
+  public selected: boolean;
+  public path: string;
 
-  constructor(obj: any = {}) {
+  public type: UMLRelationshipType;
+  public sourceElement: string;
+  public targetElement: string;
+  public multiplicity: string;
+  public role: string;
+
+  constructor(obj: Partial<I_UMLRelationship> = {}) {
     this.id = obj.id ?? crypto.randomUUID();
     this.selected = obj.selected ?? false;
     this.path = obj.path ?? "";
 
     this.type = obj.type ?? UMLRelationshipType.ASSOCIATION;
-    this.sourceElement = obj.sourceElement ?? null;
-    this.targetElement = obj.targetElement ?? null;
+    this.sourceElement = obj.sourceElement ?? null as any;
+    this.targetElement = obj.targetElement ?? null as any;
     this.multiplicity = obj.multiplicity ?? UMLMultiplicityType.ONE_TO_ONE;
     this.role = obj.role ?? "";
   }
@@ -240,14 +292,21 @@ export class UMLRelationship {
 }
 
 // DiagramLayout class representing the visual layout and style of the UML diagram
-export class DiagramLayout {
+export interface I_DiagramLayout {
   backgroundColor: string;
   gridSettings: GridSettings;
   fontSize: number;
   lineStyle: string;
   zoomLevel: number;
+}
+export class DiagramLayout {
+  public backgroundColor: string;
+  public gridSettings: GridSettings;
+  public fontSize: number;
+  public lineStyle: string;
+  public zoomLevel: number;
 
-  constructor(obj: any = {}) {
+  constructor(obj: Partial<I_DiagramLayout> = {}) {
     this.backgroundColor = obj.backgroundColor ?? "";
     this.gridSettings = obj.gridSettings ?? new GridSettings();
     this.fontSize = obj.fontSize ?? 0;
@@ -257,11 +316,15 @@ export class DiagramLayout {
 }
 
 // GridSettings class representing the spacing and alignment of the grid or guidelines
-export class GridSettings {
+export interface I_GridSettings {
   spacing: number;
   alignment: string;
+}
+export class GridSettings {
+  public spacing: number;
+  public alignment: string;
 
-  constructor(obj: any = {}) {
+  constructor(obj: Partial<I_GridSettings> = {}) {
     this.spacing = obj.spacing ?? 0;
     this.alignment = obj.alignment ?? "";
   }

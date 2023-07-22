@@ -3,6 +3,7 @@ import { CommonValues, UMLElementDimension, UMLElementType, UMLRelationshipType 
 import { UMLDiagram, UMLElement, UMLRelationship } from 'src/app/shared/model/common.model';
 import * as _ from "lodash";
 import { AStarService } from 'src/app/shared/path-finder-algo/a-star.service';
+import { CommonService } from 'src/app/shared/common.service';
 
 @Component({
   selector: 'app-content',
@@ -26,7 +27,7 @@ export class ContentComponent {
   public UMLRelationshipType = UMLRelationshipType;
   public activeRelationship: UMLRelationshipType = null as any;
 
-  constructor(public astar: AStarService) {
+  constructor(public astar: AStarService, public commonService: CommonService) {
     this.umlDiagram = new UMLDiagram();
   }
 
@@ -46,6 +47,22 @@ export class ContentComponent {
   }
 
   public ngOnDestroy(): void { }
+
+
+  /**
+   * YJS LISTENERS
+  */
+
+  public yjsListener() {
+    this.commonService.observeChanges()
+      .subscribe((object: any) => {
+        console.log("-------------------------");
+        console.log(JSON.stringify(object.delta));
+        console.log(JSON.stringify(object.data));
+        console.log("-------------------------");
+        // this.umlDiagram = object.data;
+      })
+  }
 
 
   /**
@@ -79,7 +96,7 @@ export class ContentComponent {
   public deleteHandler(event: KeyboardEvent) {
     event.preventDefault();
 
-    let removedElementIDArr: number[] = [];
+    let removedElementIDArr: string[] = [];
     _.remove(this.umlDiagram.elements, (element: UMLElement) => {
       if (element.selected) {
         removedElementIDArr.push(element.id);
@@ -481,7 +498,7 @@ export class ContentComponent {
   }
 
   // find walls
-  public calculateWalls(startNodeID: number, endNodeID: number) {
+  public calculateWalls(startNodeID: string, endNodeID: string) {
     let wallArray: { x: number, y: number }[] = [];
 
     _.forEach(this.umlDiagram.elements, (element: UMLElement) => {

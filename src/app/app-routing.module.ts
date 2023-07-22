@@ -3,6 +3,10 @@ import { RouterModule, Routes } from '@angular/router';
 import { EditorComponent } from './component/editor/editor.component';
 import { DiagramBuilderComponent } from './component/diagram-builder/diagram-builder.component';
 
+
+// const test: boolean = true;
+const test: boolean = false;
+
 const routes: Routes = [
   {
     path: "editor",
@@ -11,18 +15,15 @@ const routes: Routes = [
   {
     path: "test",
     component: DiagramBuilderComponent,
-    // component: EditorComponent,
   },
   {
     path: "",
-    // redirectTo: "/editor",
-    redirectTo: "/test",
+    redirectTo: test ? "/test" : "/editor",
     pathMatch: "full",
   },
   {
     path: "**",
-    // redirectTo: "/editor",
-    redirectTo: "/test",
+    redirectTo: test ? "/test" : "/editor",
   },
 ];
 

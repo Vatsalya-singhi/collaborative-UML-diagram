@@ -3,11 +3,7 @@ import { Injectable } from '@angular/core';
 import * as Y from 'yjs';
 import { WebrtcProvider } from 'y-webrtc';
 import { Observable } from 'rxjs';
-
-export interface minijob {
-  key: string;
-  value: number
-}
+import { UMLDiagram } from './model/common.model';
 
 @Injectable({
   providedIn: 'root'
@@ -15,11 +11,9 @@ export interface minijob {
 
 export class CommonService {
 
-  public ydoc = new Y.Doc();
   public provider: WebrtcProvider = null as any;
-
-  public yJobArray: Y.Array<minijob> = null as any;
-
+  public ydoc: Y.Doc = new Y.Doc();
+  public yMap: Y.Map<UMLDiagram> = this.ydoc.getMap<UMLDiagram>(); // null as any;
 
   constructor() { }
 
@@ -31,33 +25,33 @@ export class CommonService {
     });
     this.provider.connect();
     console.log("provider=> ", this.provider);
-    console.log("provider connected status =>", this.provider.connected);
-
-    this.yJobArray = this.ydoc.getArray('list_of_minijobs');
+    // this.yMap = this.ydoc.getMap<UMLDiagram>();
   }
 
-  public pushYJob(content: minijob[]) {
-    this.yJobArray.push(content);
+  public getMap() {
+    return this.yMap.get("MAIN_OBJECT") ?? null;
   }
 
-  public deleteYJob(index: number) {
-    this.yJobArray.delete(index, 1);
-  }
-
-  public updateYJob(index: number, content: minijob[]) {
+  public setMap(content: UMLDiagram) {
     this.ydoc.transact(() => {
-      this.yJobArray.delete(index, 1);
-      this.yJobArray.insert(index, content);
+      this.yMap.set("MAIN_OBJECT", content);
     })
   }
 
+  public deleteMap() {
+    this.ydoc.transact(() => {
+      this.yMap.delete("MAIN_OBJECT");
+    })
+  }
+
+
   public observeChanges() {
     let obs$ = new Observable(observer => {
-      this.yJobArray.observe((yarrayEvent, transaction) => {
-        if (yarrayEvent.target === this.yJobArray) {
+      this.yMap.observe((ymapEvent, transaction) => {
+        if (ymapEvent.target === this.yMap) {
           observer.next({
-            delta: yarrayEvent.changes.delta,
-            array: this.yJobArray.toArray(),
+            changes: ymapEvent.changes, // .delta
+            data: this.yMap.toJSON(),
           })
         }
       })
@@ -72,7 +66,7 @@ export class CommonService {
   }
 
   public removeEventListener() {
-    this.yJobArray.unobserveDeep((event: Y.YEvent<any>[]) => {
+    this.yMap.unobserveDeep((event: Y.YEvent<any>[]) => {
       console.log('on unobserve=>', event);
     })
   }
