@@ -7,4 +7,13 @@ import { Component } from '@angular/core';
 })
 export class EditorComponent {
 
+  public loading: boolean = false;
+
+  constructor() { }
+
+  public setloading(loading: boolean) {
+    this.loading = loading;
+  }
+
+
 }

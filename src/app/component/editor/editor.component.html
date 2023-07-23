@@ -1,7 +1,7 @@
 <div class="demo-content">
-  <app-header></app-header>
+  <app-header [loading]="loading"></app-header>
   <app-toolbar></app-toolbar>
-  <app-content></app-content>
+  <app-content (loadingEvent)="setloading($event)"></app-content>
 </div>
 
 <button class="demo-left-sidebar-toggle-button" title="Toggle description"></button>

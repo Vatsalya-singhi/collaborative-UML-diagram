@@ -9,6 +9,20 @@
   </span>
 
   <div class="demo-header-right" style="margin-left: auto; display: flex;">
+
+    <!-- CLOUD LOADING -->
+    <div class="github-header-link" title="Cloud Sync" style="display:flex; align-items:center;justify-content:center">
+
+      <ng-container *ngIf="loading">
+        <img src="../../../assets/icons/cloud_sync.svg" class="demo-y-logo" style="height:40px; width: 40px">
+      </ng-container>
+
+      <ng-container *ngIf="!loading">
+        <img src="../../../assets/icons/cloud_done.svg" class="demo-y-logo" style="height:40px; width: 40px">
+      </ng-container>
+
+    </div>
+
     <a href="#" class="github-header-link" title="View on GitHub" target="_blank"
       style="display:flex; align-items:center;justify-content:center">
       <img src="../../../assets/icons/github.svg" class="demo-y-logo" style="height:40px; width: 40px">

@@ -1,4 +1,4 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, EventEmitter, HostListener, Output } from '@angular/core';
 import { CommonValues, UMLElementDimension, UMLElementType, UMLRelationshipType } from 'src/app/shared/enum/common.enum';
 import { UMLDiagram, UMLElement, UMLRelationship } from 'src/app/shared/model/common.model';
 import * as _ from "lodash";
@@ -27,7 +27,7 @@ export class ContentComponent {
   public UMLRelationshipType = UMLRelationshipType;
   public activeRelationship: UMLRelationshipType = null as any;
 
-  public loading: boolean = false;
+  @Output() loadingEvent = new EventEmitter<boolean>();
 
   constructor(public astar: AStarService, public commonService: CommonService) {
     this.commonService.setProvider("room", "room");
@@ -71,13 +71,15 @@ export class ContentComponent {
 
   //  called on -> create element, create relationship, delete event
   public pushUMLDiagram() {
-    this.loading = true;
+    this.loadingEvent.emit(true);
     this.commonService.setMap(this.umlDiagram).then(() => { })
       .catch((err) => {
         console.error(err);
       })
       .finally(() => {
-        this.loading = false;
+        setTimeout(() => {
+          this.loadingEvent.emit(false);
+        }, 1000);
       });
   }
 
