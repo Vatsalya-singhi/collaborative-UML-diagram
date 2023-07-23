@@ -27,7 +27,10 @@ export class ContentComponent {
   public UMLRelationshipType = UMLRelationshipType;
   public activeRelationship: UMLRelationshipType = null as any;
 
+  public loading: boolean = false;
+
   constructor(public astar: AStarService, public commonService: CommonService) {
+    this.commonService.setProvider("room", "room");
     this.umlDiagram = new UMLDiagram();
   }
 
@@ -36,17 +39,23 @@ export class ContentComponent {
   */
 
   public ngOnInit(): void {
+    // set Listeners
+    this.yjsListener();
+
     const svgElement: HTMLElement = document.getElementById("svg")!;
-    if (svgElement) {
-      const clientHeight = svgElement.clientHeight;
-      const clientWidth = svgElement.clientWidth;
-      this.astar.setGridDimensions(clientWidth, clientHeight);
-    } else {
+    if (!svgElement) {
       console.error("grid not set!");
+      return;
     }
+    const clientHeight = svgElement.clientHeight;
+    const clientWidth = svgElement.clientWidth;
+    this.astar.setGridDimensions(clientWidth, clientHeight);
   }
 
-  public ngOnDestroy(): void { }
+  public ngOnDestroy(): void {
+    this.commonService.disconnectProvider();
+    this.commonService.removeEventListener();
+  }
 
 
   /**
@@ -55,13 +64,21 @@ export class ContentComponent {
 
   public yjsListener() {
     this.commonService.observeChanges()
-      .subscribe((object: any) => {
-        console.log("-------------------------");
-        console.log(JSON.stringify(object.delta));
-        console.log(JSON.stringify(object.data));
-        console.log("-------------------------");
-        // this.umlDiagram = object.data;
+      .subscribe(({ changes, data }) => {
+        this.umlDiagram = data;
       })
+  }
+
+  //  called on -> create element, create relationship, delete event
+  public pushUMLDiagram() {
+    this.loading = true;
+    this.commonService.setMap(this.umlDiagram).then(() => { })
+      .catch((err) => {
+        console.error(err);
+      })
+      .finally(() => {
+        this.loading = false;
+      });
   }
 
 
@@ -112,6 +129,8 @@ export class ContentComponent {
     this.recalculatePath();
 
     this.setIgnoreMouseClick(false);
+
+    this.pushUMLDiagram();
   }
 
   /**
@@ -302,6 +321,9 @@ export class ContentComponent {
       methods: ["verifyLogin()"],
     });
     this.umlDiagram.elements.push(newShape);
+
+
+    this.pushUMLDiagram();
   }
 
 
@@ -459,6 +481,9 @@ export class ContentComponent {
     this.operateAllElement(false);
     // update selectedList
     this.calcSelectedNodeList();
+
+
+    this.pushUMLDiagram();
   }
 
   // callled when creating, deleting, moving, toggle element

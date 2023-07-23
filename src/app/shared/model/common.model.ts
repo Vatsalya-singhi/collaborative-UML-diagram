@@ -19,20 +19,8 @@ export class UMLDiagram {
   constructor(obj: Partial<I_UMLDiagram> = {}) {
     this.name = obj.name ?? "Collaborative UML Editor Demo";
     this.type = obj.type ?? UMLDiagramType.CLASS;
-    this.elements = obj.elements ?? [] as UMLElement[];
-    if (obj.elements) {
-      this.elements = [];
-      obj.elements.forEach((x) => this.elements.push(new UMLElement(x)));
-    } else {
-      this.elements = [] as UMLElement[];
-    }
-    this.relationships = obj.relationships ?? [] as UMLRelationship[];
-    if (obj.relationships) {
-      this.relationships = [];
-      obj.relationships.forEach((x) => this.relationships.push(new UMLRelationship(x)));
-    } else {
-      this.relationships = [] as UMLRelationship[];
-    }
+    this.elements = (obj.elements as any[])?.map(x => new UMLElement(x))! ?? [] as UMLElement[];
+    this.relationships = (obj.relationships as any[])?.map(x => new UMLRelationship(x))! ?? [] as UMLRelationship[];
     this.layout = obj.layout ?? new DiagramLayout();
   }
 }
