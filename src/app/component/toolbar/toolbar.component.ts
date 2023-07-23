@@ -9,12 +9,12 @@ import { Component, EventEmitter, Output } from '@angular/core';
 export class ToolbarComponent {
 
   @Output() emitEvent = new EventEmitter<{ type: TOOLTYPE, payload: any }>();
+
   constructor() { }
 
   public newBtnClick() {
     this.emitEvent.emit({ type: TOOLTYPE.NEW, payload: null });
   }
-
   public openBtnClick(event: any) {
     let file = event.target.files[0] as File;
     if (file.type != "application/json") {
@@ -27,16 +27,6 @@ export class ToolbarComponent {
       console.error(err);
     })
   }
-
-  public async parseJsonFile(file: File) {
-    return new Promise((resolve, reject) => {
-      const fileReader = new FileReader()
-      fileReader.onload = (event: ProgressEvent<FileReader>) => resolve(JSON.parse(event?.target?.result as string))
-      fileReader.onerror = (error: ProgressEvent<FileReader>) => reject(error)
-      fileReader.readAsText(file);
-    })
-  }
-
   public saveBtnClick() {
     this.emitEvent.emit({ type: TOOLTYPE.SAVE, payload: null });
   }
@@ -63,5 +53,21 @@ export class ToolbarComponent {
 
 
   public runLayoutBtnClick() { }
+
+
+
+  /**
+   * HELPER FUNCTIONS
+  */
+
+  public async parseJsonFile(file: File) {
+    return new Promise((resolve, reject) => {
+      const fileReader = new FileReader()
+      fileReader.onload = (event: ProgressEvent<FileReader>) => resolve(JSON.parse(event?.target?.result as string))
+      fileReader.onerror = (error: ProgressEvent<FileReader>) => reject(error)
+      fileReader.readAsText(file);
+    })
+  }
+
 
 }
