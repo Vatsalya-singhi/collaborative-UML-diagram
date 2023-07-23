@@ -1,6 +1,6 @@
 <div class="demo-content">
   <app-header [loading]="loading"></app-header>
-  <app-toolbar></app-toolbar>
+  <app-toolbar (emitEvent)="onEventEmit($event)"></app-toolbar>
   <app-content (loadingEvent)="setloading($event)"></app-content>
 </div>
 

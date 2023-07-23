@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, Output } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
 import { CommonValues, UMLElementDimension, UMLElementType, UMLRelationshipType } from 'src/app/shared/enum/common.enum';
 import { UMLDiagram, UMLElement, UMLRelationship } from 'src/app/shared/model/common.model';
 import * as _ from "lodash";
@@ -83,6 +83,27 @@ export class ContentComponent {
       });
   }
 
+  /**
+   * TOOLBAR FUNCTIONS
+  */
+
+  public newBtnClick() {
+    this.umlDiagram = new UMLDiagram();
+    this.pushUMLDiagram();
+  }
+  public openBtnClick(payload: UMLDiagram) {
+    this.umlDiagram = new UMLDiagram(payload);
+    this.pushUMLDiagram();
+  }
+  public saveBtnClick() {
+    var dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.umlDiagram));
+    var downloadAnchorNode = document.createElement('a');
+    downloadAnchorNode.setAttribute("href", dataStr);
+    downloadAnchorNode.setAttribute("download", this.umlDiagram.name + ".json");
+    document.body.appendChild(downloadAnchorNode); // required for firefox
+    downloadAnchorNode.click();
+    downloadAnchorNode.remove();
+  }
 
   /**
    * HOST LISTENERS
