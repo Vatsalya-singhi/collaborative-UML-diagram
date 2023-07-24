@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
+import { Component, EventEmitter, HostListener, Output } from '@angular/core';
 import { CommonValues, UMLElementDimension, UMLElementType, UMLRelationshipType } from 'src/app/shared/enum/common.enum';
 import { UMLDiagram, UMLElement, UMLRelationship } from 'src/app/shared/model/common.model';
 import * as _ from "lodash";

@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { ContentComponent } from '../content/content.component';
+import { ContentComponent } from './content/content.component';
 import { TOOLTYPE } from 'src/app/shared/enum/common.enum';
 
 @Component({
