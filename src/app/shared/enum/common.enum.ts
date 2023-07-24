@@ -53,3 +53,10 @@ export enum UMLMultiplicityType {
   ONE_TO_MANY = "1..*",
   OPTIONAL_ONE_TO_MANY = "0..*",
 }
+
+
+export enum TOOLTYPE {
+  NEW,
+  OPEN,
+  SAVE,
+}

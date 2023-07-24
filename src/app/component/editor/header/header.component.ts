@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, Input } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 
 @Component({
@@ -8,15 +8,22 @@ import { DOCUMENT } from '@angular/common';
 })
 export class HeaderComponent {
 
+  @Input() loading: boolean = false;
+
   constructor(@Inject(DOCUMENT) private document: Document) { }
 
   public async toggleFullScreen() {
-    if (!document.fullscreen) {
+    if (!this.isDocumentInFullScreenMode()) {
       await this.document.documentElement.requestFullscreen();
     } else {
       await document.exitFullscreen();
     }
   }
+
+  public isDocumentInFullScreenMode() {
+    return document.fullscreenElement !== null;
+  }
+
 
 
 }

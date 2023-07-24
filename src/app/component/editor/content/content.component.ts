@@ -1,8 +1,9 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, EventEmitter, HostListener, Output } from '@angular/core';
 import { CommonValues, UMLElementDimension, UMLElementType, UMLRelationshipType } from 'src/app/shared/enum/common.enum';
 import { UMLDiagram, UMLElement, UMLRelationship } from 'src/app/shared/model/common.model';
 import * as _ from "lodash";
 import { AStarService } from 'src/app/shared/path-finder-algo/a-star.service';
+import { CommonService } from 'src/app/shared/common.service';
 
 @Component({
   selector: 'app-content',
@@ -26,7 +27,10 @@ export class ContentComponent {
   public UMLRelationshipType = UMLRelationshipType;
   public activeRelationship: UMLRelationshipType = null as any;
 
-  constructor(public astar: AStarService) {
+  @Output() loadingEvent = new EventEmitter<boolean>();
+
+  constructor(public astar: AStarService, public commonService: CommonService) {
+    this.commonService.setProvider("room", "room");
     this.umlDiagram = new UMLDiagram();
   }
 
@@ -35,18 +39,71 @@ export class ContentComponent {
   */
 
   public ngOnInit(): void {
+    // set Listeners
+    this.yjsListener();
+
     const svgElement: HTMLElement = document.getElementById("svg")!;
-    if (svgElement) {
-      const clientHeight = svgElement.clientHeight;
-      const clientWidth = svgElement.clientWidth;
-      this.astar.setGridDimensions(clientWidth, clientHeight);
-    } else {
+    if (!svgElement) {
       console.error("grid not set!");
+      return;
     }
+    const clientHeight = svgElement.clientHeight;
+    const clientWidth = svgElement.clientWidth;
+    this.astar.setGridDimensions(clientWidth, clientHeight);
   }
 
-  public ngOnDestroy(): void { }
+  public ngOnDestroy(): void {
+    this.commonService.disconnectProvider();
+    this.commonService.removeEventListener();
+  }
 
+
+  /**
+   * YJS LISTENERS
+  */
+
+  public yjsListener() {
+    this.commonService.observeChanges()
+      .subscribe(({ changes, data }) => {
+        this.umlDiagram = data;
+      })
+  }
+
+  //  called on -> create element, create relationship, delete event
+  public pushUMLDiagram() {
+    this.loadingEvent.emit(true);
+    this.commonService.setMap(this.umlDiagram).then(() => { })
+      .catch((err) => {
+        console.error(err);
+      })
+      .finally(() => {
+        setTimeout(() => {
+          this.loadingEvent.emit(false);
+        }, 1000);
+      });
+  }
+
+  /**
+   * TOOLBAR FUNCTIONS
+  */
+
+  public newBtnClick() {
+    this.umlDiagram = new UMLDiagram();
+    this.pushUMLDiagram();
+  }
+  public openBtnClick(payload: UMLDiagram) {
+    this.umlDiagram = new UMLDiagram(payload);
+    this.pushUMLDiagram();
+  }
+  public saveBtnClick() {
+    var dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.umlDiagram));
+    var downloadAnchorNode = document.createElement('a');
+    downloadAnchorNode.setAttribute("href", dataStr);
+    downloadAnchorNode.setAttribute("download", this.umlDiagram.name + ".json");
+    document.body.appendChild(downloadAnchorNode); // required for firefox
+    downloadAnchorNode.click();
+    downloadAnchorNode.remove();
+  }
 
   /**
    * HOST LISTENERS
@@ -79,7 +136,7 @@ export class ContentComponent {
   public deleteHandler(event: KeyboardEvent) {
     event.preventDefault();
 
-    let removedElementIDArr: number[] = [];
+    let removedElementIDArr: string[] = [];
     _.remove(this.umlDiagram.elements, (element: UMLElement) => {
       if (element.selected) {
         removedElementIDArr.push(element.id);
@@ -95,6 +152,8 @@ export class ContentComponent {
     this.recalculatePath();
 
     this.setIgnoreMouseClick(false);
+
+    this.pushUMLDiagram();
   }
 
   /**
@@ -285,6 +344,9 @@ export class ContentComponent {
       methods: ["verifyLogin()"],
     });
     this.umlDiagram.elements.push(newShape);
+
+
+    this.pushUMLDiagram();
   }
 
 
@@ -442,6 +504,9 @@ export class ContentComponent {
     this.operateAllElement(false);
     // update selectedList
     this.calcSelectedNodeList();
+
+
+    this.pushUMLDiagram();
   }
 
   // callled when creating, deleting, moving, toggle element
@@ -481,7 +546,7 @@ export class ContentComponent {
   }
 
   // find walls
-  public calculateWalls(startNodeID: number, endNodeID: number) {
+  public calculateWalls(startNodeID: string, endNodeID: string) {
     let wallArray: { x: number, y: number }[] = [];
 
     _.forEach(this.umlDiagram.elements, (element: UMLElement) => {

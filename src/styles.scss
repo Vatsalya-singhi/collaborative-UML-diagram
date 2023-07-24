@@ -2757,13 +2757,13 @@ rect:not(.yfiles-node-highlight-inner-template):not(.yfiles-node-highlight-middl
   max-height: 102px;
 }
 
-.demo-header a.github-header-link {
+.demo-header .github-header-link {
   display: flex;
   box-sizing: border-box;
   padding-inline: 18px;
 }
 
-.demo-is-preview .demo-header a.github-header-link {
+.demo-is-preview .demo-header .github-header-link {
   display: none;
 }
 
@@ -2776,7 +2776,7 @@ rect:not(.yfiles-node-highlight-inner-template):not(.yfiles-node-highlight-middl
 }
 
 @media screen and (max-height: 500px) {
-  .demo-header a.github-header-link,
+  .demo-header .github-header-link,
   #btn-fullscreen {
     padding-inline: 3px;
   }
