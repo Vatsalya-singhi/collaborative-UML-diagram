@@ -8,6 +8,8 @@ import { ToolbarComponent } from './component/editor/toolbar/toolbar.component';
 import { ContentComponent } from './component/editor/content/content.component';
 import { HeaderComponent } from './component/editor/header/header.component';
 import { AbsolutePipe } from './shared/pipe/absolute.pipe';
+import { AuthComponent } from './component/auth/auth.component';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @NgModule({
   declarations: [
@@ -16,11 +18,15 @@ import { AbsolutePipe } from './shared/pipe/absolute.pipe';
     ToolbarComponent,
     ContentComponent,
     HeaderComponent,
-    AbsolutePipe
+    AbsolutePipe,
+    AuthComponent
   ],
   imports: [
     BrowserModule,
-    AppRoutingModule
+    AppRoutingModule,
+
+    FormsModule,
+    ReactiveFormsModule,
   ],
   providers: [],
   bootstrap: [AppComponent]
