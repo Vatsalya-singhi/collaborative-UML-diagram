@@ -2,12 +2,20 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { EditorComponent } from './component/editor/editor.component';
 import { AuthComponent } from './component/auth/auth.component';
+import { HomeComponent } from './component/home/home.component';
+import { authGuard } from './services/auth.guard';
 
 
 const routes: Routes = [
   {
-    path: "auth",
+    path: "login",
     component: AuthComponent,
+    pathMatch: "full",
+  },
+  {
+    path: "home",
+    component: HomeComponent,
+    canActivate: [authGuard],
     pathMatch: "full",
   },
   {
@@ -17,12 +25,12 @@ const routes: Routes = [
   },
   {
     path: "",
-    redirectTo: "/editor",
+    redirectTo: "/home",
     pathMatch: "full",
   },
   {
     path: "**",
-    redirectTo: "/editor",
+    redirectTo: "/home",
   },
 ];
 

@@ -1,0 +1,21 @@
+{
+  "targets": {
+    "canva-share": {
+      "hosting": {
+        "uml-diagram-builder-svg": [
+          "canva-share"
+        ]
+      }
+    },
+    "collaborative-uml-diagram": {
+      "hosting": {
+        "uml-diagram-builder-svg": [
+          "collaborative-uml-diagram"
+        ]
+      }
+    }
+  },
+  "projects": {
+    "default": "collaborative-uml-diagram"
+  }
+}
