@@ -11,7 +11,7 @@ export const authGuard: CanActivateFn = (route: ActivatedRouteSnapshot, state: R
   const router = inject(Router);
 
   return authState$.pipe(
-    map((aUser: User | null) => !!(aUser)), // ?.emailVerified
+    map((user: User | null) => !!(user && user.emailVerified)),
     tap((isAuthenticated: boolean) => {
       if (!isAuthenticated) {
         router.navigate(['/login']);
