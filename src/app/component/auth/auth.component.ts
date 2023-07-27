@@ -1,7 +1,15 @@
 import { Component, inject } from '@angular/core';
-import { Auth, GoogleAuthProvider, GithubAuthProvider, sendEmailVerification, signInWithEmailAndPassword, UserCredential, signInWithPopup, EmailAuthProvider } from '@angular/fire/auth';
+import { FirebaseError } from '@angular/fire/app';
+import { updateProfile, Auth, GoogleAuthProvider, GithubAuthProvider, sendEmailVerification, signInWithEmailAndPassword, createUserWithEmailAndPassword, UserCredential, signInWithPopup, EmailAuthProvider, User } from '@angular/fire/auth';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+
+export enum TYPE {
+  ERROR = "bg-danger",
+  SUCCESS = "bg-success",
+  INFO = "bg-primary",
+  WARNING = "bg-warning",
+}
 
 @Component({
   selector: 'app-auth',
@@ -10,14 +18,17 @@ import { Router } from '@angular/router';
 })
 export class AuthComponent {
 
+  public toastVisible: boolean = false;
+  public toastBody: { type: TYPE, message: string } = { type: TYPE.ERROR, message: "" };
+
   public auth: Auth = inject(Auth);
   public router = inject(Router);
-
+  public alive: boolean = true;
   public loginflag: boolean = true;
   public loginForm: FormGroup;
   public registerForm: FormGroup;
 
-  public authErrors = {
+  public authErrors: { [key: string]: string; } = {
     "admin-restricted-operation": "This operation is restricted to administrators only.",
     "argument-error": "",
     "app-not-authorized": "This app, identified by the domain where it's hosted, is not authorized to use Firebase Authentication with the provided API key. Review your key configuration in the Google API console.",
@@ -112,14 +123,142 @@ export class AuthComponent {
   }
 
 
-  constructor() {
+  constructor() { }
 
-  }
+  /**
+   * LIFECYCLE FUNCTIONS
+  */
 
   public ngOnInit(): void {
+    this.alive = true;
     this.buildLoginForm();
     this.buildRegisterForm();
   }
+
+  public ngOnDestroy(): void {
+    this.alive = false;
+  }
+
+  /**
+   * PUBLIC FUNCTIONS
+  */
+
+  public onLoginSubmit() {
+    if (this.loginForm.invalid) {
+      this.showToast(TYPE.ERROR, "Invalid email or password entered!");
+      return;
+    }
+    const email = this.login.email.value;
+    const password = this.login.password.value;
+    signInWithEmailAndPassword(this.auth, email, password)
+      .then((result: UserCredential) => {
+        // The signed-in user info.
+        const user: User = result.user;
+        // check and send verification email
+        if (!user.emailVerified) {
+          sendEmailVerification(user).then(() => {
+            this.showToast(TYPE.INFO, "Check your inbox and verify your email");
+          }).catch((err) => {
+            console.error(err);
+          })
+          return;
+        }
+        // local save details
+        localStorage.setItem("name", user.displayName ?? "");
+        localStorage.setItem("email", user.email ?? "");
+        localStorage.setItem("profileURL", user.photoURL ?? "");
+        // clear form and redirect
+        this.clearForms();
+        this.router.navigate(['/home']);
+      }).catch((err: FirebaseError) => {
+        this.handleAuthErrorMessage(err);
+      })
+  }
+
+  public onRegisterSubmit() {
+    if (this.registerForm.invalid) {
+      this.showToast(TYPE.ERROR, "Invalid details entered!");
+      return;
+    }
+    const email = this.register.email.value;
+    const password = this.register.password.value;
+    createUserWithEmailAndPassword(this.auth, email, password)
+      .then(async (result: UserCredential) => {
+        // The signed-in user info.
+        const user = result.user;
+        const firstName = this.register.firstName.value;
+        const lastName = this.register.lastName.value;
+        const p1 = updateProfile(user, {
+          displayName: `${firstName} ${lastName}`,
+        });
+        const p2 = sendEmailVerification(user);
+        // update profile and send verification mail
+        Promise.all([p1, p2]).then(() => {
+          this.showToast(TYPE.INFO, "Check your inbox to verify your account");
+          this.clearForms();
+          this.toggleSwitch();
+        }).catch((err) => {
+          console.error(err);
+        })
+      }).catch((err: FirebaseError) => {
+        this.handleAuthErrorMessage(err);
+      })
+
+  }
+
+  public googleLogin() {
+    const provider = new GoogleAuthProvider();
+    provider.addScope('profile');
+    provider.addScope('email');
+
+    signInWithPopup(this.auth, provider)
+      .then((result: UserCredential) => {
+        // The signed-in user info.
+        const user = result.user;
+        // This gives you a Google Access Token.
+        const credential = GoogleAuthProvider.credentialFromResult(result);
+        const token = credential?.accessToken;
+        // local save details
+        localStorage.setItem("name", user.displayName ?? "");
+        localStorage.setItem("email", user.email ?? "");
+        localStorage.setItem("profileURL", user.photoURL ?? "");
+        localStorage.setItem("token", token ?? "");
+        // clear form and redirect
+        this.clearForms();
+        this.router.navigate(['/home']);
+      }).catch((err) => {
+        this.handleAuthErrorMessage(err);
+      })
+  }
+
+  public githubLogin() {
+    const provider = new GithubAuthProvider();
+    provider.addScope('repo');
+
+    signInWithPopup(this.auth, provider)
+      .then((result: UserCredential) => {
+        // The signed-in user info.
+        const user = result.user;
+        // This gives you a Google Access Token.
+        const credential = GithubAuthProvider.credentialFromResult(result);
+        const token = credential?.accessToken;
+        // local save details
+        localStorage.setItem("name", user.displayName ?? "");
+        localStorage.setItem("email", user.email ?? "");
+        localStorage.setItem("profileURL", user.photoURL ?? "");
+        localStorage.setItem("token", token ?? "");
+        // clear form and redirect
+        this.clearForms();
+        this.router.navigate(['/home']);
+      }).catch((err) => {
+        this.handleAuthErrorMessage(err);
+      })
+
+  }
+
+  /**
+   * HELPER FUNCTIONS
+  */
 
   public buildLoginForm() {
     this.loginForm = new FormGroup({
@@ -138,111 +277,33 @@ export class AuthComponent {
     });
   }
 
-
-  public onLoginSubmit() {
-    if (this.loginForm.invalid) {
-      return;
-    }
-    const email = this.login.email.value;
-    const password = this.login.password.value;
-
-    signInWithEmailAndPassword(this.auth, email, password).then((result: UserCredential) => {
-      if (!result) {
-        return;
-      }
-      // The signed-in user info.
-      const user = result.user;
-      if (!user.emailVerified) {
-        sendEmailVerification(user).then(() => {
-          console.log("CHECK EMAIL FOR VERIFICATION");
-        }).catch((err) => {
-          console.error(err);
-        })
-        return;
-      }
-
-      // This gives you a Google Access Token.
-      const credential = EmailAuthProvider.credential(email, password);
-
-      localStorage.setItem("name", user.displayName ?? "");
-      localStorage.setItem("email", user.email ?? "");
-      localStorage.setItem("profileURL", user.photoURL ?? "");
-
-      this.router.navigate(['/home']);
-    }).catch((err) => {
-      debugger;
-      console.error(err);
-    })
+  public clearForms() {
+    this.loginForm.reset();
+    this.loginForm.markAsPristine();
+    this.loginForm.markAsUntouched();
+    this.registerForm.reset();
+    this.registerForm.markAsPristine();
+    this.registerForm.markAsUntouched();
   }
-
-  public onRegisterSubmit() {
-    if (this.registerForm.invalid) {
-      return;
-    }
-  }
-
-  public googleLogin() {
-    // Sign in using a popup.
-    const provider = new GoogleAuthProvider();
-    provider.addScope('profile');
-    provider.addScope('email');
-
-    signInWithPopup(this.auth, provider).then((result: UserCredential) => {
-      if (!result) {
-        return;
-      }
-
-      // The signed-in user info.
-      const user = result.user;
-      // This gives you a Google Access Token.
-      const credential = GoogleAuthProvider.credentialFromResult(result);
-      const token = credential?.accessToken;
-
-      localStorage.setItem("name", user.displayName ?? "");
-      localStorage.setItem("email", user.email ?? "");
-      localStorage.setItem("profileURL", user.photoURL ?? "");
-      localStorage.setItem("token", token ?? "");
-
-      this.router.navigate(['/home']);
-
-    }).catch((err) => {
-      console.error(err);
-    })
-
-  }
-
-  public githubLogin() {
-    // Sign in using a popup.
-    const provider = new GithubAuthProvider();
-    provider.addScope('repo');
-
-    signInWithPopup(this.auth, provider).then((result: UserCredential) => {
-      if (!result) {
-        return;
-      }
-
-      // The signed-in user info.
-      const user = result.user;
-      // This gives you a Google Access Token.
-      const credential = GithubAuthProvider.credentialFromResult(result);
-      const token = credential?.accessToken;
-
-      localStorage.setItem("name", user.displayName ?? "");
-      localStorage.setItem("email", user.email ?? "");
-      localStorage.setItem("profileURL", user.photoURL ?? "");
-      localStorage.setItem("token", token ?? "");
-
-      this.router.navigate(['/home']);
-
-    }).catch((err) => {
-      console.error(err);
-    })
-
-  }
-
 
   public toggleSwitch() {
     this.loginflag = !this.loginflag;
+  }
+
+  public handleAuthErrorMessage(err: FirebaseError) {
+    const errorType: string = (err.code as string).replace("auth/", "");
+    const errorMessage: string = this.authErrors[errorType];
+    this.showToast(TYPE.ERROR, errorMessage);
+  }
+
+  public showToast(type: TYPE, message: string) {
+    this.toastBody = { type: type, message: message, };
+    this.toastVisible = true;
+    setTimeout(() => this.hideToast(), 3000);
+  }
+
+  public hideToast() {
+    this.toastVisible = false;
   }
 
 
