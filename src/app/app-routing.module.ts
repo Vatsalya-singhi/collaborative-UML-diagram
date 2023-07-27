@@ -21,6 +21,7 @@ const routes: Routes = [
   {
     path: "editor",
     component: EditorComponent,
+    canActivate: [authGuard],
     pathMatch: "full",
   },
   {
