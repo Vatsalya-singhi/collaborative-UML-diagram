@@ -1,0 +1,180 @@
+<section class="vh-100" style="background-color: #508bfc;">
+  <div class="container py-5 h-100">
+    <div class="row d-flex justify-content-center align-items-center h-100">
+      <div class="col-12 col-md-8 col-lg-6 col-xl-5">
+        <div class="card shadow-2-strong" style="border-radius: 1rem;">
+
+          <!-- SIGN IN FORM -->
+          <div [hidden]="!loginflag" class="card-body p-5 text-center">
+
+            <h3 class="mb-5">Sign in</h3>
+
+            <form [formGroup]="loginForm" (ngSubmit)="onLoginSubmit()">
+
+              <div class="form-outline mb-4">
+                <input type="email" id="typeEmailX-1" class="form-control form-control-lg" formControlName="email"
+                  autocomplete="email" />
+                <label class="form-label" for="typeEmailX-1">Email</label>
+                <!-- error message -->
+                <div style="padding: 0.32rem 0.75rem" class="text-start">
+                  <span class="text-start text-danger text-error"
+                    *ngIf="login?.email?.invalid && (login?.email?.dirty || login?.email?.touched)">
+                    email invalid
+                  </span>
+                </div>
+              </div>
+
+              <div class="form-outline mb-4">
+                <input type="password" id="typePasswordX-1" class="form-control form-control-lg"
+                  formControlName="password" autocomplete="current-password" />
+                <label class="form-label" for="typePasswordX-1">Password</label>
+                <!-- error message -->
+                <div style="padding: 0.32rem 0.75rem" class="text-start">
+                  <span class="text-start text-danger text-error"
+                    *ngIf="login?.password?.invalid && (login?.password?.dirty || login?.password?.touched)">
+                    password invalid
+                  </span>
+                </div>
+              </div>
+
+              <div class="form-check d-flex justify-content-start mb-4">
+                <input class="form-check-input" type="checkbox" value="" id="form1Example3"
+                  formControlName="rememberMe" />
+                <label class="form-check-label" for="form1Example3"> Remember password
+                </label>
+              </div>
+
+              <button class="btn btn-primary btn-lg btn-block" type="submit">
+                Login
+              </button>
+
+            </form>
+
+            <div class="text-end mt-2">
+              <p>Not a member ? <a class="text-primary" type="button" (click)="toggleSwitch()">Register</a></p>
+            </div>
+
+            <hr class="my-3">
+
+            <button (click)="googleLogin()" class="btn btn-lg btn-block btn-primary" style="background-color: #dd4b39;"
+              type="button"><i class="fab fa-google me-2"></i> Sign in with google</button>
+            <button (click)="githubLogin()" class="btn btn-lg btn-block btn-primary mb-2"
+              style="background-color: #000000;" type="button">
+              <i class="fab fa-github me-2"></i>Sign in with Github
+            </button>
+
+          </div>
+
+
+
+          <!-- REGISTER FORM -->
+          <div [hidden]="loginflag" class="card-body p-5 text-center">
+
+            <h3 class="mb-5">Register now!</h3>
+
+            <form [formGroup]="registerForm" (ngSubmit)="onRegisterSubmit()">
+
+              <div class="row">
+                <div class="col-md-6 mb-4">
+                  <div class="form-outline">
+                    <input type="text" id="form3Example1" class="form-control" formControlName="firstName"
+                      autocomplete="name" />
+                    <label class="form-label" for="form3Example1">First name</label>
+                    <!-- error message -->
+                    <div style="padding: 0.32rem 0.75rem" class="text-start">
+                      <span class="text-start text-danger text-error"
+                        *ngIf="register.firstName?.invalid && (register.firstName?.dirty || register.firstName?.touched)">
+                        first name is required
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                  <div class="form-outline">
+                    <input type="text" id="form3Example2" class="form-control" formControlName="lastName"
+                      autocomplete="family-name" />
+                    <label class="form-label" for="form3Example2">Last name</label>
+                    <!-- error message -->
+                    <div style="padding: 0.32rem 0.75rem" class="text-start">
+                      <span class="text-start text-danger text-error"
+                        *ngIf="register.lastName?.invalid && (register.lastName?.dirty || register.lastName?.touched)">
+                        last name is required
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-outline mb-4">
+                <input type="email" id="typeEmailX-2" class="form-control form-control-lg" formControlName="email"
+                  autocomplete="email" />
+                <label class="form-label" for="typeEmailX-2">Email</label>
+                <!-- error message -->
+                <div style="padding: 0.32rem 0.75rem" class="text-start">
+                  <span class="text-start text-danger text-error"
+                    *ngIf="register.email?.invalid && (register.email?.dirty || register.email?.touched)">
+                    email invalid
+                  </span>
+                </div>
+              </div>
+
+              <div class="form-outline mb-4">
+                <input type="password" id="typePasswordX-2" class="form-control form-control-lg"
+                  formControlName="password" autocomplete="current-password" />
+                <label class="form-label" for="typePasswordX-2">Password</label>
+                <!-- error message -->
+                <div style="padding: 0.32rem 0.75rem" class="text-start">
+                  <span class="text-start text-danger text-error"
+                    *ngIf="register.password?.invalid && (register.password?.dirty || register.password?.touched)">
+                    password invalid
+                  </span>
+                </div>
+              </div>
+
+              <button class="btn btn-primary btn-lg btn-block" type="submit">Register</button>
+
+            </form>
+
+
+            <div class="text-end mt-2">
+              <p>Have an account ? <a class="text-primary" type="button" (click)="toggleSwitch()">Sign in</a></p>
+            </div>
+
+            <hr class="my-3">
+
+            <button (click)="googleLogin()" class="btn btn-lg btn-block btn-primary" style="background-color: #dd4b39;"
+              type="button">
+              <i class="fab fa-google me-2"></i> Sign in with google
+            </button>
+            <button (click)="githubLogin()" class="btn btn-lg btn-block btn-primary mb-2"
+              style="background-color: #000000;" type="button">
+              <i class="fab fa-github me-2"></i>Sign in with Github
+            </button>
+
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- TOAST MESSAGE -->
+
+<div class="position-fixed top-0 end-0 p-3" style="z-index: 11">
+  <div #toast id="toast" class="toast align-items-center text-white border-0"
+    [ngClass]="[toastBody.type, toastVisible ? 'show' : 'hide' ]" role="alert" aria-live="assertive" aria-atomic="true"
+    data-bs-autohide="true" data-bs-animation="true">
+
+    <div class="d-flex">
+      <div class="toast-body">
+        {{toastBody.message}}
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" (click)="hideToast()"
+        aria-label="Close"></button>
+    </div>
+
+  </div>
+</div>

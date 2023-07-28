@@ -1,0 +1,18 @@
+.form-control:focus {
+  border: none;
+  box-shadow: none;
+}
+
+.md-outline input:focus {
+  border-color: red !important;
+  box-shadow: inset 0 0 0 1px red !important;
+  border-bottom: 1px solid red !important;
+}
+
+.md-outline label.active {
+  color: red !important;
+}
+
+.text-error {
+  font-size: 0.75rem;
+}
