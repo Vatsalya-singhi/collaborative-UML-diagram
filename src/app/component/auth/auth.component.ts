@@ -157,7 +157,7 @@ export class AuthComponent {
         // check and send verification email
         if (!user.emailVerified) {
           sendEmailVerification(user).then(() => {
-            this.showToast(TYPE.INFO, "Check your inbox and verify your email");
+            this.showToast(TYPE.WARNING, "Check your inbox and verify your email");
           }).catch((err) => {
             console.error(err);
           })
@@ -239,6 +239,15 @@ export class AuthComponent {
       .then((result: UserCredential) => {
         // The signed-in user info.
         const user = result.user;
+        // check and send verification email
+        if (!user.emailVerified) {
+          sendEmailVerification(user).then(() => {
+            this.showToast(TYPE.WARNING, "Check your inbox and verify your email");
+          }).catch((err) => {
+            console.error(err);
+          })
+          return;
+        }
         // This gives you a Google Access Token.
         const credential = GithubAuthProvider.credentialFromResult(result);
         const token = credential?.accessToken;
