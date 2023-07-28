@@ -11,8 +11,13 @@ export class HomeComponent {
 
   public auth: Auth = inject(Auth);
   public router = inject(Router);
+  public randomColor = "#000000".replace(/0/g, function () { return (~~(Math.random() * 16)).toString(16); });
+
+  public profilePhoto = this.auth?.currentUser?.photoURL;
 
   constructor() { }
+
+
 
   public async logout() {
     await this.auth.signOut();

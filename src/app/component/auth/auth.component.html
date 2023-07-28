@@ -1,13 +1,18 @@
-<section class="vh-100" style="background-color: #508bfc;">
+<section class="vh-100 login-page">
   <div class="container py-5 h-100">
     <div class="row d-flex justify-content-center align-items-center h-100">
       <div class="col-12 col-md-8 col-lg-6 col-xl-5">
-        <div class="card shadow-2-strong" style="border-radius: 1rem;">
+        <div class="card shadow-2-strong glass-bg" style="border-radius: 1rem;">
+
+          <div class="w-100 text-center text-capitalize mb-16 font-xxl">
+            <h3 class="mt-4">Collaborative Tools</h3>
+            <h6 class="mt-3">Collaborate and Develop From Anywhere</h6>
+          </div>
 
           <!-- SIGN IN FORM -->
-          <div [hidden]="!loginflag" class="card-body p-5 text-center">
+          <div [hidden]="!loginflag" class="card-body p-3 text-center">
 
-            <h3 class="mb-5">Sign in</h3>
+            <h4 class="mb-4">Sign in</h4>
 
             <form [formGroup]="loginForm" (ngSubmit)="onLoginSubmit()">
 
@@ -37,7 +42,7 @@
                 </div>
               </div>
 
-              <div class="form-check d-flex justify-content-start mb-4">
+              <div class="form-outline form-check d-flex justify-content-start mb-4">
                 <input class="form-check-input" type="checkbox" value="" id="form1Example3"
                   formControlName="rememberMe" />
                 <label class="form-check-label" for="form1Example3"> Remember password
@@ -66,11 +71,10 @@
           </div>
 
 
-
           <!-- REGISTER FORM -->
-          <div [hidden]="loginflag" class="card-body p-5 text-center">
+          <div [hidden]="loginflag" class="card-body p-3 text-center">
 
-            <h3 class="mb-5">Register now!</h3>
+            <h4 class="mb-4">Register now!</h4>
 
             <form [formGroup]="registerForm" (ngSubmit)="onRegisterSubmit()">
 
