@@ -1,7 +1,8 @@
+import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FirebaseError } from '@angular/fire/app';
 import { updateProfile, Auth, GoogleAuthProvider, GithubAuthProvider, sendEmailVerification, signInWithEmailAndPassword, createUserWithEmailAndPassword, UserCredential, signInWithPopup, EmailAuthProvider, User } from '@angular/fire/auth';
-import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { FormGroup, FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
 export enum TYPE {
@@ -14,7 +15,13 @@ export enum TYPE {
 @Component({
   selector: 'app-auth',
   templateUrl: './auth.component.html',
-  styleUrls: ['./auth.component.scss']
+  styleUrls: ['./auth.component.scss'],
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+  ],
 })
 export class AuthComponent {
 
@@ -133,6 +140,17 @@ export class AuthComponent {
     this.alive = true;
     this.buildLoginForm();
     this.buildRegisterForm();
+  }
+
+  public ngAfterViewInit(): void {
+    setTimeout(() => {
+      document.querySelectorAll('.form-outline').forEach((formOutline) => {
+        // @ts-ignore
+        new mdb.Input(formOutline).init();
+        // @ts-ignore
+        new mdb.Input(formOutline).update();
+      });
+    });
   }
 
   public ngOnDestroy(): void {
