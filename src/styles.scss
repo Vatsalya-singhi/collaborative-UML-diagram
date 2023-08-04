@@ -2781,3 +2781,9 @@ rect:not(.yfiles-node-highlight-inner-template):not(.yfiles-node-highlight-middl
     padding-inline: 3px;
   }
 }
+
+
+// custom scss
+.pos-absolute {
+  position: absolute!important;
+}

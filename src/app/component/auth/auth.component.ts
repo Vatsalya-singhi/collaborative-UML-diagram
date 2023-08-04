@@ -4,6 +4,7 @@ import { FirebaseError } from '@angular/fire/app';
 import { updateProfile, Auth, GoogleAuthProvider, GithubAuthProvider, sendEmailVerification, signInWithEmailAndPassword, createUserWithEmailAndPassword, UserCredential, signInWithPopup, User } from '@angular/fire/auth';
 import { FormGroup, FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { ToastService } from 'src/app/shared/component/toast';
 
 export enum TYPE {
   ERROR = "bg-danger",
@@ -130,7 +131,7 @@ export class AuthComponent {
   }
 
 
-  constructor() { }
+  constructor(private toastService: ToastService) { }
 
   /**
    * LIFECYCLE FUNCTIONS
@@ -150,6 +151,11 @@ export class AuthComponent {
         // @ts-ignore
         new mdb.Input(formOutline).update();
       });
+    });
+
+    this.toastService.show({
+      text: `Toast message`,
+      type: 'success',
     });
   }
 

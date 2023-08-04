@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import { provideFirebaseApp, initializeApp } from '@angular/fire/app';
 import { getAuth, provideAuth } from '@angular/fire/auth';
@@ -19,6 +20,9 @@ import { HomeComponent } from './component/home/home.component';
 
 import { AbsolutePipe } from './shared/pipe/absolute.pipe';
 import { environment } from 'src/environments/environment';
+import { TOAST_CONFIG_TOKEN, defaultToastConfig } from './shared/component/toast/toast-config';
+import { ToastModule } from './shared/component/toast/toast.module';
+import { OverlayContainer, FullscreenOverlayContainer } from '@angular/cdk/overlay';
 
 
 @NgModule({
@@ -34,6 +38,7 @@ import { environment } from 'src/environments/environment';
   ],
   imports: [
     BrowserModule,
+    BrowserAnimationsModule,
     AppRoutingModule,
 
     FormsModule,
@@ -49,8 +54,18 @@ import { environment } from 'src/environments/environment';
     AuthComponent,
     HomeComponent,
 
+    ToastModule.forRoot()
   ],
-  providers: [],
-  bootstrap: [AppComponent]
+  providers: [
+    {
+      provide: TOAST_CONFIG_TOKEN,
+      useValue: { ...defaultToastConfig },
+    },
+    {
+      provide: OverlayContainer,
+      useClass: FullscreenOverlayContainer
+    }
+  ],
+  bootstrap: [AppComponent],
 })
 export class AppModule { }

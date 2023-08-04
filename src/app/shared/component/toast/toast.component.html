@@ -1,0 +1,8 @@
+<div class="toast"
+  [@fadeAnimation]="{value: animationState, params: { fadeIn: toastConfig.animation?.fadeIn, fadeOut: toastConfig.animation?.fadeOut }}"
+  (@fadeAnimation.done)="onFadeFinished($event)">
+  <!-- <mat-icon>{{ iconType }}</mat-icon> -->
+  <div>{{ data.text }}</div>
+  <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" (click)="close()"
+    aria-label="Close"></button>
+</div>
