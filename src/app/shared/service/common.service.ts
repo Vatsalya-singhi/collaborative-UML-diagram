@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import * as Y from 'yjs';
 import { WebrtcProvider } from 'y-webrtc';
 import { Observable, Subscriber } from 'rxjs';
-import { UMLDiagram } from './model/common.model';
+import { UMLDiagram } from '../model/common.model';
 
 @Injectable({
   providedIn: 'root'

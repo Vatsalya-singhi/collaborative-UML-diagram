@@ -3,7 +3,7 @@ import { CommonValues, UMLElementDimension, UMLElementType, UMLRelationshipType 
 import { UMLDiagram, UMLElement, UMLRelationship } from 'src/app/shared/model/common.model';
 import * as _ from "lodash";
 import { AStarService } from 'src/app/shared/path-finder-algo/a-star.service';
-import { CommonService } from 'src/app/shared/common.service';
+import { CommonService } from 'src/app/shared/service/common.service';
 
 @Component({
   selector: 'app-content',
@@ -30,7 +30,7 @@ export class ContentComponent {
   @Output() loadingEvent = new EventEmitter<boolean>();
 
   constructor(public astar: AStarService, public commonService: CommonService) {
-    this.commonService.setProvider("room", "room");
+    // this.commonService.setProvider("room", "room");
     this.umlDiagram = new UMLDiagram();
   }
 

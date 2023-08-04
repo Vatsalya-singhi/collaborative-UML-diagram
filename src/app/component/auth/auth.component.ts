@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FirebaseError } from '@angular/fire/app';
-import { updateProfile, Auth, GoogleAuthProvider, GithubAuthProvider, sendEmailVerification, signInWithEmailAndPassword, createUserWithEmailAndPassword, UserCredential, signInWithPopup, EmailAuthProvider, User } from '@angular/fire/auth';
+import { updateProfile, Auth, GoogleAuthProvider, GithubAuthProvider, sendEmailVerification, signInWithEmailAndPassword, createUserWithEmailAndPassword, UserCredential, signInWithPopup, User } from '@angular/fire/auth';
 import { FormGroup, FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 

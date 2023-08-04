@@ -3,6 +3,7 @@ import { Component, inject } from '@angular/core';
 import { Auth } from '@angular/fire/auth';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { CommonService } from 'src/app/shared/service/common.service';
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
@@ -17,6 +18,7 @@ import { Router } from '@angular/router';
 export class HomeComponent {
 
   public auth: Auth = inject(Auth);
+  public common: CommonService = inject(CommonService);
   public router = inject(Router);
   public randomColor = "#000000".replace(/0/g, function () { return (~~(Math.random() * 16)).toString(16); });
   public profilePhoto = this.auth?.currentUser?.photoURL;
@@ -55,11 +57,21 @@ export class HomeComponent {
   */
 
   public onCreate() {
+    if (this.createRoomForm.invalid) return;
 
+    const room = this.createRoom.room.value;
+    const password = this.createRoom.password.value;
+    this.common.setProvider(room, password);
+    this.router.navigate(['/editor']);
   }
 
   public onJoin() {
+    if (this.joinRoomForm.invalid) return;
 
+    const room = this.joinRoom.room.value;
+    const password = this.joinRoom.password.value;
+    this.common.setProvider(room, password);
+    this.router.navigate(['/editor']);
   }
 
 
@@ -85,6 +97,10 @@ export class HomeComponent {
       password: new FormControl('', [Validators.required, Validators.minLength(5)]),
       userName: new FormControl(this.auth.currentUser?.displayName),
     })
+
+  }
+
+  public lastRoomCheck() {
 
   }
 
