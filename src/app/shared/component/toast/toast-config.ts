@@ -22,8 +22,8 @@ export interface ToastConfig {
 
 export const defaultToastConfig: ToastConfig = {
   position: {
-    top: 200,
-    right: 200,
+    top: 20,
+    right: 20,
   },
   animation: {
     fadeOut: 2500,

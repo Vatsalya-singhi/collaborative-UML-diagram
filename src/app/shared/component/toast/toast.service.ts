@@ -23,10 +23,12 @@ export class ToastService {
     const positionStrategy = this.getPositionStrategy();
     const overlayConfig = new OverlayConfig({
       positionStrategy: positionStrategy,
+      // height: '400px',
+      // width: '600px',
       // hasBackdrop: config?.hasBackdrop,
       // backdropClass: config?.backdropClass,
       // panelClass: config?.panelClass,
-      panelClass: 'pos-absolute',
+      // panelClass: 'pos-absolute',
       scrollStrategy: this.overlay.scrollStrategies.block(),
     })
     const overlayRef = this.overlay.create(overlayConfig);
@@ -44,10 +46,10 @@ export class ToastService {
   public getPositionStrategy() {
     const position = this.overlay.position()
       .global()
-      .centerHorizontally()
-      .centerVertically();
-    // .top(this.getPosition())
-    // .right(this.toastConfig?.position?.right + 'px');
+      // .centerHorizontally()
+      // .centerVertically();
+      .top(this.getPosition())
+      .right(this.toastConfig?.position?.right + 'px');
     return position;
   }
 
