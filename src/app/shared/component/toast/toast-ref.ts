@@ -2,7 +2,11 @@ import { OverlayRef } from '@angular/cdk/overlay';
 
 export class ToastRef {
 
-  constructor(private readonly overlay: OverlayRef) { }
+  public id: string;
+
+  constructor(private readonly overlay: OverlayRef) {
+    this.id = crypto.randomUUID();
+  }
 
   /**
    * PUBLIC FUNCTIONS

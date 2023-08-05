@@ -1,16 +1,19 @@
 import { Injectable, Injector, Inject } from '@angular/core';
-import { Overlay, OverlayConfig, ScrollStrategy } from '@angular/cdk/overlay';
+import { GlobalPositionStrategy, Overlay, OverlayConfig } from '@angular/cdk/overlay';
 import { ComponentPortal, PortalInjector } from '@angular/cdk/portal';
 
 import { ToastComponent } from './toast.component';
 import { ToastData, TOAST_CONFIG_TOKEN, ToastConfig } from './toast-config';
 import { ToastRef } from './toast-ref';
 
+import * as _ from 'lodash';
 @Injectable({
   providedIn: 'root'
 })
 export class ToastService {
-  public lastToast: ToastRef;
+
+  public toastList: ToastRef[] = [];
+
   public extraOverlayConfig: OverlayConfig = {
     // hasBackdrop: true,
     // height: '400px',
@@ -24,7 +27,7 @@ export class ToastService {
     @Inject(TOAST_CONFIG_TOKEN) public toastConfig: ToastConfig
   ) { }
 
-  public show(data: ToastData) {
+  public show(data: ToastData): ToastRef {
     const overlayConfig = new OverlayConfig({
       positionStrategy: this.getPositionStrategy(),
       ...this.extraOverlayConfig,
@@ -32,7 +35,7 @@ export class ToastService {
     const overlayRef = this.overlay.create(overlayConfig);
 
     const toastRef = new ToastRef(overlayRef);
-    this.lastToast = toastRef;
+    this.toastList.push(toastRef);
 
     const injector = this.getInjector(data, toastRef, this.parentInjector);
     const toastPortal = new ComponentPortal(ToastComponent, null, injector);
@@ -41,30 +44,33 @@ export class ToastService {
     return toastRef;
   }
 
-  public getPositionStrategy() {
+  public getPositionStrategy(): GlobalPositionStrategy {
     const position = this.overlay.position()
       .global()
-      // .centerHorizontally()
-      // .centerVertically();
       .top(this.getPosition())
       .right(this.toastConfig?.position?.right + 'px');
     return position;
   }
 
-  public getPosition() {
-    const lastToastIsVisible = this.lastToast && this.lastToast.isVisible();
-    const position = lastToastIsVisible
-      ? this.lastToast.getPosition().bottom + 10 // 10px margin between toasts
-      : this.toastConfig?.position?.top;
-    return position + 'px';
+  public getPosition(): string {
+    _.remove(this.toastList, (t: ToastRef) => t.isVisible() ? false : true);
+    if (this.toastList.length === 0) {
+      return `${this.toastConfig?.position?.top}px`;
+    }
+    const lastToastRef = this.toastList[this.toastList.length - 1];
+    let toastBottom = lastToastRef.getPosition().bottom;
+    return `${toastBottom}px`;
   }
 
-  public getInjector(data: ToastData, toastRef: ToastRef, parentInjector: Injector) {
+  public getInjector(data: ToastData, toastRef: ToastRef, parentInjector: Injector): PortalInjector {
     const tokens = new WeakMap();
-
     tokens.set(ToastData, data);
     tokens.set(ToastRef, toastRef);
-
     return new PortalInjector(parentInjector, tokens);
   }
+
+  public removeRef(ref: ToastRef): void {
+    _.remove(this.toastList, (toast) => toast.id === ref.id);
+  }
+
 }

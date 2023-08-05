@@ -1,9 +1,10 @@
-import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject, inject } from '@angular/core';
 import { AnimationEvent } from '@angular/animations';
 
 import { ToastData, TOAST_CONFIG_TOKEN, ToastConfig } from './toast-config';
 import { ToastRef } from './toast-ref';
 import { toastAnimations, ToastAnimationState } from './toast-animation';
+import { ToastService } from './toast.service';
 
 @Component({
   selector: 'app-toast',
@@ -14,6 +15,7 @@ import { toastAnimations, ToastAnimationState } from './toast-animation';
 
 export class ToastComponent implements OnInit, OnDestroy {
 
+  public toastService = inject(ToastService);
   public animationState: ToastAnimationState = 'default';
   public intervalId: NodeJS.Timeout;
 
@@ -28,7 +30,7 @@ export class ToastComponent implements OnInit, OnDestroy {
   */
 
   public ngOnInit(): void {
-    this.intervalId = setTimeout(() => this.animationState = 'closing', 50000);
+    this.intervalId = setTimeout(() => this.animationState = 'closing', 5000);
   }
 
   public ngOnDestroy(): void {
@@ -41,6 +43,7 @@ export class ToastComponent implements OnInit, OnDestroy {
 
   public close(): void {
     this.ref.close();
+    this.toastService.removeRef(this.ref);
   }
 
   public onFadeFinished(event: AnimationEvent): void {
