@@ -5,13 +5,7 @@ import { updateProfile, Auth, GoogleAuthProvider, GithubAuthProvider, sendEmailV
 import { FormGroup, FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastService } from 'src/app/shared/component/toast';
-
-export enum TYPE {
-  ERROR = "bg-danger",
-  SUCCESS = "bg-success",
-  INFO = "bg-primary",
-  WARNING = "bg-warning",
-}
+import { ToastType } from 'src/app/shared/component/toast/toast-config';
 
 @Component({
   selector: 'app-auth',
@@ -26,11 +20,9 @@ export enum TYPE {
 })
 export class AuthComponent {
 
-  public toastVisible: boolean = false;
-  public toastBody: { type: TYPE, message: string } = { type: TYPE.ERROR, message: "" };
-
   public auth: Auth = inject(Auth);
   public router = inject(Router);
+  public toastService = inject(ToastService);
   public alive: boolean = true;
   public loginflag: boolean = true;
   public loginForm: FormGroup;
@@ -131,7 +123,7 @@ export class AuthComponent {
   }
 
 
-  constructor(private toastService: ToastService) { }
+  constructor() { }
 
   /**
    * LIFECYCLE FUNCTIONS
@@ -152,11 +144,6 @@ export class AuthComponent {
         new mdb.Input(formOutline).update();
       });
     });
-
-    this.toastService.show({
-      text: `Toast message`,
-      type: 'success',
-    });
   }
 
   public ngOnDestroy(): void {
@@ -169,7 +156,7 @@ export class AuthComponent {
 
   public onLoginSubmit() {
     if (this.loginForm.invalid) {
-      this.showToast(TYPE.ERROR, "Invalid email or password entered!");
+      this.showToast('error', "Invalid email or password entered!");
       return;
     }
     const email = this.login.email.value;
@@ -181,7 +168,7 @@ export class AuthComponent {
         // check and send verification email
         if (!user.emailVerified) {
           sendEmailVerification(user).then(() => {
-            this.showToast(TYPE.WARNING, "Check your inbox and verify your email");
+            this.showToast('warning', "Check your inbox and verify your email");
           }).catch((err) => {
             console.error(err);
           })
@@ -201,7 +188,7 @@ export class AuthComponent {
 
   public onRegisterSubmit() {
     if (this.registerForm.invalid) {
-      this.showToast(TYPE.ERROR, "Invalid details entered!");
+      this.showToast('error', "Invalid details entered!");
       return;
     }
     const email = this.register.email.value;
@@ -218,7 +205,7 @@ export class AuthComponent {
         const p2 = sendEmailVerification(user);
         // update profile and send verification mail
         Promise.all([p1, p2]).then(() => {
-          this.showToast(TYPE.INFO, "Check your inbox to verify your account");
+          this.showToast('info', "Check your inbox to verify your account");
           this.clearForms();
           this.toggleSwitch();
         }).catch((err) => {
@@ -266,7 +253,7 @@ export class AuthComponent {
         // check and send verification email
         if (!user.emailVerified) {
           sendEmailVerification(user).then(() => {
-            this.showToast(TYPE.WARNING, "Check your inbox and verify your email");
+            this.showToast('warning', "Check your inbox and verify your email");
           }).catch((err) => {
             console.error(err);
           })
@@ -326,23 +313,20 @@ export class AuthComponent {
   public handleAuthErrorMessage(err: FirebaseError) {
     const errorType: string = (err.code as string).replace("auth/", "");
     const errorMessage: string = this.authErrors[errorType];
-    this.showToast(TYPE.ERROR, errorMessage);
+    this.showToast('error', errorMessage);
   }
 
-  public showToast(type: TYPE, message: string) {
-    this.toastBody = { type: type, message: message, };
-    this.toastVisible = true;
-    setTimeout(() => this.hideToast(), 3000);
-  }
-
-  public hideToast() {
-    this.toastVisible = false;
+  public showToast(type: ToastType, message: string) {
+    this.toastService.show({
+      text: message,
+      type: type,
+    });
   }
 
 
   /**
    * GETTERS AND SETTER FUNCTIONS
-   */
+  */
 
   get login() { return this.loginForm.controls; }
   get register() { return this.registerForm.controls; }

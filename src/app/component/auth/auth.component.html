@@ -162,23 +162,3 @@
     </div>
   </div>
 </section>
-
-
-
-<!-- TOAST MESSAGE -->
-
-<div class="position-fixed top-0 end-0 p-3" style="z-index: 11">
-  <div #toast id="toast" class="toast align-items-center text-white border-0"
-    [ngClass]="[toastBody.type, toastVisible ? 'show' : 'hide' ]" role="alert" aria-live="assertive" aria-atomic="true"
-    data-bs-autohide="true" data-bs-animation="true">
-
-    <div class="d-flex">
-      <div class="toast-body">
-        {{toastBody.message}}
-      </div>
-      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" (click)="hideToast()"
-        aria-label="Close"></button>
-    </div>
-
-  </div>
-</div>

@@ -1,8 +1,17 @@
-<div class="toast"
+<div class="toast align-items-center p-3" style="gap: 10px;"
   [@fadeAnimation]="{value: animationState, params: { fadeIn: toastConfig.animation?.fadeIn, fadeOut: toastConfig.animation?.fadeOut }}"
   (@fadeAnimation.done)="onFadeFinished($event)">
-  <!-- <mat-icon>{{ iconType }}</mat-icon> -->
+
+  <!-- ICONS -->
+  <i *ngIf="data?.type === 'warning'" class="fa-solid fa-circle-exclamation" style="color: #ffc107;"></i>
+  <i *ngIf="data?.type === 'info'" class="fa-solid fa-circle-info" style="color: #17a2b8;"></i>
+  <i *ngIf="data?.type === 'success'" class="fa-regular fa-circle-check" style="color: #28a745;"></i>
+  <i *ngIf="data?.type === 'error'" class="fa-solid fa-triangle-exclamation" style="color: #dc3545;"></i>
+
+
   <div>{{ data.text }}</div>
-  <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" (click)="close()"
+  <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" (click)="close()"
     aria-label="Close"></button>
+
+
 </div>

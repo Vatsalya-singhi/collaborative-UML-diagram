@@ -3,9 +3,10 @@ import { FullscreenOverlayContainer, OverlayContainer, OverlayModule } from '@an
 
 import { ToastComponent } from './toast.component';
 import { defaultToastConfig, TOAST_CONFIG_TOKEN } from './toast-config';
+import { CommonModule } from '@angular/common';
 
 @NgModule({
-  imports: [OverlayModule],
+  imports: [OverlayModule, CommonModule],
   declarations: [ToastComponent],
 })
 export class ToastModule {

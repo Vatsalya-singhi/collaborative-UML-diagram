@@ -1,5 +1,5 @@
 import { Injectable, Injector, Inject } from '@angular/core';
-import { Overlay, OverlayConfig, } from '@angular/cdk/overlay';
+import { Overlay, OverlayConfig, ScrollStrategy } from '@angular/cdk/overlay';
 import { ComponentPortal, PortalInjector } from '@angular/cdk/portal';
 
 import { ToastComponent } from './toast.component';
@@ -10,7 +10,13 @@ import { ToastRef } from './toast-ref';
   providedIn: 'root'
 })
 export class ToastService {
-  private lastToast: ToastRef;
+  public lastToast: ToastRef;
+  public extraOverlayConfig: OverlayConfig = {
+    // hasBackdrop: true,
+    // height: '400px',
+    // width: '600px',
+    // scrollStrategy: this.overlay.scrollStrategies.block(),
+  }
 
   constructor(
     private overlay: Overlay,
@@ -19,18 +25,10 @@ export class ToastService {
   ) { }
 
   public show(data: ToastData) {
-    // const config: any = {};
-    const positionStrategy = this.getPositionStrategy();
     const overlayConfig = new OverlayConfig({
-      positionStrategy: positionStrategy,
-      // height: '400px',
-      // width: '600px',
-      // hasBackdrop: config?.hasBackdrop,
-      // backdropClass: config?.backdropClass,
-      // panelClass: config?.panelClass,
-      // panelClass: 'pos-absolute',
-      scrollStrategy: this.overlay.scrollStrategies.block(),
-    })
+      positionStrategy: this.getPositionStrategy(),
+      ...this.extraOverlayConfig,
+    });
     const overlayRef = this.overlay.create(overlayConfig);
 
     const toastRef = new ToastRef(overlayRef);
@@ -56,9 +54,8 @@ export class ToastService {
   public getPosition() {
     const lastToastIsVisible = this.lastToast && this.lastToast.isVisible();
     const position = lastToastIsVisible
-      ? this.lastToast.getPosition().bottom
+      ? this.lastToast.getPosition().bottom + 10 // 10px margin between toasts
       : this.toastConfig?.position?.top;
-
     return position + 'px';
   }
 

@@ -7,7 +7,7 @@ export class ToastData {
   templateContext?: {};
 }
 
-export type ToastType = 'warning' | 'info' | 'success';
+export type ToastType = 'warning' | 'info' | 'success' | 'error';
 
 export interface ToastConfig {
   position?: {
