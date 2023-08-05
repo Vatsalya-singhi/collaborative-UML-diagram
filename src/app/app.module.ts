@@ -23,6 +23,8 @@ import { environment } from 'src/environments/environment';
 import { TOAST_CONFIG_TOKEN, defaultToastConfig } from './shared/component/toast/toast-config';
 import { ToastModule } from './shared/component/toast/toast.module';
 import { OverlayContainer, FullscreenOverlayContainer } from '@angular/cdk/overlay';
+import { DIALOG_CONFIG_TOKEN, defaultDialogConfig } from './shared/component/dialog/dialog-config';
+import { DialogModule } from './shared/component/dialog/dialog.module';
 
 
 @NgModule({
@@ -54,12 +56,17 @@ import { OverlayContainer, FullscreenOverlayContainer } from '@angular/cdk/overl
     AuthComponent,
     HomeComponent,
 
-    ToastModule.forRoot()
+    ToastModule.forRoot(),
+    DialogModule.forRoot(),
   ],
   providers: [
     {
       provide: TOAST_CONFIG_TOKEN,
       useValue: { ...defaultToastConfig },
+    },
+    {
+      provide: DIALOG_CONFIG_TOKEN,
+      useValue: { ...defaultDialogConfig },
     },
     {
       provide: OverlayContainer,

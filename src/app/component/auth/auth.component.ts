@@ -4,6 +4,7 @@ import { FirebaseError } from '@angular/fire/app';
 import { updateProfile, Auth, GoogleAuthProvider, GithubAuthProvider, sendEmailVerification, signInWithEmailAndPassword, createUserWithEmailAndPassword, UserCredential, signInWithPopup, User } from '@angular/fire/auth';
 import { FormGroup, FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { DialogService } from 'src/app/shared/component/dialog';
 import { ToastService } from 'src/app/shared/component/toast';
 import { ToastType } from 'src/app/shared/component/toast/toast-config';
 
@@ -23,6 +24,7 @@ export class AuthComponent {
   public auth: Auth = inject(Auth);
   public router = inject(Router);
   public toastService = inject(ToastService);
+  public dialogService = inject(DialogService);
   public alive: boolean = true;
   public loginflag: boolean = true;
   public loginForm: FormGroup;
@@ -144,6 +146,21 @@ export class AuthComponent {
         new mdb.Input(formOutline).update();
       });
     });
+
+    for (let i = 0; i < 5; i++) {
+      setTimeout(() => {
+        this.toastService.show({
+          type: "warning",
+          text: `text message ${i}`,
+        })
+      }, 1000 * i);
+    }
+
+    this.dialogService.show({
+      type: 'loader',
+      text: `Please wait...`,
+    })
+
   }
 
   public ngOnDestroy(): void {

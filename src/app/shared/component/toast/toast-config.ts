@@ -2,7 +2,7 @@ import { InjectionToken, TemplateRef } from '@angular/core';
 
 export class ToastData {
   type: ToastType;
-  text?: string;
+  text: string;
   template?: TemplateRef<any>;
   templateContext?: {};
 }

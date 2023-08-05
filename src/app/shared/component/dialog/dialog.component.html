@@ -1,0 +1,37 @@
+<div class="dialog align-items-center p-3"
+  [@fadeAnimation]="{value: animationState, params: { fadeIn: dialogConfig.animation?.fadeIn, fadeOut: dialogConfig.animation?.fadeOut }}"
+  (@fadeAnimation.done)="onFadeFinished($event)">
+
+
+  <ng-container [ngSwitch]="data.type">
+    <ng-container *ngSwitchCase="'text'">
+      <ng-container *ngTemplateOutlet="text"></ng-container>
+    </ng-container>
+    <ng-container *ngSwitchCase="'loader'">
+      <ng-container *ngTemplateOutlet="loader"></ng-container>
+    </ng-container>
+    <ng-container *ngSwitchCase="'alert'">
+      <ng-container *ngTemplateOutlet="alert"></ng-container>
+    </ng-container>
+    <ng-container *ngSwitchDefault> DEFAULT SWITCH CASE </ng-container>
+  </ng-container>
+
+  <ng-template #text>
+    <div class="d-flex align-items-center justify-content-around" style="gap:20px;">
+      <div>{{data.text ?? "Please wait..."}}</div>
+    </div>
+  </ng-template>
+
+  <ng-template #loader>
+    <div class="d-flex align-items-center justify-content-around" style="gap:20px;">
+      <div class="spinner-border" style="width: 2rem; height: 2rem;" role="status"></div>
+      <div>{{data.text ?? "Please wait..."}}</div>
+    </div>
+  </ng-template>
+
+  <ng-template #alert>
+
+  </ng-template>
+
+
+</div>
