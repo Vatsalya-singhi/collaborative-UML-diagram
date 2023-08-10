@@ -13,6 +13,12 @@
     <ng-container *ngSwitchCase="'alert'">
       <ng-container *ngTemplateOutlet="alert"></ng-container>
     </ng-container>
+    <ng-container *ngSwitchCase="'confirm'">
+      <ng-container *ngTemplateOutlet="confirm"></ng-container>
+    </ng-container>
+    <ng-container *ngSwitchCase="'prompt'">
+      <ng-container *ngTemplateOutlet="prompt"></ng-container>
+    </ng-container>
     <ng-container *ngSwitchDefault> DEFAULT SWITCH CASE </ng-container>
   </ng-container>
 
@@ -30,7 +36,63 @@
   </ng-template>
 
   <ng-template #alert>
+    <div class="d-flex flex-column w-100 h-100" style="min-width: 40vw !important;">
+      <div class="d-flex align-items-center justify-content-between" style="margin-bottom:1rem;">
+        <h4 class="fw-bold">{{data.header}}</h4>
+        <p><i class="fa-solid fa-xmark"></i></p>
+      </div>
+      <p>
+        {{data.text}}
+      </p>
+      <div class="d-flex align-items-center justify-content-end">
+        <button type="button" class="btn btn-outline-danger" (click)="close()">Close</button>
+      </div>
+    </div>
+  </ng-template>
 
+  <ng-template #confirm>
+    <div class="d-flex flex-column w-100 h-100" style="min-width: 40vw !important;">
+      <div class="d-flex align-items-center justify-content-between" style="margin-bottom:1rem;">
+        <h4 class="fw-bold">{{data.header}}</h4>
+        <button type="button" class="btn-close" (click)="close()" aria-label="Close"></button>
+      </div>
+      <p>
+        {{data.text}}
+      </p>
+      <div class="d-flex align-items-center justify-content-end" style="gap:10px">
+        <button type="button" class="btn" *ngFor="let item of data.templateContext?.buttons"
+          [ngClass]="'btn-outline-'+item.cssClass" (click)="close(item.value)">
+          {{item.text}}
+        </button>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #prompt>
+    <div class="d-flex flex-column w-100 h-100" style="min-width: 40vw !important;">
+
+      <div class="d-flex align-items-center justify-content-between" style="margin-bottom:1rem;">
+        <h4 class="fw-bold">{{data.header}}</h4>
+        <button type="button" class="btn-close" (click)="close()" aria-label="Close"></button>
+      </div>
+
+      <p>
+        {{data.text}}
+      </p>
+
+      <div class="form-outline mb-4">
+        <input type="text" class="form-control form-control-lg" placeholder="Enter value" [(ngModel)]="inputValue"
+          [ngModelOptions]="{standalone: true}" />
+      </div>
+
+      <div class="d-flex align-items-center justify-content-end" style="gap:10px">
+        <button type="button" class="btn btn-outline-primary" [disabled]="inputValue.length === 0"
+          (click)="close(inputValue)">
+          Submit
+        </button>
+      </div>
+
+    </div>
   </ng-template>
 
 

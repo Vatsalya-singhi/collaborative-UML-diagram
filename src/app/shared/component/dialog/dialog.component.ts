@@ -17,6 +17,7 @@ export class DialogComponent implements OnInit, OnDestroy {
 
   public DialogService = inject(DialogService);
   public animationState: DialogAnimationState = 'default';
+  public inputValue: string = "";
 
   constructor(
     readonly data: DialogData,
@@ -38,7 +39,9 @@ export class DialogComponent implements OnInit, OnDestroy {
    * PUBLIC FUNCTIONS
   */
 
-  public close(): void {
+  public close(value: any = null): void {
+    this.ref.onDidDismissBehaviour.next({ result: value });
+    this.inputValue = "";
     this.ref.close();
   }
 
@@ -52,6 +55,5 @@ export class DialogComponent implements OnInit, OnDestroy {
     }
 
   }
-
 
 }

@@ -4,9 +4,10 @@ import { FullscreenOverlayContainer, OverlayContainer, OverlayModule } from '@an
 import { DialogComponent } from './dialog.component';
 import { defaultDialogConfig, DIALOG_CONFIG_TOKEN } from './dialog-config';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
 @NgModule({
-  imports: [OverlayModule, CommonModule],
+  imports: [OverlayModule, CommonModule, FormsModule],
   declarations: [DialogComponent],
 })
 export class DialogModule {

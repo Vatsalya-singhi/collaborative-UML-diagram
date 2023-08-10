@@ -147,6 +147,7 @@ export class AuthComponent {
       });
     });
 
+    // toast -> warning
     for (let i = 0; i < 5; i++) {
       setTimeout(() => {
         this.toastService.show({
@@ -156,11 +157,38 @@ export class AuthComponent {
       }, 1000 * i);
     }
 
-    this.dialogService.show({
-      type: 'loader',
-      text: `Please wait...`,
-    })
+    // dialog -> loader
+    // this.dialogService.show({
+    //   type: 'loader',
+    //   text: `Please wait...`,
+    // })
 
+    // dialog -> confirm
+    let dialogref = this.dialogService.show({
+      type: 'confirm', // 'confirm',
+      header: 'Verify your Email', // "Confirm Between the two",
+      text: 'Enter your email to re-verify', // `Choose between true or false`,
+      // templateContext: {
+      //   buttons: [
+      //     {
+      //       text: 'No',
+      //       cssClass: 'danger',
+      //       value: false,
+      //       handler: () => false
+      //     }, {
+      //       text: 'Yes',
+      //       cssClass: 'primary',
+      //       value: true,
+      //       handler: () => true
+      //     }
+      //   ],
+      // }
+    });
+
+    dialogref.onDidDismiss()
+      .subscribe((data) => {
+        console.error(data);
+      });
   }
 
   public ngOnDestroy(): void {

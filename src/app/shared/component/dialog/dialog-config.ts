@@ -1,13 +1,15 @@
 import { InjectionToken, TemplateRef } from '@angular/core';
 
+type buttonType = { text: string, value?: any, cssClass?: string, handler?: (a?: any) => any };
 export class DialogData {
   type: DialogType;
+  header?: string;
   text?: string;
   template?: TemplateRef<any>;
-  templateContext?: {};
+  templateContext?: { buttons: buttonType[] };
 }
 
-export type DialogType = 'text' | 'loader' | 'alert';
+export type DialogType = 'text' | 'loader' | 'alert' | 'confirm' | 'prompt';
 
 export interface DialogConfig {
   animation?: {
