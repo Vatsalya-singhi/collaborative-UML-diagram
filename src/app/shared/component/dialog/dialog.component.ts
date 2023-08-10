@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Inject, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject, inject, HostListener } from '@angular/core';
 import { AnimationEvent } from '@angular/animations';
 
 import { DialogData, DIALOG_CONFIG_TOKEN, DialogConfig } from './dialog-config';
@@ -54,6 +54,21 @@ export class DialogComponent implements OnInit, OnDestroy {
       this.close();
     }
 
+  }
+
+
+  /**
+   * EVENT LISTENERS
+  */
+
+  @HostListener('document:keydown.escape', ['$event'])
+  public onEscapeHandler() {
+    this.close();
+  }
+
+  @HostListener('document:keydown.enter', ['$event'])
+  public onEnterHandler() {
+    this.close(this.inputValue);
   }
 
 }

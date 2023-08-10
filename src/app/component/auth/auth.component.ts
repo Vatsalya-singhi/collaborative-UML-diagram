@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FirebaseError } from '@angular/fire/app';
-import { updateProfile, Auth, GoogleAuthProvider, GithubAuthProvider, sendEmailVerification, signInWithEmailAndPassword, createUserWithEmailAndPassword, UserCredential, signInWithPopup, User } from '@angular/fire/auth';
+import { updateProfile, Auth, GoogleAuthProvider, GithubAuthProvider, sendEmailVerification, signInWithEmailAndPassword, createUserWithEmailAndPassword, UserCredential, signInWithPopup, User, sendPasswordResetEmail } from '@angular/fire/auth';
 import { FormGroup, FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DialogService } from 'src/app/shared/component/dialog';
@@ -147,48 +147,28 @@ export class AuthComponent {
       });
     });
 
-    // toast -> warning
-    for (let i = 0; i < 5; i++) {
-      setTimeout(() => {
-        this.toastService.show({
-          type: "warning",
-          text: `text message ${i}`,
-        })
-      }, 1000 * i);
-    }
-
     // dialog -> loader
     // this.dialogService.show({
     //   type: 'loader',
     //   text: `Please wait...`,
     // })
 
-    // dialog -> confirm
-    let dialogref = this.dialogService.show({
-      type: 'confirm', // 'confirm',
-      header: 'Verify your Email', // "Confirm Between the two",
-      text: 'Enter your email to re-verify', // `Choose between true or false`,
-      // templateContext: {
-      //   buttons: [
-      //     {
-      //       text: 'No',
-      //       cssClass: 'danger',
-      //       value: false,
-      //       handler: () => false
-      //     }, {
-      //       text: 'Yes',
-      //       cssClass: 'primary',
-      //       value: true,
-      //       handler: () => true
-      //     }
-      //   ],
-      // }
-    });
+    // templateContext: {
+    //   buttons: [
+    //     {
+    //       text: 'No',
+    //       cssClass: 'danger',
+    //       value: false,
+    //       handler: () => false
+    //     }, {
+    //       text: 'Yes',
+    //       cssClass: 'primary',
+    //       value: true,
+    //       handler: () => true
+    //     }
+    //   ],
+    // }
 
-    dialogref.onDidDismiss()
-      .subscribe((data) => {
-        console.error(data);
-      });
   }
 
   public ngOnDestroy(): void {
@@ -199,7 +179,7 @@ export class AuthComponent {
    * PUBLIC FUNCTIONS
   */
 
-  public onLoginSubmit() {
+  public onLoginSubmit(): void {
     if (this.loginForm.invalid) {
       this.showToast('error', "Invalid email or password entered!");
       return;
@@ -231,7 +211,7 @@ export class AuthComponent {
       })
   }
 
-  public onRegisterSubmit() {
+  public onRegisterSubmit(): void {
     if (this.registerForm.invalid) {
       this.showToast('error', "Invalid details entered!");
       return;
@@ -262,7 +242,36 @@ export class AuthComponent {
 
   }
 
-  public googleLogin() {
+  public onForgotPassword(): void {
+    let dialogref = this.dialogService.show({
+      type: 'prompt',
+      header: 'Forgot Email ?',
+      text: 'Enter your email.',
+    });
+
+    dialogref.onDidDismiss()
+      .subscribe((data: { result: any }) => {
+        if (data?.result === null) return; // close btn clicked
+
+        const email = data?.result;
+        const validateEmail = (email: string) => { return String(email).toLowerCase().match(/^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|.(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/); };
+        const test = validateEmail(email);
+        if (test === null || test.length === 0) {
+          this.showToast('error', 'Invalid Email entered!');
+          return;
+        }
+        // send forget password api
+        sendPasswordResetEmail(this.auth, email)
+          .then(() => {
+            this.showToast('info', 'Password reset email sent!');
+          })
+          .catch((err) => {
+            this.handleAuthErrorMessage(err);
+          });
+      });
+  }
+
+  public googleLogin(): void {
     const provider = new GoogleAuthProvider();
     provider.addScope('profile');
     provider.addScope('email');
@@ -287,7 +296,7 @@ export class AuthComponent {
       })
   }
 
-  public githubLogin() {
+  public githubLogin(): void {
     const provider = new GithubAuthProvider();
     provider.addScope('repo');
 
@@ -325,7 +334,7 @@ export class AuthComponent {
    * HELPER FUNCTIONS
   */
 
-  public buildLoginForm() {
+  public buildLoginForm(): void {
     this.loginForm = new FormGroup({
       email: new FormControl('', [Validators.required, Validators.email]),
       password: new FormControl('', [Validators.required, Validators.minLength(6)]),
@@ -333,7 +342,7 @@ export class AuthComponent {
     });
   }
 
-  public buildRegisterForm() {
+  public buildRegisterForm(): void {
     this.registerForm = new FormGroup({
       firstName: new FormControl('', [Validators.required]),
       lastName: new FormControl('', [Validators.required]),
@@ -342,7 +351,7 @@ export class AuthComponent {
     });
   }
 
-  public clearForms() {
+  public clearForms(): void {
     this.loginForm.reset();
     this.loginForm.markAsPristine();
     this.loginForm.markAsUntouched();
@@ -351,23 +360,22 @@ export class AuthComponent {
     this.registerForm.markAsUntouched();
   }
 
-  public toggleSwitch() {
+  public toggleSwitch(): void {
     this.loginflag = !this.loginflag;
   }
 
-  public handleAuthErrorMessage(err: FirebaseError) {
+  public handleAuthErrorMessage(err: FirebaseError): void {
     const errorType: string = (err.code as string).replace("auth/", "");
     const errorMessage: string = this.authErrors[errorType];
     this.showToast('error', errorMessage);
   }
 
-  public showToast(type: ToastType, message: string) {
+  public showToast(type: ToastType, message: string): void {
     this.toastService.show({
       text: message,
       type: type,
     });
   }
-
 
   /**
    * GETTERS AND SETTER FUNCTIONS
