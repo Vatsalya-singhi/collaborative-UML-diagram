@@ -67,13 +67,9 @@ export class HomeComponent {
 
     const room = this.createRoom.room.value;
     const password = this.createRoom.password.value;
+
+    this.saveRoomLocally({ room: room, password: password, });
     this.common.setProvider(room, password);
-
-    this.saveRoomLocally({
-      room: room,
-      password: password,
-    });
-
     this.router.navigate(['/editor']);
   }
 
@@ -82,6 +78,7 @@ export class HomeComponent {
 
     const room = this.joinRoom.room.value;
     const password = this.joinRoom.password.value;
+
     this.common.setProvider(room, password);
     this.router.navigate(['/editor']);
   }
@@ -166,7 +163,9 @@ export class HomeComponent {
           localStorage.removeItem('room');
           return;
         }
-        // update form and join
+
+        // switch tabs -> fill form -> submit join
+        document.getElementById("ex1-tab-2")?.click();
         this.joinRoomForm.patchValue({ room, password })
         this.joinRoomForm.markAsPristine();
         this.joinRoomForm.markAsUntouched();
