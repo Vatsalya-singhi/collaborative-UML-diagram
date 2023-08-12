@@ -153,22 +153,6 @@ export class AuthComponent {
     //   text: `Please wait...`,
     // })
 
-    // templateContext: {
-    //   buttons: [
-    //     {
-    //       text: 'No',
-    //       cssClass: 'danger',
-    //       value: false,
-    //       handler: () => false
-    //     }, {
-    //       text: 'Yes',
-    //       cssClass: 'primary',
-    //       value: true,
-    //       handler: () => true
-    //     }
-    //   ],
-    // }
-
   }
 
   public ngOnDestroy(): void {

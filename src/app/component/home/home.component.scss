@@ -46,3 +46,28 @@
   right: -13px;
   border-radius: 0;
 }
+
+.error-message {
+  padding: 0rem 0.4rem;
+  min-height: 0.75rem;
+}
+
+.word-span {
+  border-bottom-width: 3px;
+  border-bottom-style: solid;
+  border-radius: 2px;
+  padding-bottom: 3px;
+}
+
+.step-1 {
+  border-image: linear-gradient(#02d0f5, #099ad5) 1;
+}
+.step-2 {
+  border-image: linear-gradient(#099ad5, #1e82ff) 1;
+}
+.step-3 {
+  border-image: linear-gradient(#1e82ff, #1d6be9) 1;
+}
+.step-4 {
+  border-image: linear-gradient(#1d6be9, #114497) 1;
+}

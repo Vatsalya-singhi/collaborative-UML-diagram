@@ -22,7 +22,8 @@ export class CommonService {
   public setProvider(roomName: string, password: string) {
     this.provider = new WebrtcProvider(roomName, this.ydoc, {
       password: password,
-      signaling: ['ws://localhost:4444'], // 'wss://y-webrtc-ckynwnzncc.now.sh', 'wss://signaling.yjs.dev', 'wss://y-webrtc-signaling-eu.herokuapp.com', 'wss://y-webrtc-signaling-us.herokuapp.com'
+      // signaling: ['wss://y-webrtc-ckynwnzncc.now.sh', 'wss://signaling.yjs.dev', 'wss://y-webrtc-signaling-eu.herokuapp.com', 'wss://y-webrtc-signaling-us.herokuapp.com'],
+      signaling: ['ws://localhost:4444'],
       filterBcConns: false,
     });
     this.provider.connect();
@@ -64,7 +65,11 @@ export class CommonService {
   }
 
   public disconnectProvider() {
-    this.provider.disconnect();
+    try {
+      this.provider?.disconnect();
+    } catch (err) {
+      console.error(err);
+    }
   }
 
   public removeEventListener() {

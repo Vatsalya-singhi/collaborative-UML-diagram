@@ -66,10 +66,10 @@
   <div class="container-fluid h-100">
     <div class="d-flex justify-content-center align-items-center h-100">
       <div class="col-12 col-md-8 col-lg-6 col-xl-5">
-        <div class="card shadow-2-strong glass-bg" style="border-radius: 1rem;">
+        <div class="card shadow-2-strong glass-bg" style="border-radius: 1rem; min-height: 450px;">
 
           <!-- Tabs navs -->
-          <ul class="nav nav-tabs nav-fill mb-3" id="ex1" role="tablist">
+          <ul class="nav nav-tabs nav-fill mb-2" id="ex1" role="tablist">
             <li class="nav-item" role="presentation">
               <a class="nav-link active" id="ex1-tab-1" data-mdb-toggle="tab" href="#ex1-tabs-1" role="tab"
                 aria-controls="ex1-tabs-1" aria-selected="true">Create Room</a>
@@ -88,14 +88,34 @@
             <div class="tab-pane fade show active" id="ex1-tabs-1" role="tabpanel" aria-labelledby="ex1-tab-1">
               <div class="card-body p-3 text-center">
 
+                <h5 class="mb-3">🌐🤖 Collaboration, Amplified 🤖🌐</h5>
+                <h6 class="mb-4 text-center text-wrap">
+                  <span class="word-span step-1">
+                    Create a Room
+                  </span>
+                  🔹
+                  <span class="word-span step-2">
+                    Share Invitations
+                  </span>
+                  🔹
+                  <span class="word-span step-3">
+                    Shape Your Ideas
+                  </span>
+                  🔹
+                  <span class="word-span step-4">
+                    Watch It Unfold
+                  </span>
+                </h6>
+
                 <form [formGroup]="createRoomForm" (ngSubmit)="onCreate()">
 
                   <div class="form-outline">
-                    <input type="text" id="create-room-name" class="form-control form-control-lg"
-                      formControlName="room" />
+                    <input type="text" id="create-room-name" class="form-control form-control-lg" formControlName="room"
+                      readonly (click)="copyToClipboard('Join me at Room : ' + createRoom.room.value)"
+                      style="cursor: pointer;" title="Click to copy room details" />
                     <label class="form-label" for="create-room-name">Room Name</label>
                   </div>
-                  <div style="padding: 0rem 0.4rem;" class="mt-1 mb-2 text-start">
+                  <div class="mt-1 mb-2 text-start error-message">
                     <span class="text-danger text-error"
                       *ngIf="createRoom?.room?.invalid && (createRoom?.room?.dirty || createRoom?.room?.touched)">
                       room name invalid
@@ -107,14 +127,14 @@
                       formControlName="password" />
                     <label class="form-label" for="create-password">Password</label>
                   </div>
-                  <div style="padding: 0rem 0.4rem;" class="mt-1 mb-2 text-start">
+                  <div class="mt-1 mb-2 text-start error-message">
                     <span class="text-start text-danger text-error"
                       *ngIf="createRoom?.password?.invalid && (createRoom?.password?.dirty || createRoom?.password?.touched)">
                       password invalid
                     </span>
                   </div>
 
-                  <div class="form-outline form-check mb-2 ms-1 w-100 text-start">
+                  <div class="form-outline form-check mb-2 ms-1 w-100 text-start" style="min-height: 1rem;">
                     <input class="form-check-input" type="checkbox" id="form1Example3" formControlName="editCan" />
                     <label class="form-check-label" for="form1Example3"> Allow everyone to Edit ? </label>
                   </div>
@@ -132,6 +152,25 @@
             <div class="tab-pane fade" id="ex1-tabs-2" role="tabpanel" aria-labelledby="ex1-tab-2">
               <div class="card-body p-3 text-center">
 
+                <h5 class="mb-3">🌐🤖 Power of Teamwork 🤖🌐</h5>
+                <h6 class="mb-4 text-center text-wrap">
+                  <span class="word-span step-1">
+                    Discover a Room
+                  </span>
+                  🔹
+                  <span class="word-span step-2">
+                    Immerse Yourself
+                  </span>
+                  🔹
+                  <span class="word-span step-3">
+                    Contribute
+                  </span>
+                  🔹
+                  <span class="word-span step-4">
+                    Share and Create
+                  </span>
+                </h6>
+
                 <form [formGroup]="joinRoomForm" (ngSubmit)="onJoin()">
 
                   <div class="form-outline">
@@ -139,7 +178,7 @@
                       formControlName="room" />
                     <label class="form-label" for="join-room-name">Room Name</label>
                   </div>
-                  <div style="padding: 0rem 0.4rem;" class="mt-1 mb-2 text-start">
+                  <div class="mt-1 mb-2 text-start error-message">
                     <span class="text-start text-danger text-error"
                       *ngIf="joinRoom?.room?.invalid && (joinRoom?.room?.dirty || joinRoom?.room?.touched)">
                       room name invalid
@@ -151,7 +190,7 @@
                       formControlName="password" />
                     <label class="form-label" for="join-password">Password</label>
                   </div>
-                  <div style="padding: 0rem 0.4rem;" class="mt-1 mb-2 text-start">
+                  <div class="mt-1 mb-2 text-start error-message">
                     <span class="text-start text-danger text-error"
                       *ngIf="joinRoom?.password?.invalid && (joinRoom?.password?.dirty || joinRoom?.password?.touched)">
                       password invalid
@@ -160,10 +199,10 @@
 
                   <div class="form-outline">
                     <input type="text" id="join-user-name" class="form-control form-control-lg"
-                      formControlName="userName" readonly />
+                      formControlName="userName" readonly style="cursor: pointer;" />
                     <label class="form-label" for="join-user-name">Join As</label>
                   </div>
-                  <div style="padding: 0rem 0.4rem;" class="mt-1 mb-2 text-start">
+                  <div class="mt-1 mb-2 text-start error-message">
                     <span class="text-start text-danger text-error"
                       *ngIf="joinRoom?.userName?.invalid && (joinRoom?.userName?.dirty || joinRoom?.userName?.touched)">
                       User Name invalid

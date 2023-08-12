@@ -6,5 +6,5 @@ import { Component } from '@angular/core';
   styleUrls: ['./app.component.scss'],
 })
 export class AppComponent {
-  public title = 'collaborative-uml-diagram-builder';
+  public title = 'Collaborative UML Diagram Builder';
 }
