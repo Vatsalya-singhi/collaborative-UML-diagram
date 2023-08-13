@@ -2793,3 +2793,27 @@ rect:not(.yfiles-node-highlight-inner-template):not(.yfiles-node-highlight-middl
 .cdk-overlay-container {
   z-index: 100000 !important;
 }
+
+body.light .yfiles-canvascomponent-svg {
+  background-color: #fff;
+  transition: 1s;
+}
+
+body.dark .yfiles-canvascomponent-svg {
+  background-color: #000;
+  transition: 1s;
+}
+
+body.dark {
+  transition: 1s;
+  g.node-focus rect {
+    stroke: #fff;
+  }
+  g.relationship-line path {
+    stroke: #fff;
+  }
+  path.special-black-arrow {
+    fill: #fff;
+    stroke: #fff;
+  }
+}

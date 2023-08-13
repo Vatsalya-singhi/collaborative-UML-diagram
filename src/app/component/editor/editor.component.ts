@@ -30,6 +30,12 @@ export class EditorComponent {
       case TOOLTYPE.SAVE:
         this.contentComponent.saveBtnClick();
         break;
+      case TOOLTYPE.UNDO:
+        this.contentComponent.undoBtnClick();
+        break;
+      case TOOLTYPE.REDO:
+        this.contentComponent.redoBtnClick();
+        break;
     }
   }
 

@@ -17,6 +17,8 @@ export class CommonService {
   public ydoc: Y.Doc = new Y.Doc();
   public yMap: Y.Map<string> = this.ydoc.getMap<string>();
 
+  public versionList: any[] = [];
+
   constructor() { }
 
   public setProvider(roomName: string, password: string) {
@@ -39,16 +41,9 @@ export class CommonService {
     })
   }
 
-  public deleteMap() {
-    this.ydoc.transact(() => {
-      this.yMap.delete(this.MASTER_KEY);
-    })
-  }
-
-
   public observeChanges(): Observable<{ changes: any; data: UMLDiagram; }> {
     let obs$ = new Observable((observer: Subscriber<{ changes: any, data: any }>) => {
-      this.yMap.observe((ymapEvent, transaction) => {
+      this.yMap.observe((ymapEvent: Y.YMapEvent<string>, transaction: Y.Transaction) => {
 
         if (ymapEvent.target === this.yMap) {
           const jsonObject = this.yMap.toJSON();
@@ -61,18 +56,20 @@ export class CommonService {
           observer.next(dataObject);
 
 
-          // TEST PURPOSE ONLY
-          // sample code.
+          // UNDO AND REDO TOOLBAR CHANGES
           ymapEvent.changes.keys.forEach((change, key) => {
-            if (change.action === 'add') {
-              console.log(`Property "${key}" was added. Initial value: "${this.yMap.get(key)}".`)
-            } else if (change.action === 'update') {
-              console.log(`Property "${key}" was updated. New value: "${this.yMap.get(key)}". Previous value: "${change.oldValue}".`)
-            } else if (change.action === 'delete') {
-              console.log(`Property "${key}" was deleted. New value: undefined. Previous value: "${change.oldValue}".`)
-            }
+            let newValue = this.yMap.get(key);
+            // if (change.action === 'add') {
+            //   console.log(`Property "${key}" was added. Initial value: "${newValue}".`)
+            // } else if (change.action === 'update') {
+            //   console.log(`Property "${key}" was updated. New value: "${newValue}". Previous value: "${change.oldValue}".`)
+            // } else if (change.action === 'delete') {
+            //   console.log(`Property "${key}" was deleted. New value: undefined. Previous value: "${change.oldValue}".`)
+            // }
+            this.versionList.push(newValue);
           })
 
+          console.log(transaction);
         }
       })
     })

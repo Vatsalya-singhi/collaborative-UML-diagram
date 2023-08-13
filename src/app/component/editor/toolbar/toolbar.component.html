@@ -33,12 +33,16 @@
 
   <span class="demo-separator"></span>
 
-  <button data-command="Undo" title="Undo" class="demo-icon-yIconUndo" disabled="disabled"
-    (click)="undoBtnClick()"></button>
-  <button data-command="Redo" title="Redo" class="demo-icon-yIconRedo" disabled="disabled"
-    (click)="redoBtnClick()"></button>
+  <button data-command="Undo" title="Undo" class="demo-icon-yIconUndo" (click)="undoBtnClick()"></button>
+  <button data-command="Redo" title="Redo" class="demo-icon-yIconRedo" (click)="redoBtnClick()"></button>
 
   <span class="demo-separator"></span>
 
   <button data-command="Layout" title="Run Layout" class="demo-icon-yIconLayout" (click)="runLayoutBtnClick()"></button>
+
+
+  <div class="btn-dark-mode" (click)="toggleDarkMode()">
+    <div class="btn-dark-mode-slider"> </div>
+  </div>
+
 </div>

@@ -72,7 +72,8 @@ export class ContentComponent {
   //  called on -> create element, create relationship, delete event
   public pushUMLDiagram() {
     this.loadingEvent.emit(true);
-    this.commonService.setMap(this.umlDiagram).then(() => { })
+    this.commonService.setMap(this.umlDiagram)
+      .then(() => { })
       .catch((err) => {
         console.error(err);
       })
@@ -105,6 +106,13 @@ export class ContentComponent {
     downloadAnchorNode.remove();
   }
 
+  public undoBtnClick() {
+    console.log('undo click');
+  }
+  public redoBtnClick() {
+    console.log('redo click');
+  }
+
   /**
    * HOST LISTENERS
   */
@@ -130,6 +138,18 @@ export class ContentComponent {
     this.calcSelectedNodeList();
     //  reset activeRelationship variable
     this.resetActiveRelationship();
+  }
+
+  @HostListener('document:keydown.control.z', ['$event'])
+  public ctrlZHandler(event: KeyboardEvent) {
+    event.preventDefault();
+    this.undoBtnClick();
+  }
+
+  @HostListener('document:keydown.control.y', ['$event'])
+  public ctrlYHandler(event: KeyboardEvent) {
+    event.preventDefault();
+    this.redoBtnClick();
   }
 
   @HostListener('document:keydown.delete', ['$event'])

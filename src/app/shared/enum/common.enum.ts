@@ -59,4 +59,8 @@ export enum TOOLTYPE {
   NEW,
   OPEN,
   SAVE,
+
+  UNDO,
+  REDO,
+  
 }
