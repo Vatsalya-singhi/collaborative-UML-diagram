@@ -49,6 +49,7 @@ export class CommonService {
   public observeChanges(): Observable<{ changes: any; data: UMLDiagram; }> {
     let obs$ = new Observable((observer: Subscriber<{ changes: any, data: any }>) => {
       this.yMap.observe((ymapEvent, transaction) => {
+
         if (ymapEvent.target === this.yMap) {
           const jsonObject = this.yMap.toJSON();
           const UMLObject = jsonObject[this.MASTER_KEY];
@@ -58,6 +59,20 @@ export class CommonService {
             data: data,
           }
           observer.next(dataObject);
+
+
+          // TEST PURPOSE ONLY
+          // sample code.
+          ymapEvent.changes.keys.forEach((change, key) => {
+            if (change.action === 'add') {
+              console.log(`Property "${key}" was added. Initial value: "${this.yMap.get(key)}".`)
+            } else if (change.action === 'update') {
+              console.log(`Property "${key}" was updated. New value: "${this.yMap.get(key)}". Previous value: "${change.oldValue}".`)
+            } else if (change.action === 'delete') {
+              console.log(`Property "${key}" was deleted. New value: undefined. Previous value: "${change.oldValue}".`)
+            }
+          })
+
         }
       })
     })

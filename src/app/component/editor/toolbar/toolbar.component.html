@@ -5,9 +5,11 @@
   </div>
   <span class="overflow-button hidden" title="More..."></span>
   <button data-command="New" title="New" class="demo-icon-yIconNew" (click)="newBtnClick();"></button>
-  <input #uploadFile id="uploadFile" type="file" accept=".json,application/json" style="display:none" (change)="openBtnClick($event)">
-  <button data-command="Open" title="Open a GraphML file" class="demo-icon-yIconOpen" (click)="uploadFile.click();"></button>
-  <button data-command="Save" title="Save a GraphML file" class="demo-icon-yIconSave" (click)="saveBtnClick()"></button>
+  <input #uploadFile id="uploadFile" type="file" accept=".json,application/json" style="display:none"
+    (change)="openBtnClick($event)">
+  <button data-command="Open" title="Open a JSON file" class="demo-icon-yIconOpen"
+    (click)="uploadFile.click();"></button>
+  <button data-command="Save" title="Save a JSON file" class="demo-icon-yIconSave" (click)="saveBtnClick()"></button>
 
   <span class="demo-separator"></span>
 

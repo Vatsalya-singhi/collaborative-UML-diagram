@@ -26,6 +26,7 @@ export class AStarService {
 
   constructor() { }
 
+
   public setGridDimensions(clientWidth: number, clientHeight: number) {
     this.rows = Math.floor(clientWidth / this.unit);
     this.cols = Math.floor(clientHeight / this.unit);
@@ -48,6 +49,8 @@ export class AStarService {
       }
     }
   }
+
+
 
 
   public setStartNode(x: number, y: number) {
@@ -89,6 +92,8 @@ export class AStarService {
   }
 
 
+
+  
 
   public startPathFindingOperation(payload: { source: { centralX: number; centralY: number; width: UMLElementDimension; height: number; }; target: { centralX: number; centralY: number; width: UMLElementDimension; height: number; }; }) {
     // reset params before next function call
