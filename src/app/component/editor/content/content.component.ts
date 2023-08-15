@@ -1,9 +1,10 @@
-import { Component, EventEmitter, HostListener, Output } from '@angular/core';
+import { Component, EventEmitter, HostListener, Output, inject } from '@angular/core';
 import { CommonValues, UMLElementDimension, UMLElementType, UMLRelationshipType } from 'src/app/shared/enum/common.enum';
 import { UMLDiagram, UMLElement, UMLRelationship } from 'src/app/shared/model/common.model';
 import * as _ from "lodash";
 import { AStarService } from 'src/app/shared/path-finder-algo/a-star.service';
 import { CommonService } from 'src/app/shared/service/common.service';
+import { ContentMenuService } from 'src/app/shared/component/context-menu';
 
 @Component({
   selector: 'app-content',
@@ -24,6 +25,8 @@ export class ContentComponent {
   public UMLRelationshipType = UMLRelationshipType;
   public activeRelationship: UMLRelationshipType;
   @Output() loadingEvent = new EventEmitter<boolean>();
+
+  public contextService = inject(ContentMenuService);
 
   constructor(public astar: AStarService, public commonService: CommonService) {
     // this.commonService.setProvider("room", "room");
@@ -116,16 +119,17 @@ export class ContentComponent {
 
   // toolbar set 3
   public cutBtnClick() {
+    if (this.commonService.selectedList.length === 0) return;
     this.cutCopyMainFunction('cut');
     document.dispatchEvent(new KeyboardEvent('keydown', { 'key': 'delete' })); // remove those elements
   }
 
   public copyBtnClick() {
+    if (this.commonService.selectedList.length === 0) return;
     this.cutCopyMainFunction('copy');
   }
 
   public cutCopyMainFunction(type: string) {
-    if (this.commonService.selectedList.length === 0) return;
     const data = JSON.stringify(this.commonService.selectedList);
     const selBox: HTMLTextAreaElement = document.createElement('textarea');
     selBox.style.position = 'fixed';
@@ -140,27 +144,52 @@ export class ContentComponent {
     document.body.removeChild(selBox);
   }
 
-  public pasteBtnClick() {
+  public pasteBtnClick(coordinates: { x: number; y: number; } = null as any) {
     // nothing to paste -> exit
-    if (this.commonService.pasteContent.length === 0) return;
+    const pasteContent = this.commonService.pasteContent;
+    if (pasteContent.length === 0) return;
 
     // case -> cut
     if (this.commonService.selectedList.length === 0) {
-      _.forEach(this.commonService.pasteContent, (obj: UMLElement) => {
-        this.umlDiagram.elements.push(new UMLElement({ ...obj }));
-      })
+      if (pasteContent.length === 1) {
+        const obj = pasteContent[0];
+        this.umlDiagram.elements.push(new UMLElement({
+          ...obj,
+          x: coordinates ? coordinates.x - (UMLElementDimension.WIDTH / 2) : obj.x,
+          y: coordinates ? coordinates.y - (UMLElementDimension.HEIGHT / 2) : obj.y,
+        }));
+      } else {
+        _.forEach(pasteContent, (obj: UMLElement) => {
+          this.umlDiagram.elements.push(new UMLElement({
+            ...obj
+          }));
+        })
+      }
     }
     // case -> copy
     if (this.commonService.selectedList.length > 0) {
-      _.forEach(this.commonService.pasteContent, (obj: UMLElement) => {
+      if (pasteContent.length === 1) {
+        const obj = pasteContent[0];
         this.umlDiagram.elements.push(new UMLElement({
           ...obj,
-          id: (null as any), // sets with new ID
+          id: (null as any), // sets new ID
           name: `Copy of ${obj.name}`,
-          x: obj.x + 150,
-          y: obj.y + 150,
+          x: coordinates ? coordinates.x - (UMLElementDimension.WIDTH / 2) : obj.x + 75,
+          y: coordinates ? coordinates.y - (UMLElementDimension.HEIGHT / 2) : obj.y + 75,
         }));
-      })
+      } else {
+        _.forEach(pasteContent, (obj: UMLElement) => {
+          this.umlDiagram.elements.push(new UMLElement({
+            ...obj,
+            id: (null as any), // sets new ID
+            name: `Copy of ${obj.name}`,
+            // x: obj.x + 75,
+            // y: obj.y + 75,
+            x: coordinates ? coordinates.x - (UMLElementDimension.WIDTH / 2) : obj.x + 75,
+            y: coordinates ? coordinates.y - (UMLElementDimension.HEIGHT / 2) : obj.y + 75,
+          }));
+        })
+      }
     }
 
     // reset
@@ -257,6 +286,11 @@ export class ContentComponent {
   */
 
   public onMouseDown(event: MouseEvent) {
+    // check if right click (contentmenu)
+    if (event.button === 2) return;
+    // close if any contextmenu exist
+    this.contextService.lastContentMenu?.close();
+
     const mouseX: number = event.offsetX
     const mouseY: number = event.offsetY
     this.mouseDown = { mouseX, mouseY }
@@ -310,6 +344,10 @@ export class ContentComponent {
   }
 
   public onMouseUp(event: MouseEvent) {
+    // check if right click (contentmenu)
+    if (event.button === 2) return;
+    // close if any contextmenu exist
+    this.contextService.lastContentMenu?.close();
 
     const mouseX: number = event.offsetX
     const mouseY: number = event.offsetY
@@ -605,7 +643,7 @@ export class ContentComponent {
     this.pushUMLDiagram();
   }
 
-  // callled when creating, deleting, moving, toggle element
+  // called when creating, deleting, moving, toggle element
   public recalculatePath() {
     this.umlDiagram.relationships.forEach((item: UMLRelationship) => {
       let sourceElement: UMLElement = _.find(this.umlDiagram.elements, (element: UMLElement) => element.id === item.sourceElement)!;
@@ -657,6 +695,42 @@ export class ContentComponent {
     })
 
     return wallArray;
+  }
+
+
+  /**
+   * CONTENT MENU FUNCTIONS
+  */
+  public onRightClick(event: MouseEvent) {
+    event.preventDefault();
+    const ref = this.contextService.show({
+      x: event.x,
+      y: event.y,
+    })
+
+    ref.onDidDismiss()
+      .subscribe((response: { result: any }) => {
+
+        switch (response.result) {
+          case 'cut':
+            this.cutBtnClick();
+            break;
+          case 'copy':
+            this.copyBtnClick();
+            break;
+          case 'paste':
+            const coordinates: { x: number; y: number; } = { x: event.x, y: event.y };
+            this.pasteBtnClick(coordinates);
+            break;
+          case 'delete':
+            this.deleteBtnClick();
+            break;
+          default:
+            break;
+        }
+
+
+      })
   }
 
 }

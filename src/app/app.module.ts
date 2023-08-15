@@ -25,6 +25,8 @@ import { ToastModule } from './shared/component/toast/toast.module';
 import { OverlayContainer, FullscreenOverlayContainer } from '@angular/cdk/overlay';
 import { DIALOG_CONFIG_TOKEN, defaultDialogConfig } from './shared/component/dialog/dialog-config';
 import { DialogModule } from './shared/component/dialog/dialog.module';
+import { ContentMenuModule } from './shared/component/context-menu/context-menu.module';
+import { ContentMenu_CONFIG_TOKEN, defaultContentMenuConfig } from './shared/component/context-menu/context-menu-config';
 
 
 @NgModule({
@@ -58,6 +60,7 @@ import { DialogModule } from './shared/component/dialog/dialog.module';
 
     ToastModule.forRoot(),
     DialogModule.forRoot(),
+    ContentMenuModule.forRoot(),
   ],
   providers: [
     {
@@ -67,6 +70,10 @@ import { DialogModule } from './shared/component/dialog/dialog.module';
     {
       provide: DIALOG_CONFIG_TOKEN,
       useValue: { ...defaultDialogConfig },
+    },
+    {
+      provide: ContentMenu_CONFIG_TOKEN,
+      useValue: { ...defaultContentMenuConfig },
     },
     {
       provide: OverlayContainer,

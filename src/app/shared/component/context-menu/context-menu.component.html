@@ -1,0 +1,12 @@
+<div class="dialog align-items-center p-3"
+  [@fadeAnimation]="{value: animationState, params: { fadeIn: ContentMenuConfig.animation?.fadeIn, fadeOut: ContentMenuConfig.animation?.fadeOut }}"
+  (@fadeAnimation.done)="onFadeFinished($event)">
+
+  <section class="context-menu">
+    <div [ngClass]="{'disabled': commonService.selectedList.length === 0}" (click)="close('cut')">Cut</div>
+    <div [ngClass]="{'disabled': commonService.selectedList.length === 0}" (click)="close('copy')">Copy</div>
+    <div [ngClass]="{'disabled': commonService.pasteContent.length === 0}" (click)="close('paste')">Paste</div>
+    <div [ngClass]="{'disabled': commonService.selectedList.length === 0}" (click)="close('delete')">Delete</div>
+  </section>
+
+</div>

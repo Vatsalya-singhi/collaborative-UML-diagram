@@ -1,0 +1,61 @@
+.dialog {
+  /* position: relative;
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 15px 10px 48px;
+  min-width: 290px;
+  background: #fff; */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.11);
+  border-radius: 10px;
+}
+
+.context-menu {
+  background-color: #fafafa;
+  padding: 4pt;
+  font-size: 10pt;
+  z-index: 1000;
+  box-shadow: 0 0 12pt rgba(0, 0, 0, 0.25);
+  border-radius: 4pt;
+  padding: 0.5em 0 0.5em 0;
+  animation: fadeIn 0.1s ease-out;
+  opacity: 1;
+  display: block;
+}
+
+.context-menu div {
+  cursor: pointer;
+  display: block;
+  text-decoration: none;
+  color: #333;
+  padding: 0.5em 2em 0.5em 0.75em;
+  max-width: 18em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.context-menu div.disabled {
+  cursor: pointer;
+  display: block;
+  text-decoration: none;
+  color: #c6c6c6;
+  padding: 0.5em 2em 0.5em 0.75em;
+  max-width: 18em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.context-menu div:not(.disabled):hover {
+  background-color: #333;
+  color: #fff;
+}
+
+.context-menu div::before {
+  content: "";
+  float: left;
+  margin-right: 0.75em;
+  width: 0.5em;
+  height: 1em;
+  display: inline-block;
+}
