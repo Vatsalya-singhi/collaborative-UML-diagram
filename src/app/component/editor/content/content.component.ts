@@ -89,10 +89,12 @@ export class ContentComponent {
     this.umlDiagram = new UMLDiagram();
     this.pushUMLDiagram();
   }
+
   public openBtnClick(payload: UMLDiagram) {
     this.umlDiagram = new UMLDiagram(payload);
     this.pushUMLDiagram();
   }
+
   public saveBtnClick() {
     var dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.umlDiagram));
     var downloadAnchorNode = document.createElement('a');
@@ -102,22 +104,26 @@ export class ContentComponent {
     downloadAnchorNode.click();
     downloadAnchorNode.remove();
   }
+
   // toolbar set 2
   public undoBtnClick() {
     console.log('undo click');
   }
+
   public redoBtnClick() {
     console.log('redo click');
   }
+
   // toolbar set 3
   public cutBtnClick() {
     this.cutCopyMainFunction('cut');
-    // remove selected elements
-    document.dispatchEvent(new KeyboardEvent('keydown', { 'key': 'delete' }));
+    document.dispatchEvent(new KeyboardEvent('keydown', { 'key': 'delete' })); // remove those elements
   }
+
   public copyBtnClick() {
     this.cutCopyMainFunction('copy');
   }
+
   public cutCopyMainFunction(type: string) {
     if (this.commonService.selectedList.length === 0) return;
     const data = JSON.stringify(this.commonService.selectedList);

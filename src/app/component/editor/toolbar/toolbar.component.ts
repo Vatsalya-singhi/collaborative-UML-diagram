@@ -1,4 +1,4 @@
-import { TOOLTYPE } from 'src/app/shared/enum/common.enum';
+import { THEME, TOOLTYPE } from 'src/app/shared/enum/common.enum';
 import { Component, EventEmitter, Output, inject } from '@angular/core';
 import { CommonService } from 'src/app/shared/service/common.service';
 import * as _ from 'lodash';
@@ -21,11 +21,12 @@ export class ToolbarComponent {
 
   public ngOnInit(): void {
     this.cutCopyEventListener();
-  }
 
-  public ngAfterViewInit(): void {
     const btnDarkMode = document.querySelector('.btn-dark-mode') as HTMLElement;
     const btnDarkModeSlider = document.querySelector('.btn-dark-mode-slider') as HTMLElement;
+
+    const defaultTheme = localStorage.getItem('theme') ?? THEME.LIGHT;
+    this.darkMode = (defaultTheme === THEME.LIGHT) ? false : true;
 
     // initial set up
     if (this.darkMode) {
@@ -39,6 +40,7 @@ export class ToolbarComponent {
       btnDarkMode.style.cssText = "background-color: #CCC; justify-content: flex-start; transition: 1s;";
       btnDarkModeSlider.textContent = '🌞';
     }
+
   }
 
 
@@ -121,6 +123,8 @@ export class ToolbarComponent {
     }
 
     this.darkMode = !this.darkMode;
+
+    localStorage.setItem('theme', this.darkMode ? THEME.DARK : THEME.LIGHT);
   }
 
   /**

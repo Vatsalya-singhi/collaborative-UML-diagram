@@ -69,3 +69,8 @@ export enum TOOLTYPE {
   DELETE,
 
 }
+
+export enum THEME {
+  LIGHT = "LIGHT",
+  DARK = "DARK",
+}
