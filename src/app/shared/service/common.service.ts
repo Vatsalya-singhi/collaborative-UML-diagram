@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import * as Y from 'yjs';
 import { WebrtcProvider } from 'y-webrtc';
 import { Observable, Subscriber } from 'rxjs';
-import { UMLDiagram } from '../model/common.model';
+import { UMLDiagram, UMLElement } from '../model/common.model';
 
 @Injectable({
   providedIn: 'root'
@@ -18,6 +18,9 @@ export class CommonService {
   public yMap: Y.Map<string> = this.ydoc.getMap<string>();
 
   public versionList: any[] = [];
+
+  public selectedList: UMLElement[] = [];
+  public pasteContent: UMLElement[] = [];
 
   constructor() { }
 
@@ -69,7 +72,7 @@ export class CommonService {
             this.versionList.push(newValue);
           })
 
-          console.log(transaction);
+          // console.log(transaction);
         }
       })
     })

@@ -14,19 +14,15 @@ export class ContentComponent {
 
   public umlDiagram: UMLDiagram;
 
-  public mouseDown: { mouseX: number, mouseY: number } = null as any;
-  public mouseMove: { mouseX: number, mouseY: number } = null as any;
-  public mouseUp: { mouseX: number, mouseY: number } = null as any;
+  public mouseDown: { mouseX: number, mouseY: number };
+  public mouseMove: { mouseX: number, mouseY: number };
+  public mouseUp: { mouseX: number, mouseY: number };
   public isDragging: boolean = false;
-
   // TEST VARS
   public ignoreMouseClick: boolean = false;
-  public selectedList: UMLElement[] = [] as any;
-
   // setting relations
   public UMLRelationshipType = UMLRelationshipType;
-  public activeRelationship: UMLRelationshipType = null as any;
-
+  public activeRelationship: UMLRelationshipType;
   @Output() loadingEvent = new EventEmitter<boolean>();
 
   constructor(public astar: AStarService, public commonService: CommonService) {
@@ -88,6 +84,7 @@ export class ContentComponent {
    * TOOLBAR FUNCTIONS
   */
 
+  // toolbar set 1
   public newBtnClick() {
     this.umlDiagram = new UMLDiagram();
     this.pushUMLDiagram();
@@ -105,12 +102,70 @@ export class ContentComponent {
     downloadAnchorNode.click();
     downloadAnchorNode.remove();
   }
-
+  // toolbar set 2
   public undoBtnClick() {
     console.log('undo click');
   }
   public redoBtnClick() {
     console.log('redo click');
+  }
+  // toolbar set 3
+  public cutBtnClick() {
+    this.cutCopyMainFunction('cut');
+    // remove selected elements
+    document.dispatchEvent(new KeyboardEvent('keydown', { 'key': 'delete' }));
+  }
+  public copyBtnClick() {
+    this.cutCopyMainFunction('copy');
+  }
+  public cutCopyMainFunction(type: string) {
+    if (this.commonService.selectedList.length === 0) return;
+    const data = JSON.stringify(this.commonService.selectedList);
+    const selBox: HTMLTextAreaElement = document.createElement('textarea');
+    selBox.style.position = 'fixed';
+    selBox.style.left = '0';
+    selBox.style.top = '0';
+    selBox.style.opacity = '0';
+    selBox.textContent = data;
+    document.body.appendChild(selBox);
+    selBox.focus();
+    selBox.select();
+    document.execCommand(type, false, data);
+    document.body.removeChild(selBox);
+  }
+
+  public pasteBtnClick() {
+    // nothing to paste -> exit
+    if (this.commonService.pasteContent.length === 0) return;
+
+    // case -> cut
+    if (this.commonService.selectedList.length === 0) {
+      _.forEach(this.commonService.pasteContent, (obj: UMLElement) => {
+        this.umlDiagram.elements.push(new UMLElement({ ...obj }));
+      })
+    }
+    // case -> copy
+    if (this.commonService.selectedList.length > 0) {
+      _.forEach(this.commonService.pasteContent, (obj: UMLElement) => {
+        this.umlDiagram.elements.push(new UMLElement({
+          ...obj,
+          id: (null as any), // sets with new ID
+          name: `Copy of ${obj.name}`,
+          x: obj.x + 150,
+          y: obj.y + 150,
+        }));
+      })
+    }
+
+    // reset
+    this.commonService.pasteContent = [];
+    this.escapeKeyHandler(new KeyboardEvent('escape'));
+    // push to all
+    this.pushUMLDiagram();
+  }
+
+  public deleteBtnClick() {
+    document.dispatchEvent(new KeyboardEvent('keydown', { 'key': 'delete' }));
   }
 
   /**
@@ -155,7 +210,6 @@ export class ContentComponent {
   @HostListener('document:keydown.delete', ['$event'])
   public deleteHandler(event: KeyboardEvent) {
     event.preventDefault();
-
     let removedElementIDArr: string[] = [];
     _.remove(this.umlDiagram.elements, (element: UMLElement) => {
       if (element.selected) {
@@ -170,10 +224,26 @@ export class ContentComponent {
     this.resetActiveRelationship();
     // recalculate paths
     this.recalculatePath();
-
     this.setIgnoreMouseClick(false);
-
     this.pushUMLDiagram();
+  }
+
+  @HostListener('document:keydown.control.x', ['$event'])
+  public ctrlCutHandler(event: KeyboardEvent) {
+    event.preventDefault();
+    this.cutBtnClick();
+  }
+
+  @HostListener('document:keydown.control.c', ['$event'])
+  public ctrlCopyHandler(event: KeyboardEvent) {
+    event.preventDefault();
+    this.copyBtnClick();
+  }
+
+  @HostListener('document:keydown.control.v', ['$event'])
+  public ctrlPasteHandler(event: KeyboardEvent) {
+    event.preventDefault();
+    this.pasteBtnClick();
   }
 
   /**
@@ -371,7 +441,7 @@ export class ContentComponent {
 
 
   public calcSelectedNodeList() {
-    this.selectedList = _.filter(this.umlDiagram.elements, (element: UMLElement) => element.selected);
+    this.commonService.selectedList = _.filter(this.umlDiagram.elements, (element: UMLElement) => element.selected);
   }
 
 
@@ -460,8 +530,8 @@ export class ContentComponent {
   }
 
   public calculateHoverPath() {
-    const startX = this.selectedList[0].centerPoint.x;
-    const startY = this.selectedList[0].centerPoint.y;
+    const startX = this.commonService.selectedList[0].centerPoint.x;
+    const startY = this.commonService.selectedList[0].centerPoint.y;
     const endX = this.mouseMove.mouseX;
     const endY = this.mouseMove.mouseY;
     return `M ${startX},${startY} L ${endX},${endY} Z`;
@@ -472,8 +542,8 @@ export class ContentComponent {
       try {
         const x = this.mouseMove.mouseX;
         const y = this.mouseMove.mouseY;
-        const targetCenterX = this.selectedList[0].centerPoint.x;
-        const targetCenterY = this.selectedList[0].centerPoint.y;
+        const targetCenterX = this.commonService.selectedList[0].centerPoint.x;
+        const targetCenterY = this.commonService.selectedList[0].centerPoint.y;
 
         const theta = Math.atan2((targetCenterY - y), (targetCenterX - x)) * (180 / Math.PI);
         return `translate(${x}px, ${y}px) rotate(${theta}deg)`;
@@ -498,7 +568,7 @@ export class ContentComponent {
   }
 
   public saveRelationship(mouseX: number, mouseY: number) {
-    const sourceElement = this.selectedList[0];
+    const sourceElement = this.commonService.selectedList[0];
     const targetElement = _.find(this.umlDiagram.elements, (element: UMLElement) => {
       return (mouseX >= element.x
         && mouseX <= element.x + element.width

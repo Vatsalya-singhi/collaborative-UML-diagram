@@ -62,5 +62,10 @@ export enum TOOLTYPE {
 
   UNDO,
   REDO,
-  
+
+  CUT,
+  COPY,
+  PASTE,
+  DELETE,
+
 }
