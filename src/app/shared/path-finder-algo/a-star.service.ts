@@ -61,7 +61,7 @@ export class AStarService {
       this.startNode.setWall(false); // just to be sure
       this.openSet = [this.startNode]; // add to openset
     } catch (err) {
-      console.error("Start Node ERROR");
+      // console.error("Start Node ERROR");
       debugger;
     }
   }
@@ -72,7 +72,7 @@ export class AStarService {
       this.endNode = this.grid[gridcoordX][gridcoordY];
       this.endNode.setWall(false); // just to be sure
     } catch (err) {
-      console.error("End Node ERROR");
+      // console.error("End Node ERROR");
       debugger;
     }
   }
@@ -85,7 +85,7 @@ export class AStarService {
           this.grid[gridcoordX][gridcoordY]?.setWall(true);
         }
       } catch (err) {
-        console.error("set Wall ERROR");
+        // console.error("set Wall ERROR");
         debugger;
       }
     })
@@ -93,7 +93,7 @@ export class AStarService {
 
 
 
-  
+
 
   public startPathFindingOperation(payload: { source: { centralX: number; centralY: number; width: UMLElementDimension; height: number; }; target: { centralX: number; centralY: number; width: UMLElementDimension; height: number; }; }) {
     // reset params before next function call
@@ -113,7 +113,7 @@ export class AStarService {
     const unit = this.unit;
 
     if (this.endNodeFound) {
-      console.log("PATH FOUND");
+      // console.log("PATH FOUND");
       let start = ``;
       _.forEach(this.path, (node: NodeItem) => {
 
@@ -151,7 +151,7 @@ export class AStarService {
       });
       return start;
     } else {
-      console.log("NO PATH FOUND drawing straight line !");
+      // console.log("NO PATH FOUND drawing straight line !");
 
       const slope = (payload.target.centralY - payload.source.centralY) / (payload.target.centralX - payload.source.centralX);
       const tetha = Math.atan(slope) / unit;

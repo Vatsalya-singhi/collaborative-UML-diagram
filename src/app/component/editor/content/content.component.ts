@@ -43,7 +43,7 @@ export class ContentComponent {
 
     const svgElement: HTMLElement = document.getElementById("svg")!;
     if (!svgElement) {
-      console.error("grid not set!");
+      // console.error("grid not set!");
       return;
     }
     const clientHeight = svgElement.clientHeight;
@@ -74,7 +74,7 @@ export class ContentComponent {
     this.commonService.setMap(this.umlDiagram)
       .then(() => { })
       .catch((err) => {
-        console.error(err);
+        // console.error(err);
       })
       .finally(() => {
         setTimeout(() => {
@@ -385,13 +385,16 @@ export class ContentComponent {
             // SIMPLE CLICK - check if an element was clicked and select that
             const elementClicked = this.elementClickChecker(ctrlPressed, mouseX, mouseY)
             if (!elementClicked) {
-              // click on blank canvas -> create new shape
-              this.createShape(mouseX, mouseY)
-
+              // unselect if elements are selected
+              if (this.commonService.selectedList.length !== 0) {
+                document.dispatchEvent(new KeyboardEvent('keydown', { 'key': 'escape' }));
+              } else {
+                // click on blank canvas -> create new shape
+                this.createShape(mouseX, mouseY)
+              }
               // check if overlapping paths and elements
               this.recalculatePath()
             }
-
           }
         } else {
           // HIGHLIGHT - select elements under the hightlight
@@ -594,8 +597,7 @@ export class ContentComponent {
         const theta = Math.atan2((targetCenterY - y), (targetCenterX - x)) * (180 / Math.PI);
         return `translate(${x}px, ${y}px) rotate(${theta}deg)`;
       } catch (err) {
-        console.error("ERROR in path head calculation!");
-        debugger;
+        // console.error("ERROR in path head calculation!");
         return `translate(${this.mouseMove.mouseX} ${this.mouseMove.mouseY})`;
       }
     } else {
@@ -712,7 +714,6 @@ export class ContentComponent {
 
     ref.onDidDismiss()
       .subscribe((response: { result: any }) => {
-
         switch (response.result) {
           case 'cut':
             this.cutBtnClick();
@@ -733,8 +734,6 @@ export class ContentComponent {
           default:
             break;
         }
-
-
       })
   }
 
