@@ -9,7 +9,7 @@ import { DialogService } from './dialog.service';
 @Component({
   selector: 'app-dialog',
   templateUrl: './dialog.component.html',
-  styleUrls: ['dialog.component.css'],
+  styleUrls: ['dialog.component.scss'],
   animations: [DialogAnimations.fadeDialog],
 })
 

@@ -161,7 +161,9 @@ export class ContentComponent {
       } else {
         _.forEach(pasteContent, (obj: UMLElement) => {
           this.umlDiagram.elements.push(new UMLElement({
-            ...obj
+            ...obj,
+            x: coordinates ? obj.x + (obj.x - (coordinates.x - (UMLElementDimension.WIDTH / 2))) : obj.x,
+            y: coordinates ? obj.y + (obj.y - (coordinates.y - (UMLElementDimension.HEIGHT / 2))) : obj.y,
           }));
         })
       }
@@ -724,6 +726,9 @@ export class ContentComponent {
             break;
           case 'delete':
             this.deleteBtnClick();
+            break;
+          case 'selectAll':
+            document.dispatchEvent(new KeyboardEvent('keydown', { ctrlKey: true, key: 'a' }));
             break;
           default:
             break;

@@ -10,7 +10,7 @@ import { CommonService } from '../../service/common.service';
 @Component({
   selector: 'app-contextmenu',
   templateUrl: './context-menu.component.html',
-  styleUrls: ['context-menu.component.css'],
+  styleUrls: ['context-menu.component.scss'],
   animations: [ContentMenuAnimations.fadeContentMenu],
 })
 

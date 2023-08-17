@@ -2817,3 +2817,24 @@ body.dark {
     stroke: #fff;
   }
 }
+
+// context menu theme based
+body.dark {
+  transition: 1s;
+  .context-menu {
+    background-color: #292a2d !important;
+  }
+
+  .context-menu div {
+    color: #ffffff !important;
+  }
+
+  .context-menu div.disabled {
+    color: #c6c6c645 !important;
+  }
+
+  .context-menu div:not(.disabled):hover {
+    background-color: #efefef !important;
+    color: #333 !important;
+  }
+}

@@ -22,12 +22,11 @@ export class ToolbarComponent {
   public ngOnInit(): void {
     this.cutCopyEventListener();
 
-    const btnDarkMode = document.querySelector('.btn-dark-mode') as HTMLElement;
-    const btnDarkModeSlider = document.querySelector('.btn-dark-mode-slider') as HTMLElement;
-
     const defaultTheme = localStorage.getItem('theme') ?? THEME.LIGHT;
     this.darkMode = (defaultTheme === THEME.LIGHT) ? false : true;
 
+    const btnDarkMode = document.querySelector('.btn-dark-mode') as HTMLElement;
+    const btnDarkModeSlider = document.querySelector('.btn-dark-mode-slider') as HTMLElement;
     // initial set up
     if (this.darkMode) {
       document.body.classList.remove("light");
