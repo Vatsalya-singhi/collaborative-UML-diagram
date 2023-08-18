@@ -5,38 +5,43 @@
   </div>
   <span class="overflow-button hidden" title="More..."></span>
   <button data-command="New" title="New" class="demo-icon-yIconNew" (click)="newBtnClick();"></button>
-  <input #uploadFile id="uploadFile" type="file" accept=".json,application/json" style="display:none" (change)="openBtnClick($event)">
-  <button data-command="Open" title="Open a GraphML file" class="demo-icon-yIconOpen" (click)="uploadFile.click();"></button>
-  <button data-command="Save" title="Save a GraphML file" class="demo-icon-yIconSave" (click)="saveBtnClick()"></button>
+  <input #uploadFile id="uploadFile" type="file" accept=".json,application/json" style="display:none"
+    (change)="openBtnClick($event)">
+  <button data-command="Open" title="Open a JSON file" class="demo-icon-yIconOpen"
+    (click)="uploadFile.click();"></button>
+  <button data-command="Save" title="Save a JSON file" class="demo-icon-yIconSave" (click)="saveBtnClick()"></button>
 
   <span class="demo-separator"></span>
-
+  <!--
   <button data-command="ZoomIn" title="Zoom In" class="demo-icon-yIconZoomIn" (click)="zoomInBtnClick()"></button>
   <button data-command="ZoomOriginal" title="Zoom to original size" class="demo-icon-yIconZoomOriginal"
     (click)="zoomOriginalBtnClick()"></button>
   <button data-command="ZoomOut" title="Zoom Out" class="demo-icon-yIconZoomOut" (click)="zoomOutBtnClick()"></button>
   <button data-command="FitContent" title="Fit Content" class="demo-icon-yIconZoomFit"
     (click)="fitContentBtnClick()"></button>
-
   <span class="demo-separator"></span>
+  -->
 
-  <button data-command="Cut" title="Cut" class="demo-icon-yIconCut" disabled="disabled"
+  <button data-command="Cut" title="Cut" class="demo-icon-yIconCut" [disabled]="commonService.selectedList.length === 0"
     (click)="cutBtnClick()"></button>
-  <button data-command="Copy" title="Copy" class="demo-icon-yIconCopy" disabled="disabled"
-    (click)="copyBtnClick()"></button>
-  <button data-command="Paste" title="Paste" class="demo-icon-yIconPaste" disabled="disabled"
-    (click)="pasteBtnClick()"></button>
-  <button data-command="Delete" title="Delete" class="demo-icon-yIconDelete" disabled="disabled"
-    (click)="deleteBtnClick()"></button>
+  <button data-command="Copy" title="Copy" class="demo-icon-yIconCopy"
+    [disabled]="commonService.selectedList.length === 0" (click)="copyBtnClick()"></button>
+  <button data-command="Paste" title="Paste" class="demo-icon-yIconPaste"
+    [disabled]="commonService.pasteContent.length == 0" (click)="pasteBtnClick()"></button>
+  <button data-command="Delete" title="Delete" class="demo-icon-yIconDelete"
+    [disabled]="commonService.selectedList.length === 0" (click)="deleteBtnClick()"></button>
 
   <span class="demo-separator"></span>
 
-  <button data-command="Undo" title="Undo" class="demo-icon-yIconUndo" disabled="disabled"
-    (click)="undoBtnClick()"></button>
-  <button data-command="Redo" title="Redo" class="demo-icon-yIconRedo" disabled="disabled"
-    (click)="redoBtnClick()"></button>
-
+  <!--
+  <button data-command="Undo" title="Undo" class="demo-icon-yIconUndo" (click)="undoBtnClick()"></button>
+  <button data-command="Redo" title="Redo" class="demo-icon-yIconRedo" (click)="redoBtnClick()"></button>
   <span class="demo-separator"></span>
-
   <button data-command="Layout" title="Run Layout" class="demo-icon-yIconLayout" (click)="runLayoutBtnClick()"></button>
+  -->
+
+  <div class="btn-dark-mode" title="Toggle Dark Mode" (click)="toggleDarkMode()">
+    <div class="btn-dark-mode-slider"> </div>
+  </div>
+
 </div>

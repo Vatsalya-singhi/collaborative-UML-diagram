@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import * as Y from 'yjs';
 import { WebrtcProvider } from 'y-webrtc';
 import { Observable, Subscriber } from 'rxjs';
-import { UMLDiagram } from './model/common.model';
+import { UMLDiagram, UMLElement } from '../model/common.model';
 
 @Injectable({
   providedIn: 'root'
@@ -17,12 +17,18 @@ export class CommonService {
   public ydoc: Y.Doc = new Y.Doc();
   public yMap: Y.Map<string> = this.ydoc.getMap<string>();
 
+  public versionList: any[] = [];
+
+  public selectedList: UMLElement[] = [];
+  public pasteContent: UMLElement[] = [];
+
   constructor() { }
 
   public setProvider(roomName: string, password: string) {
     this.provider = new WebrtcProvider(roomName, this.ydoc, {
       password: password,
-      signaling: ['ws://localhost:4444'], // 'wss://y-webrtc-ckynwnzncc.now.sh', 'wss://signaling.yjs.dev', 'wss://y-webrtc-signaling-eu.herokuapp.com', 'wss://y-webrtc-signaling-us.herokuapp.com'
+      // signaling: ['wss://y-webrtc-ckynwnzncc.now.sh', 'wss://signaling.yjs.dev', 'wss://y-webrtc-signaling-eu.herokuapp.com', 'wss://y-webrtc-signaling-us.herokuapp.com'],
+      signaling: ['ws://localhost:4444'],
       filterBcConns: false,
     });
     this.provider.connect();
@@ -38,16 +44,10 @@ export class CommonService {
     })
   }
 
-  public deleteMap() {
-    this.ydoc.transact(() => {
-      this.yMap.delete(this.MASTER_KEY);
-    })
-  }
-
-
   public observeChanges(): Observable<{ changes: any; data: UMLDiagram; }> {
     let obs$ = new Observable((observer: Subscriber<{ changes: any, data: any }>) => {
-      this.yMap.observe((ymapEvent, transaction) => {
+      this.yMap.observe((ymapEvent: Y.YMapEvent<string>, transaction: Y.Transaction) => {
+
         if (ymapEvent.target === this.yMap) {
           const jsonObject = this.yMap.toJSON();
           const UMLObject = jsonObject[this.MASTER_KEY];
@@ -57,6 +57,22 @@ export class CommonService {
             data: data,
           }
           observer.next(dataObject);
+
+
+          // UNDO AND REDO TOOLBAR CHANGES
+          ymapEvent.changes.keys.forEach((change, key) => {
+            let newValue = this.yMap.get(key);
+            // if (change.action === 'add') {
+            //   console.log(`Property "${key}" was added. Initial value: "${newValue}".`)
+            // } else if (change.action === 'update') {
+            //   console.log(`Property "${key}" was updated. New value: "${newValue}". Previous value: "${change.oldValue}".`)
+            // } else if (change.action === 'delete') {
+            //   console.log(`Property "${key}" was deleted. New value: undefined. Previous value: "${change.oldValue}".`)
+            // }
+            this.versionList.push(newValue);
+          })
+
+          // console.log(transaction);
         }
       })
     })
@@ -64,7 +80,11 @@ export class CommonService {
   }
 
   public disconnectProvider() {
-    this.provider.disconnect();
+    try {
+      this.provider?.disconnect();
+    } catch (err) {
+      console.error(err);
+    }
   }
 
   public removeEventListener() {

@@ -1,0 +1,12 @@
+.dialog {
+  position: relative;
+  display: flex;
+  justify-content: space-around;
+  /* margin-bottom: 20px; */
+  padding: 10px 15px 10px 48px;
+  /* width: 290px; */
+  min-width: 290px;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.11);
+  border-radius: 10px;
+}

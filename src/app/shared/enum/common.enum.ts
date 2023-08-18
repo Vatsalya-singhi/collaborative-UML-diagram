@@ -59,4 +59,18 @@ export enum TOOLTYPE {
   NEW,
   OPEN,
   SAVE,
+
+  UNDO,
+  REDO,
+
+  CUT,
+  COPY,
+  PASTE,
+  DELETE,
+
+}
+
+export enum THEME {
+  LIGHT = "LIGHT",
+  DARK = "DARK",
 }

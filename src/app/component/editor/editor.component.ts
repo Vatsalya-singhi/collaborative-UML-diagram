@@ -30,6 +30,24 @@ export class EditorComponent {
       case TOOLTYPE.SAVE:
         this.contentComponent.saveBtnClick();
         break;
+      case TOOLTYPE.UNDO: // PENDING
+        this.contentComponent.undoBtnClick();
+        break;
+      case TOOLTYPE.REDO: // PENDING
+        this.contentComponent.redoBtnClick();
+        break;
+      case TOOLTYPE.CUT:
+        this.contentComponent.cutBtnClick();
+        break;
+      case TOOLTYPE.COPY:
+        this.contentComponent.copyBtnClick();
+        break;
+      case TOOLTYPE.PASTE:
+        this.contentComponent.pasteBtnClick();
+        break;
+      case TOOLTYPE.DELETE:
+        this.contentComponent.deleteBtnClick();
+        break;
     }
   }
 

@@ -1,0 +1,35 @@
+.context-menu-dialog {
+  border-radius: 10px;
+  min-width: 315px;
+}
+.context-menu {
+  background-color: #fafafa;
+  font-size: 10pt;
+  z-index: 1000;
+  box-shadow: 0 0 12pt rgba(0, 0, 0, 0.25);
+  border-radius: 4pt;
+  padding: 0.5em 0 0.5em 0;
+  animation: fadeIn 0.1s ease-out;
+  opacity: 1;
+  display: block;
+}
+
+.context-menu div {
+  cursor: pointer;
+  display: block;
+  text-decoration: none;
+  padding: 0.3em 0.75em 0.3em 0.75em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #333;
+}
+
+.context-menu div.disabled {
+  color: #c6c6c6;
+}
+
+.context-menu div:not(.disabled):hover {
+  background-color: #333;
+  color: #fff;
+}

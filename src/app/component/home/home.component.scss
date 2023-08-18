@@ -1,0 +1,73 @@
+.login-page {
+  --background: none;
+  background-color: #f5f5f5;
+  background-image: url("../../../assets/working-in-a-group.jpg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.glass-bg {
+  background: rgba(255, 255, 255, 0.5);
+  border: 10px;
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  box-shadow: 0 25px 45px #0000001a;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.form-control {
+  background: ghostwhite;
+}
+
+.form-control:focus {
+  border: none;
+  box-shadow: none;
+}
+
+.md-outline input:focus {
+  border-color: red !important;
+  box-shadow: inset 0 0 0 1px red !important;
+  border-bottom: 1px solid red !important;
+}
+
+.md-outline label.active {
+  color: red !important;
+}
+
+.text-error {
+  font-size: 0.75rem;
+}
+
+.custom-menu-dropdown {
+  margin-top: 8px;
+  width: 100vw;
+  right: -13px;
+  border-radius: 0;
+}
+
+.error-message {
+  padding: 0rem 0.4rem;
+  min-height: 0.75rem;
+}
+
+.word-span {
+  border-bottom-width: 3px;
+  border-bottom-style: solid;
+  border-radius: 2px;
+  padding-bottom: 3px;
+}
+
+.step-1 {
+  border-image: linear-gradient(#02d0f5, #099ad5) 1;
+}
+.step-2 {
+  border-image: linear-gradient(#099ad5, #1e82ff) 1;
+}
+.step-3 {
+  border-image: linear-gradient(#1e82ff, #1d6be9) 1;
+}
+.step-4 {
+  border-image: linear-gradient(#1d6be9, #114497) 1;
+}

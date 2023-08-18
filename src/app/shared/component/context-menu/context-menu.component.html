@@ -1,0 +1,36 @@
+<div class="context-menu-dialog align-items-center py-1"
+  [@fadeAnimation]="{value: animationState, params: { fadeIn: ContentMenuConfig.animation?.fadeIn, fadeOut: ContentMenuConfig.animation?.fadeOut }}"
+  (@fadeAnimation.done)="onFadeFinished($event)">
+
+  <section class="context-menu">
+    <div class="d-flex align-items-center justify-content-between" (click)="close('cut')"
+      [ngClass]="{'disabled': commonService.selectedList.length === 0}">
+      <span> <i class="fa-solid fa-scissors me-2"></i> Cut </span>
+      <span>Ctrl+X</span>
+    </div>
+    <div class="d-flex align-items-center justify-content-between" (click)="close('copy')"
+      [ngClass]="{'disabled': commonService.selectedList.length === 0}">
+      <span> <i class="fa-solid fa-copy me-2"></i> Copy </span>
+      <span>Ctrl+C</span>
+    </div>
+    <div class="d-flex align-items-center justify-content-between" (click)="close('paste')"
+      [ngClass]="{'disabled': commonService.pasteContent.length === 0}">
+      <span> <i class="fa-solid fa-paste me-2"></i> Paste </span>
+      <span>Ctrl+V</span>
+    </div>
+    <div class="d-flex align-items-center justify-content-between" (click)="close('delete')"
+      [ngClass]="{'disabled': commonService.selectedList.length === 0}">
+      <span> <i class="fa-solid fa-trash me-2"></i> Delete </span>
+      <span>Del</span>
+    </div>
+
+    <div class="dropdown-divider m-0 p-0"></div>
+
+    <div class="d-flex align-items-center justify-content-between" (click)="close('selectAll')">
+      <span> <i class="fa-solid fa-check me-2"></i> Select All </span>
+      <span>Ctrl+A</span>
+    </div>
+
+  </section>
+
+</div>

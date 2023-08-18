@@ -1,28 +1,30 @@
+import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FirebaseError } from '@angular/fire/app';
-import { updateProfile, Auth, GoogleAuthProvider, GithubAuthProvider, sendEmailVerification, signInWithEmailAndPassword, createUserWithEmailAndPassword, UserCredential, signInWithPopup, EmailAuthProvider, User } from '@angular/fire/auth';
-import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { updateProfile, Auth, GoogleAuthProvider, GithubAuthProvider, sendEmailVerification, signInWithEmailAndPassword, createUserWithEmailAndPassword, UserCredential, signInWithPopup, User, sendPasswordResetEmail } from '@angular/fire/auth';
+import { FormGroup, FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-
-export enum TYPE {
-  ERROR = "bg-danger",
-  SUCCESS = "bg-success",
-  INFO = "bg-primary",
-  WARNING = "bg-warning",
-}
+import { DialogService } from 'src/app/shared/component/dialog';
+import { ToastService } from 'src/app/shared/component/toast';
+import { ToastType } from 'src/app/shared/component/toast/toast-config';
 
 @Component({
   selector: 'app-auth',
   templateUrl: './auth.component.html',
-  styleUrls: ['./auth.component.scss']
+  styleUrls: ['./auth.component.scss'],
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+  ],
 })
 export class AuthComponent {
 
-  public toastVisible: boolean = false;
-  public toastBody: { type: TYPE, message: string } = { type: TYPE.ERROR, message: "" };
-
   public auth: Auth = inject(Auth);
   public router = inject(Router);
+  public toastService = inject(ToastService);
+  public dialogService = inject(DialogService);
   public alive: boolean = true;
   public loginflag: boolean = true;
   public loginForm: FormGroup;
@@ -135,6 +137,24 @@ export class AuthComponent {
     this.buildRegisterForm();
   }
 
+  public ngAfterViewInit(): void {
+    setTimeout(() => {
+      document.querySelectorAll('.form-outline').forEach((formOutline) => {
+        // @ts-ignore
+        new mdb.Input(formOutline).init();
+        // @ts-ignore
+        new mdb.Input(formOutline).update();
+      });
+    });
+
+    // dialog -> loader
+    // this.dialogService.show({
+    //   type: 'loader',
+    //   text: `Please wait...`,
+    // })
+
+  }
+
   public ngOnDestroy(): void {
     this.alive = false;
   }
@@ -143,9 +163,9 @@ export class AuthComponent {
    * PUBLIC FUNCTIONS
   */
 
-  public onLoginSubmit() {
+  public onLoginSubmit(): void {
     if (this.loginForm.invalid) {
-      this.showToast(TYPE.ERROR, "Invalid email or password entered!");
+      this.showToast('error', "Invalid email or password entered!");
       return;
     }
     const email = this.login.email.value;
@@ -157,7 +177,7 @@ export class AuthComponent {
         // check and send verification email
         if (!user.emailVerified) {
           sendEmailVerification(user).then(() => {
-            this.showToast(TYPE.WARNING, "Check your inbox and verify your email");
+            this.showToast('warning', "Check your inbox and verify your email");
           }).catch((err) => {
             console.error(err);
           })
@@ -175,9 +195,9 @@ export class AuthComponent {
       })
   }
 
-  public onRegisterSubmit() {
+  public onRegisterSubmit(): void {
     if (this.registerForm.invalid) {
-      this.showToast(TYPE.ERROR, "Invalid details entered!");
+      this.showToast('error', "Invalid details entered!");
       return;
     }
     const email = this.register.email.value;
@@ -194,7 +214,7 @@ export class AuthComponent {
         const p2 = sendEmailVerification(user);
         // update profile and send verification mail
         Promise.all([p1, p2]).then(() => {
-          this.showToast(TYPE.INFO, "Check your inbox to verify your account");
+          this.showToast('info', "Check your inbox to verify your account");
           this.clearForms();
           this.toggleSwitch();
         }).catch((err) => {
@@ -206,7 +226,36 @@ export class AuthComponent {
 
   }
 
-  public googleLogin() {
+  public onForgotPassword(): void {
+    let dialogref = this.dialogService.show({
+      type: 'prompt',
+      header: 'Forgot Email ?',
+      text: 'Enter your email.',
+    });
+
+    dialogref.onDidDismiss()
+      .subscribe((data: { result: any }) => {
+        if (data?.result === null) return; // close btn clicked
+
+        const email = data?.result;
+        const validateEmail = (email: string) => { return String(email).toLowerCase().match(/^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|.(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/); };
+        const test = validateEmail(email);
+        if (test === null || test.length === 0) {
+          this.showToast('error', 'Invalid Email entered!');
+          return;
+        }
+        // send forget password api
+        sendPasswordResetEmail(this.auth, email)
+          .then(() => {
+            this.showToast('info', 'Password reset email sent!');
+          })
+          .catch((err) => {
+            this.handleAuthErrorMessage(err);
+          });
+      });
+  }
+
+  public googleLogin(): void {
     const provider = new GoogleAuthProvider();
     provider.addScope('profile');
     provider.addScope('email');
@@ -231,7 +280,7 @@ export class AuthComponent {
       })
   }
 
-  public githubLogin() {
+  public githubLogin(): void {
     const provider = new GithubAuthProvider();
     provider.addScope('repo');
 
@@ -242,7 +291,7 @@ export class AuthComponent {
         // check and send verification email
         if (!user.emailVerified) {
           sendEmailVerification(user).then(() => {
-            this.showToast(TYPE.WARNING, "Check your inbox and verify your email");
+            this.showToast('warning', "Check your inbox and verify your email");
           }).catch((err) => {
             console.error(err);
           })
@@ -269,7 +318,7 @@ export class AuthComponent {
    * HELPER FUNCTIONS
   */
 
-  public buildLoginForm() {
+  public buildLoginForm(): void {
     this.loginForm = new FormGroup({
       email: new FormControl('', [Validators.required, Validators.email]),
       password: new FormControl('', [Validators.required, Validators.minLength(6)]),
@@ -277,7 +326,7 @@ export class AuthComponent {
     });
   }
 
-  public buildRegisterForm() {
+  public buildRegisterForm(): void {
     this.registerForm = new FormGroup({
       firstName: new FormControl('', [Validators.required]),
       lastName: new FormControl('', [Validators.required]),
@@ -286,7 +335,7 @@ export class AuthComponent {
     });
   }
 
-  public clearForms() {
+  public clearForms(): void {
     this.loginForm.reset();
     this.loginForm.markAsPristine();
     this.loginForm.markAsUntouched();
@@ -295,30 +344,26 @@ export class AuthComponent {
     this.registerForm.markAsUntouched();
   }
 
-  public toggleSwitch() {
+  public toggleSwitch(): void {
     this.loginflag = !this.loginflag;
   }
 
-  public handleAuthErrorMessage(err: FirebaseError) {
+  public handleAuthErrorMessage(err: FirebaseError): void {
     const errorType: string = (err.code as string).replace("auth/", "");
     const errorMessage: string = this.authErrors[errorType];
-    this.showToast(TYPE.ERROR, errorMessage);
+    this.showToast('error', errorMessage);
   }
 
-  public showToast(type: TYPE, message: string) {
-    this.toastBody = { type: type, message: message, };
-    this.toastVisible = true;
-    setTimeout(() => this.hideToast(), 3000);
+  public showToast(type: ToastType, message: string): void {
+    this.toastService.show({
+      text: message,
+      type: type,
+    });
   }
-
-  public hideToast() {
-    this.toastVisible = false;
-  }
-
 
   /**
    * GETTERS AND SETTER FUNCTIONS
-   */
+  */
 
   get login() { return this.loginForm.controls; }
   get register() { return this.registerForm.controls; }

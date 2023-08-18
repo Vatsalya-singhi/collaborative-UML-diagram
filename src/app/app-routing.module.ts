@@ -1,20 +1,18 @@
 import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 import { EditorComponent } from './component/editor/editor.component';
-import { AuthComponent } from './component/auth/auth.component';
-import { HomeComponent } from './component/home/home.component';
-import { authGuard } from './services/auth.guard';
+import { authGuard } from './shared/guard/auth.guard';
 
 
 const routes: Routes = [
   {
     path: "login",
-    component: AuthComponent,
+    loadComponent: () => import('./component/auth/auth.component').then((m) => m.AuthComponent),
     pathMatch: "full",
   },
   {
     path: "home",
-    component: HomeComponent,
+    loadComponent: () => import('./component/home/home.component').then((m) => m.HomeComponent),
     canActivate: [authGuard],
     pathMatch: "full",
   },
@@ -36,7 +34,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes)],
+  imports: [RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules })],
   exports: [RouterModule]
 })
 export class AppRoutingModule { }

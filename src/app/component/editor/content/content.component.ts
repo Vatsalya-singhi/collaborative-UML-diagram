@@ -1,9 +1,10 @@
-import { Component, EventEmitter, HostListener, Output } from '@angular/core';
+import { Component, EventEmitter, HostListener, Output, inject } from '@angular/core';
 import { CommonValues, UMLElementDimension, UMLElementType, UMLRelationshipType } from 'src/app/shared/enum/common.enum';
 import { UMLDiagram, UMLElement, UMLRelationship } from 'src/app/shared/model/common.model';
 import * as _ from "lodash";
 import { AStarService } from 'src/app/shared/path-finder-algo/a-star.service';
-import { CommonService } from 'src/app/shared/common.service';
+import { CommonService } from 'src/app/shared/service/common.service';
+import { ContentMenuService } from 'src/app/shared/component/context-menu';
 
 @Component({
   selector: 'app-content',
@@ -14,23 +15,21 @@ export class ContentComponent {
 
   public umlDiagram: UMLDiagram;
 
-  public mouseDown: { mouseX: number, mouseY: number } = null as any;
-  public mouseMove: { mouseX: number, mouseY: number } = null as any;
-  public mouseUp: { mouseX: number, mouseY: number } = null as any;
+  public mouseDown: { mouseX: number, mouseY: number };
+  public mouseMove: { mouseX: number, mouseY: number };
+  public mouseUp: { mouseX: number, mouseY: number };
   public isDragging: boolean = false;
-
   // TEST VARS
   public ignoreMouseClick: boolean = false;
-  public selectedList: UMLElement[] = [] as any;
-
   // setting relations
   public UMLRelationshipType = UMLRelationshipType;
-  public activeRelationship: UMLRelationshipType = null as any;
-
+  public activeRelationship: UMLRelationshipType;
   @Output() loadingEvent = new EventEmitter<boolean>();
 
+  public contextService = inject(ContentMenuService);
+
   constructor(public astar: AStarService, public commonService: CommonService) {
-    this.commonService.setProvider("room", "room");
+    // this.commonService.setProvider("room", "room");
     this.umlDiagram = new UMLDiagram();
   }
 
@@ -44,7 +43,7 @@ export class ContentComponent {
 
     const svgElement: HTMLElement = document.getElementById("svg")!;
     if (!svgElement) {
-      console.error("grid not set!");
+      // console.error("grid not set!");
       return;
     }
     const clientHeight = svgElement.clientHeight;
@@ -72,9 +71,10 @@ export class ContentComponent {
   //  called on -> create element, create relationship, delete event
   public pushUMLDiagram() {
     this.loadingEvent.emit(true);
-    this.commonService.setMap(this.umlDiagram).then(() => { })
+    this.commonService.setMap(this.umlDiagram)
+      .then(() => { })
       .catch((err) => {
-        console.error(err);
+        // console.error(err);
       })
       .finally(() => {
         setTimeout(() => {
@@ -87,14 +87,17 @@ export class ContentComponent {
    * TOOLBAR FUNCTIONS
   */
 
+  // toolbar set 1
   public newBtnClick() {
     this.umlDiagram = new UMLDiagram();
     this.pushUMLDiagram();
   }
+
   public openBtnClick(payload: UMLDiagram) {
     this.umlDiagram = new UMLDiagram(payload);
     this.pushUMLDiagram();
   }
+
   public saveBtnClick() {
     var dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.umlDiagram));
     var downloadAnchorNode = document.createElement('a');
@@ -103,6 +106,86 @@ export class ContentComponent {
     document.body.appendChild(downloadAnchorNode); // required for firefox
     downloadAnchorNode.click();
     downloadAnchorNode.remove();
+  }
+
+  // toolbar set 2
+  public undoBtnClick() {
+    console.log('undo click');
+  }
+
+  public redoBtnClick() {
+    console.log('redo click');
+  }
+
+  // toolbar set 3
+  public cutBtnClick() {
+    if (this.commonService.selectedList.length === 0) return;
+    this.cutCopyMainFunction('cut');
+    document.dispatchEvent(new KeyboardEvent('keydown', { 'key': 'delete' })); // remove those elements
+  }
+
+  public copyBtnClick() {
+    if (this.commonService.selectedList.length === 0) return;
+    this.cutCopyMainFunction('copy');
+  }
+
+  public cutCopyMainFunction(type: string) {
+    const data = JSON.stringify(this.commonService.selectedList);
+    const selBox: HTMLTextAreaElement = document.createElement('textarea');
+    selBox.style.position = 'fixed';
+    selBox.style.left = '0';
+    selBox.style.top = '0';
+    selBox.style.opacity = '0';
+    selBox.textContent = data;
+    document.body.appendChild(selBox);
+    selBox.focus();
+    selBox.select();
+    document.execCommand(type, false, data);
+    document.body.removeChild(selBox);
+  }
+
+  public pasteBtnClick(coordinates: { x: number; y: number; } = null as any) {
+    // nothing to paste -> exit
+    const pasteContent = this.commonService.pasteContent;
+    if (pasteContent.length === 0) return;
+
+    const condition = (this.commonService.selectedList.length === 0) ? "cut" : "copy";
+    const centralX = _.reduce(pasteContent, (sum, obj) => sum + obj.x, 0) / pasteContent.length;
+    const centralY = _.reduce(pasteContent, (sum, obj) => sum + obj.y, 0) / pasteContent.length;
+
+    let deltaX = 0;
+    let deltaY = 0;
+    if (coordinates) {
+      deltaX = coordinates.x - centralX - (UMLElementDimension.WIDTH / 2);
+      deltaY = coordinates.y - centralY - (UMLElementDimension.HEIGHT / 2);
+    } else {
+      if (condition === "copy") {
+        deltaX += 75;
+        deltaY += 75;
+      }
+    }
+
+    _.forEach(pasteContent, (obj: UMLElement) => {
+      let updateObj = {
+        id: (condition === "cut") ? obj.id : (null as any),
+        name: (condition === "cut") ? obj.name : `Copy of ${obj.name}`,
+        x: obj.x + deltaX,
+        y: obj.y + deltaY,
+      }
+      this.umlDiagram.elements.push(new UMLElement({ ...obj, ...updateObj }));
+    })
+
+
+
+    // reset
+    this.commonService.pasteContent = [];
+    this.escapeKeyHandler(new KeyboardEvent('escape'));
+    // push to all
+    this.pushUMLDiagram();
+  }
+
+  public deleteBtnClick() {
+    document.dispatchEvent(new KeyboardEvent('keydown', { 'key': 'delete' }));
   }
 
   /**
@@ -132,10 +215,21 @@ export class ContentComponent {
     this.resetActiveRelationship();
   }
 
+  @HostListener('document:keydown.control.z', ['$event'])
+  public ctrlZHandler(event: KeyboardEvent) {
+    event.preventDefault();
+    this.undoBtnClick();
+  }
+
+  @HostListener('document:keydown.control.y', ['$event'])
+  public ctrlYHandler(event: KeyboardEvent) {
+    event.preventDefault();
+    this.redoBtnClick();
+  }
+
   @HostListener('document:keydown.delete', ['$event'])
   public deleteHandler(event: KeyboardEvent) {
     event.preventDefault();
-
     let removedElementIDArr: string[] = [];
     _.remove(this.umlDiagram.elements, (element: UMLElement) => {
       if (element.selected) {
@@ -150,10 +244,26 @@ export class ContentComponent {
     this.resetActiveRelationship();
     // recalculate paths
     this.recalculatePath();
-
     this.setIgnoreMouseClick(false);
-
     this.pushUMLDiagram();
+  }
+
+  @HostListener('document:keydown.control.x', ['$event'])
+  public ctrlCutHandler(event: KeyboardEvent) {
+    event.preventDefault();
+    this.cutBtnClick();
+  }
+
+  @HostListener('document:keydown.control.c', ['$event'])
+  public ctrlCopyHandler(event: KeyboardEvent) {
+    event.preventDefault();
+    this.copyBtnClick();
+  }
+
+  @HostListener('document:keydown.control.v', ['$event'])
+  public ctrlPasteHandler(event: KeyboardEvent) {
+    event.preventDefault();
+    this.pasteBtnClick();
   }
 
   /**
@@ -161,6 +271,11 @@ export class ContentComponent {
   */
 
   public onMouseDown(event: MouseEvent) {
+    // check if right click (contentmenu)
+    if (event.button === 2) return;
+    // close if any contextmenu exist
+    this.contextService.lastContentMenu?.close();
+
     const mouseX: number = event.offsetX
     const mouseY: number = event.offsetY
     this.mouseDown = { mouseX, mouseY }
@@ -192,10 +307,10 @@ export class ContentComponent {
         // ON DRAG EVENT update x and y coordinates of selected elements
         _.forEach(this.umlDiagram.elements, (element: UMLElement) => {
           if (element.selected) {
-            const deltaX = this.mouseMove.mouseX - this.mouseDown.mouseX
-            const deltaY = this.mouseMove.mouseY - this.mouseDown.mouseY
-            element.x += deltaX
-            element.y += deltaY
+            const deltaX = this.mouseMove.mouseX - this.mouseDown.mouseX;
+            const deltaY = this.mouseMove.mouseY - this.mouseDown.mouseY;
+            element.x += deltaX;
+            element.y += deltaY;
           }
         })
 
@@ -214,6 +329,10 @@ export class ContentComponent {
   }
 
   public onMouseUp(event: MouseEvent) {
+    // check if right click (contentmenu)
+    if (event.button === 2) return;
+    // close if any contextmenu exist
+    this.contextService.lastContentMenu?.close();
 
     const mouseX: number = event.offsetX
     const mouseY: number = event.offsetY
@@ -249,13 +368,16 @@ export class ContentComponent {
             // SIMPLE CLICK - check if an element was clicked and select that
             const elementClicked = this.elementClickChecker(ctrlPressed, mouseX, mouseY)
             if (!elementClicked) {
-              // click on blank canvas -> create new shape
-              this.createShape(mouseX, mouseY)
-
+              // unselect if elements are selected
+              if (this.commonService.selectedList.length !== 0) {
+                document.dispatchEvent(new KeyboardEvent('keydown', { 'key': 'escape' }));
+              } else {
+                // click on blank canvas -> create new shape
+                this.createShape(mouseX, mouseY)
+              }
               // check if overlapping paths and elements
               this.recalculatePath()
             }
-
           }
         } else {
           // HIGHLIGHT - select elements under the hightlight
@@ -351,7 +473,7 @@ export class ContentComponent {
 
 
   public calcSelectedNodeList() {
-    this.selectedList = _.filter(this.umlDiagram.elements, (element: UMLElement) => element.selected);
+    this.commonService.selectedList = _.filter(this.umlDiagram.elements, (element: UMLElement) => element.selected);
   }
 
 
@@ -440,8 +562,8 @@ export class ContentComponent {
   }
 
   public calculateHoverPath() {
-    const startX = this.selectedList[0].centerPoint.x;
-    const startY = this.selectedList[0].centerPoint.y;
+    const startX = this.commonService.selectedList[0].centerPoint.x;
+    const startY = this.commonService.selectedList[0].centerPoint.y;
     const endX = this.mouseMove.mouseX;
     const endY = this.mouseMove.mouseY;
     return `M ${startX},${startY} L ${endX},${endY} Z`;
@@ -452,14 +574,13 @@ export class ContentComponent {
       try {
         const x = this.mouseMove.mouseX;
         const y = this.mouseMove.mouseY;
-        const targetCenterX = this.selectedList[0].centerPoint.x;
-        const targetCenterY = this.selectedList[0].centerPoint.y;
+        const targetCenterX = this.commonService.selectedList[0].centerPoint.x;
+        const targetCenterY = this.commonService.selectedList[0].centerPoint.y;
 
         const theta = Math.atan2((targetCenterY - y), (targetCenterX - x)) * (180 / Math.PI);
         return `translate(${x}px, ${y}px) rotate(${theta}deg)`;
       } catch (err) {
-        console.error("ERROR in path head calculation!");
-        debugger;
+        // console.error("ERROR in path head calculation!");
         return `translate(${this.mouseMove.mouseX} ${this.mouseMove.mouseY})`;
       }
     } else {
@@ -478,7 +599,7 @@ export class ContentComponent {
   }
 
   public saveRelationship(mouseX: number, mouseY: number) {
-    const sourceElement = this.selectedList[0];
+    const sourceElement = this.commonService.selectedList[0];
     const targetElement = _.find(this.umlDiagram.elements, (element: UMLElement) => {
       return (mouseX >= element.x
         && mouseX <= element.x + element.width
@@ -509,7 +630,7 @@ export class ContentComponent {
     this.pushUMLDiagram();
   }
 
-  // callled when creating, deleting, moving, toggle element
+  // called when creating, deleting, moving, toggle element
   public recalculatePath() {
     this.umlDiagram.relationships.forEach((item: UMLRelationship) => {
       let sourceElement: UMLElement = _.find(this.umlDiagram.elements, (element: UMLElement) => element.id === item.sourceElement)!;
@@ -561,6 +682,42 @@ export class ContentComponent {
     })
 
     return wallArray;
+  }
+
+
+  /**
+   * CONTENT MENU FUNCTIONS
+  */
+  public onRightClick(event: MouseEvent) {
+    event.preventDefault();
+    const ref = this.contextService.show({
+      x: event.x,
+      y: event.y,
+    })
+
+    ref.onDidDismiss()
+      .subscribe((response: { result: any }) => {
+        switch (response.result) {
+          case 'cut':
+            this.cutBtnClick();
+            break;
+          case 'copy':
+            this.copyBtnClick();
+            break;
+          case 'paste':
+            const coordinates: { x: number; y: number; } = { x: event.offsetX, y: event.offsetY };
+            this.pasteBtnClick(coordinates);
+            break;
+          case 'delete':
+            this.deleteBtnClick();
+            break;
+          case 'selectAll':
+            document.dispatchEvent(new KeyboardEvent('keydown', { ctrlKey: true, key: 'a' }));
+            break;
+          default:
+            break;
+        }
+      })
   }
 
 }
