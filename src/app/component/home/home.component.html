@@ -112,7 +112,7 @@
 
                   <div class="form-outline">
                     <input type="text" id="create-room-name" class="form-control form-control-lg" formControlName="room"
-                      readonly (click)="copyToClipboard('Join me at Room : ' + createRoom.room.value)"
+                      readonly (click)="copyToClipboard(createRoom.room.value)"
                       style="cursor: pointer;" title="Click to copy room details" />
                     <label class="form-label" for="create-room-name">Room Name</label>
                   </div>
