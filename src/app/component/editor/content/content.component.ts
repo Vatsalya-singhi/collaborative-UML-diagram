@@ -149,50 +149,33 @@ export class ContentComponent {
     const pasteContent = this.commonService.pasteContent;
     if (pasteContent.length === 0) return;
 
-    // case -> cut
-    if (this.commonService.selectedList.length === 0) {
-      if (pasteContent.length === 1) {
-        const obj = pasteContent[0];
-        this.umlDiagram.elements.push(new UMLElement({
-          ...obj,
-          x: coordinates ? coordinates.x - (UMLElementDimension.WIDTH / 2) : obj.x,
-          y: coordinates ? coordinates.y - (UMLElementDimension.HEIGHT / 2) : obj.y,
-        }));
-      } else {
-        _.forEach(pasteContent, (obj: UMLElement) => {
-          this.umlDiagram.elements.push(new UMLElement({
-            ...obj,
-            x: coordinates ? obj.x + (obj.x - (coordinates.x - (UMLElementDimension.WIDTH / 2))) : obj.x,
-            y: coordinates ? obj.y + (obj.y - (coordinates.y - (UMLElementDimension.HEIGHT / 2))) : obj.y,
-          }));
-        })
+    const condition = (this.commonService.selectedList.length === 0) ? "cut" : "copy";
+    const centralX = _.reduce(pasteContent, (sum, obj) => sum + obj.x, 0) / pasteContent.length;
+    const centralY = _.reduce(pasteContent, (sum, obj) => sum + obj.y, 0) / pasteContent.length;
+
+    let deltaX = 0;
+    let deltaY = 0;
+    if (coordinates) {
+      deltaX = coordinates.x - centralX - (UMLElementDimension.WIDTH / 2);
+      deltaY = coordinates.y - centralY - (UMLElementDimension.HEIGHT / 2);
+    } else {
+      if (condition === "copy") {
+        deltaX += 75;
+        deltaY += 75;
       }
     }
-    // case -> copy
-    if (this.commonService.selectedList.length > 0) {
-      if (pasteContent.length === 1) {
-        const obj = pasteContent[0];
-        this.umlDiagram.elements.push(new UMLElement({
-          ...obj,
-          id: (null as any), // sets new ID
-          name: `Copy of ${obj.name}`,
-          x: coordinates ? coordinates.x - (UMLElementDimension.WIDTH / 2) : obj.x + 75,
-          y: coordinates ? coordinates.y - (UMLElementDimension.HEIGHT / 2) : obj.y + 75,
-        }));
-      } else {
-        _.forEach(pasteContent, (obj: UMLElement) => {
-          this.umlDiagram.elements.push(new UMLElement({
-            ...obj,
-            id: (null as any), // sets new ID
-            name: `Copy of ${obj.name}`,
-            // x: obj.x + 75,
-            // y: obj.y + 75,
-            x: coordinates ? coordinates.x - (UMLElementDimension.WIDTH / 2) : obj.x + 75,
-            y: coordinates ? coordinates.y - (UMLElementDimension.HEIGHT / 2) : obj.y + 75,
-          }));
-        })
+
+    _.forEach(pasteContent, (obj: UMLElement) => {
+      let updateObj = {
+        id: (condition === "cut") ? obj.id : (null as any),
+        name: (condition === "cut") ? obj.name : `Copy of ${obj.name}`,
+        x: obj.x + deltaX,
+        y: obj.y + deltaY,
       }
-    }
+      this.umlDiagram.elements.push(new UMLElement({ ...obj, ...updateObj }));
+    })
+
+
 
     // reset
     this.commonService.pasteContent = [];
@@ -324,10 +307,10 @@ export class ContentComponent {
         // ON DRAG EVENT update x and y coordinates of selected elements
         _.forEach(this.umlDiagram.elements, (element: UMLElement) => {
           if (element.selected) {
-            const deltaX = this.mouseMove.mouseX - this.mouseDown.mouseX
-            const deltaY = this.mouseMove.mouseY - this.mouseDown.mouseY
-            element.x += deltaX
-            element.y += deltaY
+            const deltaX = this.mouseMove.mouseX - this.mouseDown.mouseX;
+            const deltaY = this.mouseMove.mouseY - this.mouseDown.mouseY;
+            element.x += deltaX;
+            element.y += deltaY;
           }
         })
 
@@ -722,7 +705,7 @@ export class ContentComponent {
             this.copyBtnClick();
             break;
           case 'paste':
-            const coordinates: { x: number; y: number; } = { x: event.x, y: event.y };
+            const coordinates: { x: number; y: number; } = { x: event.offsetX, y: event.offsetY };
             this.pasteBtnClick(coordinates);
             break;
           case 'delete':
