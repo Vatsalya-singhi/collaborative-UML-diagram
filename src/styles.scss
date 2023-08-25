@@ -2838,3 +2838,13 @@ body.dark {
     color: #333 !important;
   }
 }
+
+.demo-icon-share {
+  background-image: url("./assets/icons/share.svg");
+}
+
+.demo-icon-videocall {
+  // background-image: url("./assets/icons/video-call2.png");
+  background-image: url("./assets/icons/video-call3.png");
+  background-size: 17px auto;
+}

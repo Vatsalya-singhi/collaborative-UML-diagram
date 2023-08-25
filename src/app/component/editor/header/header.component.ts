@@ -24,6 +24,8 @@ export class HeaderComponent {
     return document.fullscreenElement !== null;
   }
 
-
+  public leaveRoom() {
+    console.log("Leave Room clicked !");
+  }
 
 }

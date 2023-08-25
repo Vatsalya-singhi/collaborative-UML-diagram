@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 import { EditorComponent } from './component/editor/editor.component';
 import { authGuard } from './shared/guard/auth.guard';
+import { roomGuard } from './shared/guard/room.guard';
 
 
 const routes: Routes = [
@@ -19,7 +20,7 @@ const routes: Routes = [
   {
     path: "editor",
     component: EditorComponent,
-    canActivate: [authGuard],
+    canActivate: [authGuard, roomGuard],
     pathMatch: "full",
   },
   {

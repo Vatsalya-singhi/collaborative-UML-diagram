@@ -28,6 +28,29 @@ import { DialogModule } from './shared/component/dialog/dialog.module';
 import { ContentMenuModule } from './shared/component/context-menu/context-menu.module';
 import { ContentMenu_CONFIG_TOKEN, defaultContentMenuConfig } from './shared/component/context-menu/context-menu-config';
 
+import { SocketIoModule, SocketIoConfig } from 'ngx-socket-io';
+
+const socketOptions: SocketIoConfig['options'] = {
+  reconnectionAttempts: 1,
+  reconnection: false,
+  autoConnect: true,
+};
+
+const config: SocketIoConfig = {
+  // url: 'http://localhost:3000',
+  url: 'https://canvassocketypescript.herokuapp.com',
+  //   url: 'https://canvasharesocket.herokuapp.com',
+  // options : socketOptions,
+  //   options: {
+  //       reconnection : false,
+  //       reconnectionAttempts : 5,
+  //       reconnectionDelay : 1000,
+  //       reconnectionDelayMax : 5000,
+  //       autoConnect : true,
+  //       upgrade : true,
+  //       path : '/',
+  //   },
+};
 
 @NgModule({
   declarations: [
@@ -61,6 +84,8 @@ import { ContentMenu_CONFIG_TOKEN, defaultContentMenuConfig } from './shared/com
     ToastModule.forRoot(),
     DialogModule.forRoot(),
     ContentMenuModule.forRoot(),
+
+    SocketIoModule.forRoot(config),
   ],
   providers: [
     {

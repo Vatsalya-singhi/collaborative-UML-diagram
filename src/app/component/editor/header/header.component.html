@@ -1,11 +1,13 @@
 <header class="demo-header">
 
   <span>
-    <img src="../../../assets/icons/logo.svg" class="demo-y-logo">
+    <a class="github-header-link m-0 p-0" style="display:flex; align-items:center;justify-content:center">
+      <img src="../../../assets/icons/logo3.png" class="demo-y-logo header-icons" style=" height: 40px; width: 40px; ">
+    </a>
   </span>
 
   <span class="demo-title">
-    Collaborative UML Editor Demo
+    Collaborative UML Editor
   </span>
 
   <div class="demo-header-right" style="margin-left: auto; display: flex;">
@@ -14,20 +16,27 @@
     <div class="github-header-link" title="Cloud Sync" style="display:flex; align-items:center;justify-content:center">
 
       <ng-container *ngIf="loading">
-        <img src="../../../assets/icons/cloud_sync.svg" class="demo-y-logo" style="height:40px; width: 40px">
+        <img src="../../../assets/icons/cloud_sync.svg" class="demo-y-logo header-icons">
       </ng-container>
 
       <ng-container *ngIf="!loading">
-        <img src="../../../assets/icons/cloud_done.svg" class="demo-y-logo" style="height:40px; width: 40px">
+        <img src="../../../assets/icons/cloud_done.svg" class="demo-y-logo header-icons">
       </ng-container>
 
     </div>
 
-    <a href="#" class="github-header-link" title="View on GitHub" target="_blank"
-      style="display:flex; align-items:center;justify-content:center">
-      <img src="../../../assets/icons/github.svg" class="demo-y-logo" style="height:40px; width: 40px">
+    <a href="https://github.com/Vatsalya-singhi/collaborative-UML-diagram" class="github-header-link"
+      title="View on GitHub" target="_blank" style="display:flex; align-items:center;justify-content:center">
+      <img src="../../../assets/icons/github.svg" class="demo-y-logo header-icons">
     </a>
+
     <button class="demo-fullscreen-button" title="Toggle fullscreen mode" (click)="toggleFullScreen()"></button>
+
+    <a class="github-header-link" title="Leave Room" style="display:flex; align-items:center;justify-content:center"
+      (click)="leaveRoom();">
+      <img src="../../../assets/icons/log-out.svg" class="demo-y-logo header-icons">
+    </a>
+
   </div>
 
 </header>
