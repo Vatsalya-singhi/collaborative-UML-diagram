@@ -283,6 +283,12 @@ export class AuthComponent {
   public githubLogin(): void {
     const provider = new GithubAuthProvider();
     provider.addScope('repo');
+    provider.addScope('user');
+
+    // provider.setCustomParameters({
+    //   'allow_signup': 'false',
+    // });
+
 
     signInWithPopup(this.auth, provider)
       .then((result: UserCredential) => {
