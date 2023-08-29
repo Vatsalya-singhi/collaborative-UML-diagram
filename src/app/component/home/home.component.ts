@@ -6,6 +6,8 @@ import { Router } from '@angular/router';
 import { DialogService } from 'src/app/shared/component/dialog';
 import { ToastService } from 'src/app/shared/component/toast';
 import { CommonService } from 'src/app/shared/service/common.service';
+import { LoggerService } from 'src/app/shared/service/logger.service';
+import { SocketService } from 'src/app/shared/service/socket.service';
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
@@ -20,15 +22,17 @@ import { CommonService } from 'src/app/shared/service/common.service';
 export class HomeComponent {
 
   public auth: Auth = inject(Auth);
-  public common: CommonService = inject(CommonService);
-  public toastService = inject(ToastService);
-  public dialogService = inject(DialogService);
-  public router = inject(Router);
-  public randomColor = "#000000".replace(/0/g, function () { return (~~(Math.random() * 16)).toString(16); });
+  public router: Router = inject(Router);
+  public randomColor: string = "#000000".replace(/0/g, function () { return (~~(Math.random() * 16)).toString(16); });
   public profilePhoto = this.auth?.currentUser?.photoURL;
   public alive: boolean = true;
   public createRoomForm: FormGroup;
   public joinRoomForm: FormGroup;
+  public common: CommonService = inject(CommonService);
+  public toastService: ToastService = inject(ToastService);
+  public dialogService: DialogService = inject(DialogService);
+  public socketService: SocketService = inject(SocketService);
+  public loggerService: LoggerService = inject(LoggerService);
 
   constructor() { }
 
@@ -67,10 +71,36 @@ export class HomeComponent {
 
     const room = this.createRoom.room.value;
     const password = this.createRoom.password.value;
+    const editCan = this.createRoom.editCan.value;
 
-    this.saveRoomLocally({ room: room, password: password, });
-    this.common.setProvider(room, password);
-    this.router.navigate(['/editor']);
+    const dialogRef = this.dialogService.show({ type: "loader", text: "Setting up the essentials..." });
+    this.socketService
+      .createRoom(room, password, editCan, this.auth.currentUser?.uid ?? "", this.auth.currentUser?.photoURL ?? "")
+      .then((data) => {
+        dialogRef.close();
+        this.toastService.show({ type: "success", text: data.message, });
+        if (data.type === 'success') {
+          // save locally
+          this.saveRoomLocally({ room: room, password: password });
+          // set configuration
+          this.socketService.configuration.id = data?.user?.id ?? null;
+          // set providers for yjs
+          this.common.setProvider(room, password);
+          // redirect to editor page
+          this.router.navigate(['/editor']);
+        } else {
+          localStorage.removeItem('room');
+        }
+      })
+      .catch(async (err) => {
+        dialogRef.close();
+        await this.loggerService.log({
+          error: err.message,
+          type: 'create-room',
+          createdAt: new Date(),
+        });
+        this.toastService.show({ type: "error", text: err?.message ?? "Please try again." });
+      })
   }
 
   public onJoin(): void {
@@ -78,9 +108,35 @@ export class HomeComponent {
 
     const room = this.joinRoom.room.value;
     const password = this.joinRoom.password.value;
+    const userName = this.joinRoom.userName.value;
 
-    this.common.setProvider(room, password);
-    this.router.navigate(['/editor']);
+    const dialogRef = this.dialogService.show({ type: "loader", text: "Joining Room..." });
+    this.socketService
+      .joinRoom(room, password, userName, 'joinee', this.auth.currentUser?.uid ?? "", this.auth.currentUser?.photoURL ?? "",)
+      .then(async (data) => {
+        dialogRef.close();
+        this.toastService.show({ type: "success", text: data.message, });
+        if (data.type === 'success') {
+          // save locally
+          this.saveRoomLocally({ room: room, password: password });
+          // set configuration
+          this.socketService.configuration.id = data.user ? data.user.id : null;
+          // set providers for yjs
+          this.common.setProvider(room, password);
+          // redirect to editor page
+          this.router.navigate(['/editor']);
+        } else {
+          localStorage.removeItem('room');
+        }
+      }).catch(async (err) => {
+        dialogRef.close();
+        await this.loggerService.log({
+          error: err.message,
+          type: 'join-room',
+          createdAt: new Date(),
+        });
+        this.toastService.show({ type: "error", text: err?.message ?? "Please try again." });
+      })
   }
 
 

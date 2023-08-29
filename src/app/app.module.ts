@@ -37,19 +37,10 @@ const socketOptions: SocketIoConfig['options'] = {
 };
 
 const config: SocketIoConfig = {
-  // url: 'http://localhost:3000',
-  url: 'https://canvassocketypescript.herokuapp.com',
-  //   url: 'https://canvasharesocket.herokuapp.com',
+  url: 'http://localhost:3000',
+  // url: 'https://canvassocketypescript.herokuapp.com',
+  // url: 'https://canvasharesocket.herokuapp.com',
   // options : socketOptions,
-  //   options: {
-  //       reconnection : false,
-  //       reconnectionAttempts : 5,
-  //       reconnectionDelay : 1000,
-  //       reconnectionDelayMax : 5000,
-  //       autoConnect : true,
-  //       upgrade : true,
-  //       path : '/',
-  //   },
 };
 
 @NgModule({
