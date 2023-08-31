@@ -1,0 +1,55 @@
+.parent {
+  width: 350px;
+  z-index: 1000;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -500px;
+  transition: all 250ms ease-in-out;
+}
+
+.parent.show {
+  right: 0px;
+}
+
+.glass-bg {
+  background: rgba(255, 255, 255, 0.5);
+  border: 10px;
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  box-shadow: 0 25px 45px #0000001a;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+video {
+  width: 100%;
+  border-radius: 25px;
+  padding: 5px;
+  transform: rotateY(180deg);
+  -webkit-transform: rotateY(180deg); /* Safari and Chrome */
+  -moz-transform: rotateY(180deg); /* Firefox */
+}
+
+.user-video {
+  position: relative;
+}
+
+.controls {
+  position: absolute;
+  bottom: 15px;
+  background: white;
+  padding: 5px;
+  border-radius: 10px;
+  gap: 10px;
+}
+
+@import url("https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap");
+.strong {
+  // make it sexy
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizelegibility;
+  letter-spacing: -0.25px;
+  color: #292929;
+}

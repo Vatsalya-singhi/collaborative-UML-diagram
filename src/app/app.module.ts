@@ -29,6 +29,7 @@ import { ContentMenuModule } from './shared/component/context-menu/context-menu.
 import { ContentMenu_CONFIG_TOKEN, defaultContentMenuConfig } from './shared/component/context-menu/context-menu-config';
 
 import { SocketIoModule, SocketIoConfig } from 'ngx-socket-io';
+import { CallPanelComponent } from './component/editor/call-panel/call-panel.component';
 
 const socketOptions: SocketIoConfig['options'] = {
   reconnectionAttempts: 1,
@@ -53,6 +54,7 @@ const config: SocketIoConfig = {
     HeaderComponent,
 
     AbsolutePipe,
+      CallPanelComponent,
   ],
   imports: [
     BrowserModule,

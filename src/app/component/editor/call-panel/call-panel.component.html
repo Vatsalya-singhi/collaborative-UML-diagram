@@ -1,0 +1,44 @@
+<div class="parent glass-bg" [ngClass]="{'show': showFlag}">
+
+  <div class="container my-2 d-flex align-items-center justify-content-between">
+    <h4 class="strong my-1">User List</h4>
+    <button class="btn btn-sm btn-outline-dark navbar-text" (click)="togglePanel();">
+      <i class="fa-regular fa-circle-xmark"></i>
+    </button>
+  </div>
+
+
+  <div class="video-container">
+
+    <!-- list of other user feeds -->
+    <ng-template *ngFor="let id of idList ; trackBy: trackById">
+      <video class="inherit" [id]="id" playsinline autoplay></video>
+    </ng-template>
+
+    <!-- user video feed -->
+    <div class="user-video d-flex align-items-center justify-content-center">
+      <video class="video" id="userVideo" playsinline autoplay>
+      </video>
+      <!-- user controls -->
+      <div class="controls d-flex align-items-center justify-content-center">
+        <button type="button" class="btn rounded-pill btn-sm" (click)="toggleMic();" title="toggle mic"
+          [ngClass]="{'btn-outline-primary': micFlag, 'btn-outline-danger': !micFlag }">
+          <i *ngIf="micFlag" class="fa-solid fa-microphone"></i>
+          <i *ngIf="!micFlag" class="fa-solid fa-microphone-slash"></i>
+        </button>
+        <button type="button" class="btn rounded-pill btn-sm" (click)="toggleCam();" title="toggle video"
+          [ngClass]="{'btn-outline-primary': camFlag, 'btn-outline-danger': !camFlag }">
+          <i *ngIf="camFlag" class="fa-solid fa-video"></i>
+          <i *ngIf="!camFlag" class="fa-solid fa-video-slash"></i>
+        </button>
+        <button type="button" class="btn btn-outline-info rounded-pill btn-sm" (click)="reverseCam();"
+          title="reverse camera">
+          <i class="fa-solid fa-camera-rotate"></i>
+        </button>
+      </div>
+    </div>
+
+
+  </div>
+
+</div>

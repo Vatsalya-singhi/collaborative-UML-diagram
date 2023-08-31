@@ -1,6 +1,7 @@
 import { Component, ViewChild } from '@angular/core';
 import { ContentComponent } from './content/content.component';
 import { TOOLTYPE } from 'src/app/shared/enum/common.enum';
+import { CallPanelComponent } from './call-panel/call-panel.component';
 
 @Component({
   selector: 'app-editor',
@@ -10,6 +11,7 @@ import { TOOLTYPE } from 'src/app/shared/enum/common.enum';
 export class EditorComponent {
 
   @ViewChild(ContentComponent, { static: false }) public contentComponent: ContentComponent;
+  @ViewChild(CallPanelComponent, { static: false }) public callPanelComponent: CallPanelComponent;
 
   public loading: boolean = false;
 
@@ -48,6 +50,11 @@ export class EditorComponent {
       case TOOLTYPE.DELETE:
         this.contentComponent.deleteBtnClick();
         break;
+      case TOOLTYPE.CALLPANEL:
+        this.callPanelComponent.togglePanel();
+        break;
+
+
     }
   }
 

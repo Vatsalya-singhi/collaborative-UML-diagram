@@ -126,6 +126,10 @@ export class ToolbarComponent {
     localStorage.setItem('theme', this.darkMode ? THEME.DARK : THEME.LIGHT);
   }
 
+  public toggleCallPanel() {
+    this.emitEvent.emit({ type: TOOLTYPE.CALLPANEL, payload: null });
+  }
+
   /**
    * HELPER FUNCTIONS
   */
