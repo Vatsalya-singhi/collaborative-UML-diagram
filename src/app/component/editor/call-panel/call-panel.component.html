@@ -15,10 +15,10 @@
       <video class="inherit" [id]="id" playsinline autoplay></video>
     </ng-template>
 
+
     <!-- user video feed -->
     <div class="user-video d-flex align-items-center justify-content-center">
-      <video class="video" id="userVideo" playsinline autoplay>
-      </video>
+      <video class="video" id="userVideo" playsinline autoplay></video>
       <!-- user controls -->
       <div class="controls d-flex align-items-center justify-content-center">
         <button type="button" class="btn rounded-pill btn-sm" (click)="toggleMic();" title="toggle mic"
@@ -31,7 +31,7 @@
           <i *ngIf="camFlag" class="fa-solid fa-video"></i>
           <i *ngIf="!camFlag" class="fa-solid fa-video-slash"></i>
         </button>
-        <button type="button" class="btn btn-outline-info rounded-pill btn-sm" (click)="reverseCam();"
+        <button type="button" class="btn btn-outline-warning rounded-pill btn-sm" (click)="reverseCam();"
           title="reverse camera">
           <i class="fa-solid fa-camera-rotate"></i>
         </button>

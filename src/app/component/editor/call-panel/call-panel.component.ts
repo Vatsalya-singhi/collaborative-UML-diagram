@@ -51,8 +51,8 @@ export class CallPanelComponent {
   public userVideo: HTMLMediaElement;
   public otherVideo1: HTMLMediaElement;
 
-  public audioSelect: HTMLMediaElement;
-  public videoSelect: HTMLMediaElement;
+  // public audioSelect: HTMLMediaElement;
+  // public videoSelect: HTMLMediaElement;
   public audioOptions: any[] = [];
   public videoOptions: any[] = [];
   public audioSource: any = null;
@@ -78,12 +78,10 @@ export class CallPanelComponent {
 
   public ngAfterViewInit(): void {
 
-    this.audioSelect = (document.getElementById('audioSource') as HTMLMediaElement);
-    this.videoSelect = (document.getElementById('videoSource') as HTMLMediaElement);
-    this.userVideo = (document.getElementById('userVideo') as HTMLMediaElement);
-
+    // this.audioSelect = (document.getElementById('audioSource') as HTMLMediaElement);
+    // this.videoSelect = (document.getElementById('videoSource') as HTMLMediaElement);
+    this.userVideo = (document.getElementById('userVideo') as HTMLMediaElement)!;
     this.userVideo.muted = true;
-
     this.userVideo.autoplay = true;
 
     this.getStream(false)
@@ -366,33 +364,31 @@ export class CallPanelComponent {
 
   public toggleMic() {
     this.micFlag = !this.micFlag;
-    this.getStream()
-      .then((val) => {
-        console.log('mic toggle');
-      }).catch(() => {
-      });
+    this.getStream().then(() => {
+      console.log('mic toggle');
+    }).catch((err) => {
+      console.log('err=>', err);
+    });
   }
 
   public toggleCam() {
     this.camFlag = !this.camFlag;
     // (this.userVideo.srcObject as MediaStream).getTracks().map(t => t.stop());
-    this.getStream()
-      .then((val) => {
-        console.log('cam toggle');
-      }).catch((err) => {
-        console.log('err=>', err);
-      });
+    this.getStream().then(() => {
+      console.log('cam toggle');
+    }).catch((err) => {
+      console.log('err=>', err);
+    });
   }
 
   public reverseCam() {
     this.camSide = (this.camSide === 'user') ? 'environment' : 'user';
     // (this.userVideo.srcObject as MediaStream).getTracks().map(t => t.stop());
-    this.getStream()
-      .then((val) => {
-        console.log('cam reverse');
-      }).catch((err) => {
-        console.log('err=>', err);
-      });
+    this.getStream().then(() => {
+      console.log('cam reverse');
+    }).catch((err) => {
+      console.log('err=>', err);
+    });
   }
 
 
@@ -541,8 +537,8 @@ export class CallPanelComponent {
 
 
   /**
-     * RESET FUNCTIONS
-     */
+    * RESET FUNCTIONS
+  */
 
 
   public haltAllServices(): Promise<string> {
