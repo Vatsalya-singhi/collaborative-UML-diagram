@@ -561,7 +561,8 @@ export class CallPanelComponent {
 
   public stopOtherStreams(): void {
     // new
-    const otherVideoList: HTMLCollectionOf<HTMLMediaElement> = (document.getElementById('slides')!.getElementsByClassName('video') as HTMLCollectionOf<HTMLMediaElement>);
+    // const otherVideoList: HTMLCollectionOf<HTMLMediaElement> = (document.getElementById('slides')!.getElementsByClassName('video') as HTMLCollectionOf<HTMLMediaElement>);
+    const otherVideoList: HTMLCollectionOf<HTMLMediaElement> = document.getElementsByClassName("other-user-feed") as HTMLCollectionOf<HTMLMediaElement>;
     if (otherVideoList.length > 0) {
       for (let i = 0; i < otherVideoList.length; i++) {
         const otherVideo: HTMLMediaElement = otherVideoList[i];

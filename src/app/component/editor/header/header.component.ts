@@ -1,4 +1,4 @@
-import { Component, Inject, Input } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, Output } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 
 @Component({
@@ -9,6 +9,7 @@ import { DOCUMENT } from '@angular/common';
 export class HeaderComponent {
 
   @Input() loading: boolean = false;
+  @Output() leaveRoomEvent = new EventEmitter<any>();
 
   constructor(@Inject(DOCUMENT) private document: Document) { }
 
@@ -25,7 +26,7 @@ export class HeaderComponent {
   }
 
   public leaveRoom() {
-    console.log("Leave Room clicked !");
+    this.leaveRoomEvent.emit();
   }
 
 }

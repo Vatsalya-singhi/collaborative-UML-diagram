@@ -1,7 +1,11 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, inject } from '@angular/core';
 import { ContentComponent } from './content/content.component';
 import { TOOLTYPE } from 'src/app/shared/enum/common.enum';
 import { CallPanelComponent } from './call-panel/call-panel.component';
+import { DialogService } from 'src/app/shared/component/dialog';
+import { Router } from '@angular/router';
+import { SocketService } from 'src/app/shared/service/socket.service';
+import { CommonService } from 'src/app/shared/service/common.service';
 
 @Component({
   selector: 'app-editor',
@@ -14,11 +18,58 @@ export class EditorComponent {
   @ViewChild(CallPanelComponent, { static: false }) public callPanelComponent: CallPanelComponent;
 
   public loading: boolean = false;
+  public dialog: DialogService = inject(DialogService);
+  public socket: SocketService = inject(SocketService);
+  public commonService: CommonService = inject(CommonService);
+  public router: Router = inject(Router);
+
 
   constructor() { }
 
   public setloading(loading: boolean) {
     this.loading = loading;
+  }
+
+  public leaveRoomEvent() {
+    const dialogRef = this.dialog.show({
+      type: 'confirm',
+      header: "Alert",
+      text: `Do you want to leave this room ?`,
+      templateContext: {
+        buttons: [
+          {
+            text: 'No',
+            cssClass: 'primary',
+            value: false,
+            handler: () => false
+          }, {
+            text: 'Yes',
+            cssClass: 'primary',
+            value: true,
+            handler: () => true
+          }
+        ],
+      }
+    });
+
+    dialogRef.onDidDismiss()
+      .subscribe(async (response: { result: any }) => {
+        // handle false and null case
+        if (!response.result) return;
+
+        // stop streaming
+        try {
+          await this.callPanelComponent.haltAllServices();
+        } catch (err) {
+          console.log("haltAllServices error occured! ");
+        }
+        // socket service call
+        this.socket.leaveRoom();
+        // common service yjs call
+        this.commonService.disconnectProvider();
+        // redirect to home
+        this.router.navigate([`/home`]);
+      });
   }
 
   public onEventEmit(event: { type: TOOLTYPE, payload: any }) {

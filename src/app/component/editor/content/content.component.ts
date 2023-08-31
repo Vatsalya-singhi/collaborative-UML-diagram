@@ -5,6 +5,12 @@ import * as _ from "lodash";
 import { AStarService } from 'src/app/shared/path-finder-algo/a-star.service';
 import { CommonService } from 'src/app/shared/service/common.service';
 import { ContentMenuService } from 'src/app/shared/component/context-menu';
+import { SocketService } from 'src/app/shared/service/socket.service';
+import { takeWhile } from 'rxjs';
+import { ToastService } from 'src/app/shared/component/toast';
+import { Auth } from '@angular/fire/auth';
+import { DialogService } from 'src/app/shared/component/dialog';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-content',
@@ -12,6 +18,9 @@ import { ContentMenuService } from 'src/app/shared/component/context-menu';
   styleUrls: ['./content.component.scss']
 })
 export class ContentComponent {
+
+  public alive: boolean = true;
+  public userList: any[] = [];
 
   public umlDiagram: UMLDiagram;
 
@@ -26,9 +35,14 @@ export class ContentComponent {
   public activeRelationship: UMLRelationshipType;
   @Output() loadingEvent = new EventEmitter<boolean>();
 
-  public contextService = inject(ContentMenuService);
+  public contextService: ContentMenuService = inject(ContentMenuService);
+  public astar: AStarService = inject(AStarService);
+  public commonService: CommonService = inject(CommonService);
+  public socket: SocketService = inject(SocketService);
+  public toast: ToastService = inject(ToastService);
+  public auth: Auth = inject(Auth);
 
-  constructor(public astar: AStarService, public commonService: CommonService) {
+  constructor() {
     // this.commonService.setProvider("room", "room");
     this.umlDiagram = new UMLDiagram();
   }
@@ -40,6 +54,7 @@ export class ContentComponent {
   public ngOnInit(): void {
     // set Listeners
     this.yjsListener();
+    this.startSocketListening();
 
     const svgElement: HTMLElement = document.getElementById("svg")!;
     if (!svgElement) {
@@ -52,8 +67,13 @@ export class ContentComponent {
   }
 
   public ngOnDestroy(): void {
-    this.commonService.disconnectProvider();
-    this.commonService.removeEventListener();
+    try {
+      this.commonService.disconnectProvider();
+    } catch (err) {
+      console.log("ngOnDestroy Error");
+    }
+
+    this.alive = false;
   }
 
 
@@ -718,6 +738,76 @@ export class ContentComponent {
             break;
         }
       })
+  }
+
+
+
+  /**
+   * SOCKET SERVICE FUNCTIONS
+  */
+
+  public startSocketListening(): void {
+
+    // fetchMessage
+    this.socket.fetchMessage().pipe(takeWhile(() => this.alive)).subscribe(async (data: any) => {
+      console.log('fetchMessage=>', data);
+      this.toast.show({ type: "info", text: data.message });
+
+      if (data.type === 'welcome-message') {
+
+      }
+      if (data.type === 'user-joined-message') {
+        // do video call logic
+      }
+      if (data.type === 'user-left-message') {
+        // do video call logic
+      }
+    });
+
+    // roomUsers
+    this.socket.roomUsers().pipe(takeWhile(() => this.alive)).subscribe((userList) => {
+      console.log('roomUsers=>', userList);
+      if (userList && userList.users) {
+        this.userList = userList.users;
+        this.socket.userList$.next(userList.users);
+
+        // update socket config
+        const arr: any[] = userList.users;
+
+        const userObject = arr.find((user) => user.authID === this.auth.currentUser?.uid);
+
+        if (userObject) {
+          this.socket.configuration.editCan = userObject.editCan;
+          this.socket.configuration.role = userObject.role;
+        }
+
+      }
+    });
+
+    // Config
+    this.socket.config().pipe(takeWhile(() => this.alive)).subscribe((userObject: any) => {
+      console.log('config object=>', userObject);
+      if (userObject) {
+        this.socket.configuration.editCan = userObject.editCan;
+        this.socket.configuration.role = userObject.role;
+
+        if (this.socket.configuration.editCan) {
+          this.toast.show({ type: "info", text: 'User granted access !' });
+        } else {
+          this.toast.show({ type: "info", text: 'User access now revoked !' });
+        }
+      }
+    });
+
+  }
+
+  public canUserEdit(): boolean {
+    //check if user can edit
+    if (this.socket.configuration && !this.socket.configuration.editCan && this.socket.configuration.role === 'joinee') {
+      // this.dialog.showToast('User doesn\'t have edit access..');
+      return false;
+    }
+    return true;
   }
 
 }

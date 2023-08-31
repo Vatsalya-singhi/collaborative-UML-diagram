@@ -79,6 +79,13 @@ export class CommonService {
     return obs$;
   }
 
+
+  public removeEventListener() {
+    this.yMap.unobserveDeep((event: Y.YEvent<any>[]) => {
+      console.log('on unobserve=>', event);
+    })
+  }
+
   public disconnectProvider() {
     try {
       this.provider?.disconnect();
@@ -87,10 +94,5 @@ export class CommonService {
     }
   }
 
-  public removeEventListener() {
-    this.yMap.unobserveDeep((event: Y.YEvent<any>[]) => {
-      console.log('on unobserve=>', event);
-    })
-  }
 
 }
