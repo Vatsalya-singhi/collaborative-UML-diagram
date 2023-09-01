@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
+import { Auth } from '@angular/fire/auth';
 import { takeWhile } from 'rxjs';
 import { SocketService } from 'src/app/shared/service/socket.service';
 
@@ -51,18 +52,18 @@ export class CallPanelComponent {
   public userVideo: HTMLMediaElement;
   public otherVideo1: HTMLMediaElement;
 
-  // public audioSelect: HTMLMediaElement;
-  // public videoSelect: HTMLMediaElement;
   public audioOptions: any[] = [];
   public videoOptions: any[] = [];
   public audioSource: any = null;
   public videoSource: any = null;
 
   public idList: string[] = [];
+  public currentUserInitials = "";
 
   constructor(
     public socket: SocketService,
     public cdr: ChangeDetectorRef,
+    public auth: Auth,
   ) {
     (navigator as any).getUserMedia = (navigator as any).getUserMedia || (navigator as any).webkitGetUserMedia || (navigator as any).mozGetUserMedia || (navigator as any).msGetUserMedia;
     //invoke all listeners
@@ -75,11 +76,11 @@ export class CallPanelComponent {
 
   }
 
+  public ngOnInit(): void {
+    this.currentUserInitials = this.getInitials(this.auth.currentUser?.displayName ?? "User");
+  }
 
   public ngAfterViewInit(): void {
-
-    // this.audioSelect = (document.getElementById('audioSource') as HTMLMediaElement);
-    // this.videoSelect = (document.getElementById('videoSource') as HTMLMediaElement);
     this.userVideo = (document.getElementById('userVideo') as HTMLMediaElement)!;
     this.userVideo.muted = true;
     this.userVideo.autoplay = true;
@@ -412,12 +413,12 @@ export class CallPanelComponent {
   // stop user side streaming
   public stopUserStream(): void {
     this.userVideo.pause();
-    this.userVideo.src = '';
+    // this.userVideo.src = '';
     if (this.localStream) {
       this.localStream.getTracks().forEach((track: MediaStreamTrack) => track.stop());
     }
-    (this.userVideo.srcObject as MediaStream) = null!;
-    this.localStream = null!;
+    // (this.userVideo.srcObject as MediaStream) = null!;
+    // this.localStream = null!;
   }
 
   public getUserMediaCommonFunctionCall(id: string, flag: number): Promise<MediaStream | any> {
@@ -432,7 +433,7 @@ export class CallPanelComponent {
             if (flag === 3) {
               try {
                 if (this.userVideo) {
-                  this.userVideo.srcObject = null;
+                  // this.userVideo.srcObject = null;
                   this.userVideo.srcObject = stream;
                   await this.userVideo.play();
                 }
@@ -474,11 +475,11 @@ export class CallPanelComponent {
           resolve(this.localStream);
         }).catch((err) => {
 
-          this.localStream = null!;
+          // this.localStream = null!;
 
           if (flag === 1 || flag === 3) {
             if (flag === 1 && this.userVideo) {
-              this.userVideo.srcObject = null;
+              // this.userVideo.srcObject = null;
               this.userVideo.pause();
             }
             resolve(err);
@@ -546,7 +547,7 @@ export class CallPanelComponent {
       try {
         Object.keys(this.peerConnections).forEach((id: string, index: number) => {
           this.peerConnections[id].close();
-          this.peerConnections[id] = null!;
+          // this.peerConnections[id] = null!;
           delete this.peerConnections[id];
         });
         console.log('peerConnections=>', this.peerConnections);
@@ -567,8 +568,8 @@ export class CallPanelComponent {
       for (let i = 0; i < otherVideoList.length; i++) {
         const otherVideo: HTMLMediaElement = otherVideoList[i];
         otherVideo.pause();
-        otherVideo.src = '';
-        (otherVideo.srcObject as MediaStream) = null!;
+        // otherVideo.src = '';
+        // (otherVideo.srcObject as MediaStream) = null!;
         const stream = (otherVideo.srcObject as MediaStream);
         if (stream != null) {
           stream.getTracks().forEach((track: MediaStreamTrack) => track.stop());
@@ -641,6 +642,15 @@ export class CallPanelComponent {
 
   public togglePanel() {
     this.showFlag = !this.showFlag;
+  }
+
+
+  /**
+   * VIDEO EVENT HANDLERS
+  */
+
+  public getInitials(name: string) {
+    return name.match(/(\b\S)?/g)!.join("");
   }
 
 }

@@ -2,9 +2,8 @@
 
   <div class="container my-2 d-flex align-items-center justify-content-between">
     <h4 class="strong my-1">User List</h4>
-    <button class="btn btn-sm btn-outline-dark navbar-text" (click)="togglePanel();">
-      <i class="fa-regular fa-circle-xmark"></i>
-    </button>
+    <i title="Close Call Panel" (click)="togglePanel();" class="fa-solid fa-circle-xmark fa-2xl p-0"
+      style="color: black; cursor:pointer;"></i>
   </div>
 
 
@@ -17,25 +16,30 @@
 
 
     <!-- user video feed -->
-    <div class="user-video d-flex align-items-center justify-content-center">
+    <div class="user-video d-flex align-items-center justify-content-center" [attr.data-initials]="currentUserInitials">
+
       <video class="video" id="userVideo" playsinline autoplay></video>
+
       <!-- user controls -->
-      <div class="controls d-flex align-items-center justify-content-center">
-        <button type="button" class="btn rounded-pill btn-sm" (click)="toggleMic();" title="toggle mic"
+      <div class="controls d-flex align-items-center justify-content-center glass-bg">
+        <!-- mic control -->
+        <button type="button" class="btn btn-sm rounded-pill bg-white" (click)="toggleMic();" title="toggle mic"
           [ngClass]="{'btn-outline-primary': micFlag, 'btn-outline-danger': !micFlag }">
-          <i *ngIf="micFlag" class="fa-solid fa-microphone"></i>
-          <i *ngIf="!micFlag" class="fa-solid fa-microphone-slash"></i>
+          <i *ngIf="micFlag" class="fa-solid fa-microphone fa-sm"></i>
+          <i *ngIf="!micFlag" class="fa-solid fa-microphone-slash fa-sm"></i>
         </button>
-        <button type="button" class="btn rounded-pill btn-sm" (click)="toggleCam();" title="toggle video"
+        <!-- video control -->
+        <button type="button" class="btn btn-sm rounded-pill bg-light" (click)="toggleCam();" title="toggle video"
           [ngClass]="{'btn-outline-primary': camFlag, 'btn-outline-danger': !camFlag }">
-          <i *ngIf="camFlag" class="fa-solid fa-video"></i>
-          <i *ngIf="!camFlag" class="fa-solid fa-video-slash"></i>
+          <i *ngIf="camFlag" class="fa-solid fa-video fa-sm"></i>
+          <i *ngIf="!camFlag" class="fa-solid fa-video-slash fa-sm"></i>
         </button>
-        <button type="button" class="btn btn-outline-warning rounded-pill btn-sm" (click)="reverseCam();"
-          title="reverse camera">
-          <i class="fa-solid fa-camera-rotate"></i>
+        <!-- reverse cam control -->
+        <button type="button" class="btn btn-sm rounded-pill bg-white" (click)="reverseCam();" title="reverse camera">
+          <i class="fa-solid fa-camera-rotate fa-sm"></i>
         </button>
       </div>
+
     </div>
 
 
