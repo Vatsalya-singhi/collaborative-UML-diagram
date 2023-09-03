@@ -14,20 +14,12 @@ export class SocketService implements OnDestroy {
   public auth: Auth = inject(Auth);
 
   public configuration: any = {};
-  public userList$: BehaviorSubject<any[]> = new BehaviorSubject(null as any);
+  public userList$: BehaviorSubject<any[]> = new BehaviorSubject([] as any[]);
   public alive = true;
-
-  public userName: string;
-  public userID: string;
 
   constructor() { }
 
-  public ngOnInit(): void {
-    this.auth.onAuthStateChanged((credential) => {
-      this.userName = credential?.displayName ?? "";
-      this.userID = credential?.uid ?? "";
-    })
-  }
+  public ngOnInit(): void { }
 
   public ngOnDestroy(): void {
     this.alive = false;
@@ -43,7 +35,7 @@ export class SocketService implements OnDestroy {
       action,
       points,
       room: this.configuration.room,
-      authID: this.userID,
+      authID: this.auth.currentUser?.uid, // this.userID,
     });
   }
 
@@ -53,14 +45,14 @@ export class SocketService implements OnDestroy {
       points,
       to,
       room: this.configuration.room || room,
-      authID: this.userID,
+      authID: this.auth.currentUser?.uid, // this.userID,
     });
   }
 
   // FRESH START
-  public createRoom(roomName: string, password: string, editCan: boolean, authID: string, photoURL: string): Promise<any> {
+  public createRoom(roomName: string, password: string, editCan: boolean, authID: string, photoURL: string, userName: string): Promise<any> {
     this.configuration = {
-      username: this.userName,
+      username: userName,
       room: roomName,
       password,
       role: 'creator',
@@ -74,7 +66,7 @@ export class SocketService implements OnDestroy {
 
   public joinRoom(roomName: string, password: string, userName: string, role: string = 'joinee', authID: string, photoURL: string): Promise<any> {
     this.configuration = {
-      username: (userName && userName.length > 0) ? userName : (this.userName ? this.userName : 'New User'),
+      username: userName,
       room: roomName,
       password,
       role,

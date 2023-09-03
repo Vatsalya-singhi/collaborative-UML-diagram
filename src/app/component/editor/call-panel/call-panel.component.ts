@@ -58,7 +58,9 @@ export class CallPanelComponent {
   public videoSource: any = null;
 
   public idList: string[] = [];
+  public userList: any[] = [];
   public currentUserInitials = "";
+
 
   constructor(
     public socket: SocketService,
@@ -78,6 +80,11 @@ export class CallPanelComponent {
 
   public ngOnInit(): void {
     this.currentUserInitials = this.getInitials(this.auth.currentUser?.displayName ?? "User");
+
+    this.socket.userList$.subscribe((userList) => {
+      this.userList = userList;
+      console.log('userList=>', userList);
+    })
   }
 
   public ngAfterViewInit(): void {

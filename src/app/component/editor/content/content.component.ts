@@ -768,6 +768,7 @@ export class ContentComponent {
     this.socket.roomUsers().pipe(takeWhile(() => this.alive)).subscribe((userList) => {
       console.log('roomUsers=>', userList);
       if (userList && userList.users) {
+
         this.userList = userList.users;
         this.socket.userList$.next(userList.users);
 
@@ -801,6 +802,7 @@ export class ContentComponent {
 
   }
 
+  // implement that on all functions
   public canUserEdit(): boolean {
     //check if user can edit
     if (this.socket.configuration && !this.socket.configuration.editCan && this.socket.configuration.role === 'joinee') {

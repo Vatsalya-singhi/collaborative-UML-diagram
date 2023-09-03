@@ -75,7 +75,7 @@ export class HomeComponent {
 
     const dialogRef = this.dialogService.show({ type: "loader", text: "Setting up the essentials..." });
     this.socketService
-      .createRoom(room, password, editCan, this.auth.currentUser?.uid ?? "", this.auth.currentUser?.photoURL ?? "")
+      .createRoom(room, password, editCan, this.auth.currentUser?.uid ?? "", this.auth.currentUser?.photoURL ?? "", this.auth.currentUser?.displayName ?? "")
       .then((data) => {
         dialogRef.close();
         this.toastService.show({ type: "success", text: data.message, });
@@ -108,7 +108,7 @@ export class HomeComponent {
 
     const room = this.joinRoom.room.value;
     const password = this.joinRoom.password.value;
-    const userName = this.joinRoom.userName.value;
+    const userName = this.auth.currentUser?.displayName ?? this.joinRoom.userName.value;
 
     const dialogRef = this.dialogService.show({ type: "loader", text: "Joining Room..." });
     this.socketService
@@ -166,24 +166,19 @@ export class HomeComponent {
   }
 
   public copyToClipboard(value: string): void {
-    const selBox: HTMLTextAreaElement = document.createElement('textarea');
-    selBox.style.position = 'fixed';
-    selBox.style.left = '0';
-    selBox.style.top = '0';
-    selBox.style.opacity = '0';
-    selBox.textContent = value;
-    document.body.appendChild(selBox);
-
-    selBox.focus();
-    selBox.select();
-    document.execCommand('copy');
-    document.body.removeChild(selBox);
-
-    this.toastService.show({
-      text: 'Room Details Copied!',
-      type: 'info',
-    });
-
+    navigator.clipboard.writeText(value)
+      .then(() => {
+        this.toastService.show({
+          text: 'Room Details Copied!',
+          type: 'info',
+        });
+      })
+      .catch((error) => {
+        this.toastService.show({
+          text: 'Error could not copy to Clipboard!',
+          type: "error",
+        });
+      });
   }
 
   public lastRoomCheck(): void {

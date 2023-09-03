@@ -4,6 +4,7 @@ import { CommonService } from 'src/app/shared/service/common.service';
 import * as _ from 'lodash';
 import { UMLElement } from 'src/app/shared/model/common.model';
 import { ToastService } from 'src/app/shared/component/toast';
+import { SocketService } from 'src/app/shared/service/socket.service';
 @Component({
   selector: 'app-toolbar',
   templateUrl: './toolbar.component.html',
@@ -15,6 +16,7 @@ export class ToolbarComponent {
 
   public commonService = inject(CommonService);
   public toastService = inject(ToastService);
+  public socketService = inject(SocketService);
   public darkMode: boolean = false;
 
   constructor() { }
@@ -71,10 +73,10 @@ export class ToolbarComponent {
 
 
 
-  public zoomInBtnClick() { }
-  public zoomOriginalBtnClick() { }
-  public zoomOutBtnClick() { }
-  public fitContentBtnClick() { }
+  // public zoomInBtnClick() { }
+  // public zoomOriginalBtnClick() { }
+  // public zoomOutBtnClick() { }
+  // public fitContentBtnClick() { }
 
 
 
@@ -102,7 +104,7 @@ export class ToolbarComponent {
 
 
 
-  public runLayoutBtnClick() { }
+  // public runLayoutBtnClick() { }
 
   public toggleDarkMode() {
 
@@ -124,6 +126,13 @@ export class ToolbarComponent {
     this.darkMode = !this.darkMode;
 
     localStorage.setItem('theme', this.darkMode ? THEME.DARK : THEME.LIGHT);
+  }
+
+  public shareRoom() {
+    const { room, password } = this.socketService.configuration;
+    if (room && password) {
+      this.copyToClipboard(`Hi, find you invite here ! Room details are as below - Room name: ${room} and password: ${password}`);
+    }
   }
 
   public toggleCallPanel() {
@@ -166,6 +175,23 @@ export class ToolbarComponent {
         }
       });
     })
+  }
+
+
+  public copyToClipboard(value: string): void {
+    navigator.clipboard.writeText(value)
+      .then(() => {
+        this.toastService.show({
+          text: 'Room Details Copied!',
+          type: 'info',
+        });
+      })
+      .catch((error) => {
+        this.toastService.show({
+          text: 'Error could not copy to Clipboard!',
+          type: "error",
+        });
+      });
   }
 
 }

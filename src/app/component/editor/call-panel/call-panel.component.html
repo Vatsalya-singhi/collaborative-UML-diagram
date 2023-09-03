@@ -1,7 +1,7 @@
 <div class="parent glass-bg" [ngClass]="{'show': showFlag}">
 
   <div class="container my-2 d-flex align-items-center justify-content-between">
-    <h4 class="strong my-1">User List</h4>
+    <h4 class="strong my-1">Participants</h4>
     <i title="Close Call Panel" (click)="togglePanel();" class="fa-solid fa-circle-xmark fa-2xl p-0"
       style="color: black; cursor:pointer;"></i>
   </div>
@@ -16,7 +16,7 @@
 
 
     <!-- user video feed -->
-    <div class="user-video d-flex align-items-center justify-content-center" [attr.data-initials]="currentUserInitials">
+    <div class="user-video-parent d-flex align-items-center justify-content-center" [attr.data-initials]="currentUserInitials">
 
       <video class="video" id="userVideo" playsinline autoplay></video>
 
