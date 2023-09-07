@@ -625,13 +625,13 @@ export class CallPanelComponent {
       const observer = new MutationObserver((mutationList, observer) => {
         for (const mutation of mutationList) {
           if (mutation.type === "childList") {
-            console.log("A child node has been added or removed.");
             const element: HTMLMediaElement = (document.getElementById(id) as HTMLMediaElement);
             if (element) {
               element.muted = false;
               element.autoplay = true;
               resolve(element);
               observer.disconnect();
+              console.log("observer disconnected successfully");
               return;
             }
           }
@@ -643,18 +643,9 @@ export class CallPanelComponent {
       // update idList
       if (this.idList.indexOf(id) === -1) {
         this.idList.push(id);
-        console.log('idList=>', this.idList);
+        // console.log('idList=>', this.idList);
         this.detect();
       }
-
-      // setTimeout(() => {
-      //   const element: HTMLMediaElement = (document.getElementById(id) as HTMLMediaElement) ?? null;
-      //   if (element) {
-      //     element.muted = false;
-      //     element.autoplay = true;
-      //   }
-      //   resolve(element);
-      // }, 3000);
 
     });
   }

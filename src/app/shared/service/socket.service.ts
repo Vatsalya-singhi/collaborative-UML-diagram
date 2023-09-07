@@ -129,7 +129,7 @@ export class SocketService implements OnDestroy {
         if (str === 'User already joined') {
 
         }
-        console.log('str=>', str);
+        console.log('socket errorCases=>', str);
       })
     );
   }
