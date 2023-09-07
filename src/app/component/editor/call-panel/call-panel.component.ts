@@ -1,7 +1,8 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { Auth } from '@angular/fire/auth';
-import { takeWhile } from 'rxjs';
+import { map, takeWhile } from 'rxjs';
 import { SocketService } from 'src/app/shared/service/socket.service';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'app-call-panel',
@@ -58,7 +59,7 @@ export class CallPanelComponent {
   public videoSource: any = null;
 
   public idList: string[] = [];
-  public userList: any[] = [];
+  public userList: any = {};
   public currentUserInitials = "";
 
 
@@ -81,10 +82,23 @@ export class CallPanelComponent {
   public ngOnInit(): void {
     this.currentUserInitials = this.getInitials(this.auth.currentUser?.displayName ?? "User");
 
-    this.socket.userList$.subscribe((userList) => {
-      this.userList = userList;
-      console.log('userList=>', userList);
-    })
+    this.socket.userList$
+      .pipe(
+        map((userList: any[]) => {
+          var result = _.reduce(userList, (dict, obj) => {
+            let key = obj.id as string;
+            let val = this.getInitials(obj.username) as string;
+            dict[key] = val;
+            return dict;
+          }, {} as any);
+          return result;
+        }),
+        takeWhile(() => this.alive)
+      )
+      .subscribe((userList) => {
+        this.userList = userList;
+        console.log('userList=>', userList);
+      })
   }
 
   public ngAfterViewInit(): void {
@@ -420,27 +434,23 @@ export class CallPanelComponent {
   // stop user side streaming
   public stopUserStream(): void {
     this.userVideo.pause();
-    // this.userVideo.src = '';
     if (this.localStream) {
       this.localStream.getTracks().forEach((track: MediaStreamTrack) => track.stop());
     }
-    // (this.userVideo.srcObject as MediaStream) = null!;
-    // this.localStream = null!;
   }
 
   public getUserMediaCommonFunctionCall(id: string, flag: number): Promise<MediaStream | any> {
     return new Promise(async (resolve, reject) => {
-      navigator.mediaDevices.getUserMedia(this.getMediaConstaint())
+
+      const constraints = this.getMediaConstaint();
+      navigator.mediaDevices.getUserMedia(constraints)
         .then(async (stream: MediaStream) => {
           this.localStream = stream;
-          console.log('streamID=>', stream.id);
 
           if (flag === 1 || flag === 3) {
-
             if (flag === 3) {
               try {
                 if (this.userVideo) {
-                  // this.userVideo.srcObject = null;
                   this.userVideo.srcObject = stream;
                   await this.userVideo.play();
                 }
@@ -451,47 +461,36 @@ export class CallPanelComponent {
             }
           }
 
-          const videotrack = this.localStream.getVideoTracks();
-          const audiotrack = this.localStream.getAudioTracks();
+          _.forEach(this.localStream.getTracks(), async (track: MediaStreamTrack) => {
+            track.enabled = (track.kind === 'video') ? this.camFlag : this.micFlag;
+            if (id === '') {
+              Object.keys(this.peerConnections).forEach(async (idx: string) => {
+                await this.peerConnectionTrackUpdate(track, idx);
+              });
+            } else {
+              await this.peerConnectionTrackUpdate(track, id);
+            }
+          });
 
-          if (videotrack && videotrack.length > 0) {
-            videotrack[0].enabled = this.camFlag;
-          }
-          if (audiotrack && audiotrack.length > 0) {
-            audiotrack[0].enabled = this.micFlag;
-          }
-
-          this.localStream.getTracks().forEach(
-            async (track: MediaStreamTrack) => {
-              console.log('track data=>', track.id, track.kind, track.enabled);
-
-              if (track.kind === 'video') {
-                track.enabled = this.camFlag;
-              } else {
-                track.enabled = this.micFlag;
-              }
-
-              if (id === '') {
-                Object.keys(this.peerConnections).forEach(async (idx: string) => {
-                  await this.peerConnectionTrackUpdate(track, idx);
-                });
-              } else {
-                await this.peerConnectionTrackUpdate(track, id);
-              }
-            });
           resolve(this.localStream);
+
         }).catch((err) => {
-
-          // this.localStream = null!;
-
           if (flag === 1 || flag === 3) {
             if (flag === 1 && this.userVideo) {
-              // this.userVideo.srcObject = null;
               this.userVideo.pause();
             }
             resolve(err);
           }
           reject(err);
+
+        }).finally(() => {
+
+          if (!this.camFlag && !this.micFlag) {
+            this.userVideo.src = null!;
+            (this.userVideo.srcObject as MediaStream) = null!;
+            this.stopUserStream();
+          }
+
         });
     });
 

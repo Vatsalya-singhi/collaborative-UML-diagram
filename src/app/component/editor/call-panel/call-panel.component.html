@@ -11,12 +11,16 @@
 
     <!-- list of other user feeds -->
     <ng-template *ngFor="let id of idList ; trackBy: trackById">
-      <video class="other-user-feed" [id]="id" playsinline autoplay></video>
+      <div class="user-video-parent d-flex align-items-center justify-content-center"
+        [attr.data-initials]="userList[id]">
+        <video class="other-user-feed" [id]="id" playsinline autoplay></video>
+      </div>
     </ng-template>
 
 
     <!-- user video feed -->
-    <div class="user-video-parent d-flex align-items-center justify-content-center" [attr.data-initials]="currentUserInitials">
+    <div class="user-video-parent d-flex align-items-center justify-content-center"
+      [attr.data-initials]="currentUserInitials">
 
       <video class="video" id="userVideo" playsinline autoplay></video>
 
