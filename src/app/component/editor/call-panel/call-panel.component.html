@@ -10,12 +10,13 @@
   <div class="video-container">
 
     <!-- list of other user feeds -->
-    <ng-template *ngFor="let id of idList ; trackBy: trackById">
-      <div class="user-video-parent d-flex align-items-center justify-content-center"
+    <div id="other-user-feed-parent">
+      <!-- trackBy: trackById -->
+      <div *ngFor="let id of idList" class="user-video-parent d-flex align-items-center justify-content-center"
         [attr.data-initials]="userList[id]">
         <video class="other-user-feed" [id]="id" playsinline autoplay></video>
       </div>
-    </ng-template>
+    </div>
 
 
     <!-- user video feed -->

@@ -367,13 +367,14 @@ export class CallPanelComponent {
           this.idList = this.idList.filter((idVal) => idVal !== id);
           console.log('this.idList=>', this.idList);
           // remove element
-          const slideParent: HTMLElement = (document.getElementById(id)!.parentElement)!;
-          if (slideParent) {
+          if (document.getElementById(id) && document.getElementById(id)!.parentElement) {
+            const slideParent: HTMLElement = (document.getElementById(id)!.parentElement)!;
             slideParent.remove();
-            console.log('slideParent removeed');
+            console.log('slideParent removed');
           } else {
-            console.log('slideParent not found');
+            console.error('slideParent not found');
           }
+
         }
       }, (err) => {
         console.log('err=>', err);
@@ -619,19 +620,42 @@ export class CallPanelComponent {
 
   public createNewElementPromise(id: string): Promise<HTMLMediaElement> {
     return new Promise((resolve, reject) => {
+
+      // set observer
+      const observer = new MutationObserver((mutationList, observer) => {
+        for (const mutation of mutationList) {
+          if (mutation.type === "childList") {
+            console.log("A child node has been added or removed.");
+            const element: HTMLMediaElement = (document.getElementById(id) as HTMLMediaElement);
+            if (element) {
+              element.muted = false;
+              element.autoplay = true;
+              resolve(element);
+              observer.disconnect();
+              return;
+            }
+          }
+        }
+      });
+      observer.observe(document.getElementById("other-user-feed-parent")!, { attributes: false, childList: true, subtree: false });
+
+
+      // update idList
       if (this.idList.indexOf(id) === -1) {
         this.idList.push(id);
         console.log('idList=>', this.idList);
+        this.detect();
       }
-      this.detect();
-      setTimeout(() => {
-        const element: HTMLMediaElement = (document.getElementById(id) as HTMLMediaElement) ?? null;
-        if (element) {
-          element.muted = false;
-          element.autoplay = true;
-        }
-        resolve(element);
-      }, 3000);
+
+      // setTimeout(() => {
+      //   const element: HTMLMediaElement = (document.getElementById(id) as HTMLMediaElement) ?? null;
+      //   if (element) {
+      //     element.muted = false;
+      //     element.autoplay = true;
+      //   }
+      //   resolve(element);
+      // }, 3000);
+
     });
   }
 
