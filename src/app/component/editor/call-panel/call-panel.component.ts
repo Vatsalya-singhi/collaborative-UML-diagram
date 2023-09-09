@@ -164,15 +164,16 @@ export class CallPanelComponent {
         //Wait for their video stream
         this.peerConnections[id].ontrack = (event: RTCTrackEvent) => {
           if (otherVidElement) {
-
-            console.log('event.streams=>', event.streams);
+            // console.log('event.streams=>', event.streams);
             if (!otherVidElement.srcObject) {
               otherVidElement.srcObject = event.streams[0];
             }
 
             event.track.onended = (event: Event) => {
-              console.log('track ended!');
-              otherVidElement.srcObject = otherVidElement.srcObject;
+              console.warn('track ended!');
+              // otherVidElement.srcObject = otherVidElement.srcObject;
+              otherVidElement.src = null!;
+              (otherVidElement.srcObject as MediaStream) = null!;
             };
           }
         };
@@ -264,14 +265,16 @@ export class CallPanelComponent {
 
         this.peerConnections[id].ontrack = (event: RTCTrackEvent) => {
           if (otherVidElement) {
-            console.log('event.streams=>', event.streams);
+            // console.log('event.streams=>', event.streams);
             if (!otherVidElement.srcObject) {
               otherVidElement.srcObject = event.streams[0];
             }
 
             event.track.onended = (event: Event) => {
-              console.log('track ended!');
-              otherVidElement.srcObject = otherVidElement.srcObject;
+              console.warn('track ended!');
+              // otherVidElement.srcObject = otherVidElement.srcObject;
+              otherVidElement.src = null!;
+              (otherVidElement.srcObject as MediaStream) = null!;
             };
           } else {
             console.log('othervideo1 html tag not found');
@@ -484,12 +487,29 @@ export class CallPanelComponent {
           }
           reject(err);
 
-        }).finally(() => {
+        }).finally(async () => {
 
           if (!this.camFlag && !this.micFlag) {
             this.userVideo.src = null!;
             (this.userVideo.srcObject as MediaStream) = null!;
-            this.stopUserStream();
+            // this.stopUserStream();
+
+            // MAJOR TESTING HERE
+            // Object.keys(this.peerConnections).forEach(async (id: string) => {
+            //   _.forEach(this.peerConnections[id].getSenders(), (sender: RTCRtpSender) => {
+            //     this.peerConnections[id].removeTrack(sender)
+            //   })
+            // });
+
+            // send updates to peerconnections
+            // if (id === '') {
+            // Object.keys(this.peerConnections).forEach(async (idx: string) => {
+            //   await this.peerConnectionTrackUpdate(null!, idx);
+            // });
+            // } else {
+            //   await this.peerConnectionTrackUpdate(null!, id);
+            // }
+
           }
 
         });
@@ -498,14 +518,14 @@ export class CallPanelComponent {
   }
 
   public peerConnectionTrackUpdate(track: MediaStreamTrack, id: string) {
-    return new Promise<void>((resolve, reject) => {
+    return new Promise<void>(async (resolve, reject) => {
       try {
         // this.peerConnections[id].addTrack(track, this.localStream);
         const senderList: RTCRtpSender[] = this.peerConnections[id].getSenders();
         const foundIndex = senderList.findIndex((sender) => sender.track && sender.track.kind === track.kind);
         if (foundIndex !== -1) {
           senderList[foundIndex].track!.enabled = (track.kind === 'video') ? this.camFlag : this.micFlag;
-          senderList[foundIndex].replaceTrack(track);
+          await senderList[foundIndex].replaceTrack(track);
         } else {
           this.peerConnections[id].addTrack(track, this.localStream);
         }
