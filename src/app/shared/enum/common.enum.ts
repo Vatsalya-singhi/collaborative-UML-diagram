@@ -69,6 +69,8 @@ export enum TOOLTYPE {
   DELETE,
 
   CALLPANEL,
+
+  FIREBASE,
 }
 
 export enum THEME {

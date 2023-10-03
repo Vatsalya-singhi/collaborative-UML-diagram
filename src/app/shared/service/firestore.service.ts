@@ -27,7 +27,7 @@ export class FirestoreService {
     return collectionData(q)
       .pipe(
         map((data: DocumentData[]) => {
-          return data.map((d: DocumentData) => new this.classes[className](d));
+          return data; // data.map((d: DocumentData) => new this.classes[className](d));
         })
         , shareReplay(1));
   }

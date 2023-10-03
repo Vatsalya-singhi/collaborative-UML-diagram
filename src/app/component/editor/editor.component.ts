@@ -26,6 +26,17 @@ export class EditorComponent {
 
   constructor() { }
 
+
+  public ngAfterViewInit(): void {
+    setTimeout(() => {
+      const launchRoomData = localStorage.getItem("launch-room");
+      if (launchRoomData) {
+        this.contentComponent.launchRoomFunc(launchRoomData);
+        localStorage.removeItem("launch-room");
+      }
+    });
+  }
+
   public setloading(loading: boolean) {
     this.loading = loading;
   }
@@ -103,6 +114,9 @@ export class EditorComponent {
         break;
       case TOOLTYPE.CALLPANEL:
         this.callPanelComponent.togglePanel();
+        break;
+      case TOOLTYPE.FIREBASE:
+        this.contentComponent.saveToFirebase();
         break;
 
 

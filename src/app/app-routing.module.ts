@@ -18,6 +18,12 @@ const routes: Routes = [
     pathMatch: "full",
   },
   {
+    path: "projects",
+    loadComponent: () => import('./component/projects/projects.component').then((m) => m.ProjectsComponent),
+    canActivate: [authGuard],
+    pathMatch: "full",
+  },
+  {
     path: "editor",
     component: EditorComponent,
     canActivate: [authGuard, roomGuard],

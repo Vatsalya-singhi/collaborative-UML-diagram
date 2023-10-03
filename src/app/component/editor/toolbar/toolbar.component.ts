@@ -139,6 +139,11 @@ export class ToolbarComponent {
     this.emitEvent.emit({ type: TOOLTYPE.CALLPANEL, payload: null });
   }
 
+  public saveToFirebase() {
+    this.emitEvent.emit({ type: TOOLTYPE.FIREBASE, payload: null });
+  }
+
+
   /**
    * HELPER FUNCTIONS
   */

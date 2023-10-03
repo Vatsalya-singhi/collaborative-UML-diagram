@@ -3,6 +3,7 @@ import { Auth } from '@angular/fire/auth';
 import { map, takeWhile } from 'rxjs';
 import { SocketService } from 'src/app/shared/service/socket.service';
 import * as _ from 'lodash';
+import { FirestoreService } from 'src/app/shared/service/firestore.service';
 
 @Component({
   selector: 'app-call-panel',
@@ -106,15 +107,14 @@ export class CallPanelComponent {
     this.userVideo.muted = true;
     this.userVideo.autoplay = true;
 
-    this.getStream(false)
-      .then((bool: boolean) => {
-        this.socket.sendBroadcast();
-        return this.getDevices();
-      })
-      .then(this.gotDevices)
-      .catch((err) => {
-        console.log('err=>', err);
-      });
+    this.getStream(false).then(() => {
+      this.socket.sendBroadcast();
+      // return this.getDevices();
+    })
+    // .then(this.gotDevices)
+    // .catch((err) => {
+    //   console.log('err=>', err);
+    // });
   }
 
   public ngOnDestroy(): void {
@@ -393,27 +393,25 @@ export class CallPanelComponent {
     this.getStream().then(() => {
       console.log('mic toggle');
     }).catch((err) => {
-      console.log('err=>', err);
+      console.log('mic toggle err=>', err);
     });
   }
 
   public toggleCam() {
     this.camFlag = !this.camFlag;
-    // (this.userVideo.srcObject as MediaStream).getTracks().map(t => t.stop());
     this.getStream().then(() => {
       console.log('cam toggle');
     }).catch((err) => {
-      console.log('err=>', err);
+      console.log('cam toggle err=>', err);
     });
   }
 
   public reverseCam() {
     this.camSide = (this.camSide === 'user') ? 'environment' : 'user';
-    // (this.userVideo.srcObject as MediaStream).getTracks().map(t => t.stop());
     this.getStream().then(() => {
       console.log('cam reverse');
     }).catch((err) => {
-      console.log('err=>', err);
+      console.log('cam reverse err=>', err);
     });
   }
 
@@ -425,48 +423,101 @@ export class CallPanelComponent {
         this.stopUserStream();
       }
 
-      this.getUserMediaCommonFunctionCall('', 3).then(() => {
-        console.log('success');
-        resolve(true);
-      }).catch((err) => {
-        console.log('fail=>', err);
-        reject(false);
-      });
+      this.getUserMediaCommonFunctionCall('', 3)
+        .then(() => {
+          console.log('success');
+          resolve(true);
+        }).catch((err) => {
+          reject(err);
+        });
     });
   }
 
-  // stop user side streaming
-  public stopUserStream(): void {
-    this.userVideo.pause();
-    if (this.localStream) {
-      this.localStream.getTracks().forEach((track: MediaStreamTrack) => track.stop());
-    }
-  }
 
-  public getUserMediaCommonFunctionCall(id: string, flag: number): Promise<MediaStream | any> {
-    return new Promise(async (resolve, reject) => {
+  public getUserMediaCommonFunctionCall(id: string, flag: number): Promise<MediaStream> {
+    return new Promise<MediaStream>(async (resolve, reject) => {
 
-      const constraints = this.getMediaConstaint();
-      navigator.mediaDevices.getUserMedia(constraints)
+      // STEP 1 - STOP CURRENT STREAM
+      // this.stopUserStream();
+      // STEP 2 - SET LOCAL STREAM
+      // try {
+      //   let stream = await navigator.mediaDevices.getUserMedia(this.getMediaConstaint());
+      //   this.localStream = stream;
+      //   _.forEach(stream.getTracks(), (track) => {
+      //     track.enabled = (track.kind === 'video') ? this.camFlag : this.micFlag;
+      //     (this.localStream as MediaStream).addTrack(track);
+      //   });
+      // } catch (err) {
+      //   this.localStream = null;
+      // }
+      // STEP 3 - SET USER VIDEO
+      // if (flag === 3) {
+      //   try {
+      //     if (this.userVideo) {
+      //       if (typeof this.userVideo.srcObject === 'object') {
+      //         this.userVideo.srcObject = this.localStream;
+      //       } else {
+      //         this.userVideo.src = window.URL.createObjectURL(this.localStream ? this.localStream as any : "");
+      //       }
+      //       this.userVideo.onloadedmetadata = (e) => {
+      //         this.userVideo.play();
+      //       };
+      //     }
+      //   } catch (err) {
+      //     reject(err);
+      //   }
+      // }
+      // STEP 4 - SEND TO PEERS
+      // if (this.localStream) {
+      //   _.forEach(this.localStream.getTracks(), async (track: MediaStreamTrack) => {
+      //     if (id === '') {
+      //       Object.keys(this.peerConnections).forEach(async (idx: string) => {
+      //         await this.peerConnectionTrackUpdate(track, idx);
+      //       });
+      //     } else {
+      //       await this.peerConnectionTrackUpdate(track, id);
+      //     }
+      //   });
+      // } else {
+      //   if (id === '') {
+      //     Object.keys(this.peerConnections).forEach(async (idx: string) => {
+      //       await this.peerConnectionTrackUpdate(null, idx);
+      //     });
+      //   } else {
+      //     await this.peerConnectionTrackUpdate(null, id);
+      //   }
+      // }
+
+      navigator.mediaDevices.getUserMedia(this.getMediaConstaint())
         .then(async (stream: MediaStream) => {
+          // STEP 2 - SET LOCAL STREAM
           this.localStream = stream;
-
-          if (flag === 1 || flag === 3) {
-            if (flag === 3) {
-              try {
-                if (this.userVideo) {
-                  this.userVideo.srcObject = stream;
-                  await this.userVideo.play();
-                }
-              } catch (err) {
-                console.log('err=>', err);
-                reject(err);
+          stream.getTracks().forEach((track) => {
+            track.enabled = (track.kind === 'video') ? this.camFlag : this.micFlag;
+            (this.localStream as MediaStream).addTrack(track);
+          });
+          // STEP 3 - SET USER VIDEO
+          if (flag === 3) {
+            try {
+              if (this.userVideo) {
+                this.userVideo.srcObject = this.localStream;
+                // if (typeof this.userVideo.srcObject === 'object') {
+                //   this.userVideo.srcObject = this.localStream;
+                // } else {
+                //   this.userVideo.src = window.URL.createObjectURL(this.localStream as any);
+                // }
+                // this.userVideo.onloadedmetadata = (e) => {
+                //   this.userVideo.play();
+                // };
               }
+            } catch (err) {
+              reject(err);
             }
           }
 
+          // STEP 4 - SEND TO PEERS
           _.forEach(this.localStream.getTracks(), async (track: MediaStreamTrack) => {
-            track.enabled = (track.kind === 'video') ? this.camFlag : this.micFlag;
+            console.log('track details =>', track.kind, track.enabled);
             if (id === '') {
               Object.keys(this.peerConnections).forEach(async (idx: string) => {
                 await this.peerConnectionTrackUpdate(track, idx);
@@ -475,10 +526,9 @@ export class CallPanelComponent {
               await this.peerConnectionTrackUpdate(track, id);
             }
           });
-
           resolve(this.localStream);
-
-        }).catch((err) => {
+        })
+        .catch((err) => {
           if (flag === 1 || flag === 3) {
             if (flag === 1 && this.userVideo) {
               this.userVideo.pause();
@@ -486,32 +536,12 @@ export class CallPanelComponent {
             resolve(err);
           }
           reject(err);
-
-        }).finally(async () => {
-
+        })
+        .finally(async () => {
           if (!this.camFlag && !this.micFlag) {
             this.userVideo.src = null!;
             (this.userVideo.srcObject as MediaStream) = null!;
-            // this.stopUserStream();
-
-            // MAJOR TESTING HERE
-            // Object.keys(this.peerConnections).forEach(async (id: string) => {
-            //   _.forEach(this.peerConnections[id].getSenders(), (sender: RTCRtpSender) => {
-            //     this.peerConnections[id].removeTrack(sender)
-            //   })
-            // });
-
-            // send updates to peerconnections
-            // if (id === '') {
-            // Object.keys(this.peerConnections).forEach(async (idx: string) => {
-            //   await this.peerConnectionTrackUpdate(null!, idx);
-            // });
-            // } else {
-            //   await this.peerConnectionTrackUpdate(null!, id);
-            // }
-
           }
-
         });
     });
 
@@ -520,7 +550,6 @@ export class CallPanelComponent {
   public peerConnectionTrackUpdate(track: MediaStreamTrack, id: string) {
     return new Promise<void>(async (resolve, reject) => {
       try {
-        // this.peerConnections[id].addTrack(track, this.localStream);
         const senderList: RTCRtpSender[] = this.peerConnections[id].getSenders();
         const foundIndex = senderList.findIndex((sender) => sender.track && sender.track.kind === track.kind);
         if (foundIndex !== -1) {
@@ -534,40 +563,70 @@ export class CallPanelComponent {
         console.log('err', err);
         reject();
       }
+      // try {
+      //   const senderList: RTCRtpSender[] = this.peerConnections[id].getSenders();
+      //   _.map(senderList, async (sender: RTCRtpSender) => {
+      //     await sender.replaceTrack(track);
+      //     // if (sender.track) {
+      //     //   sender.track.enabled = (sender.track?.kind === 'video') ? this.camFlag : this.micFlag;
+      //     // }
+      //     // if (track?.kind === sender.track?.kind) {
+      //     //   await sender.replaceTrack(track);
+      //     // }
+      //   })
+      //   resolve();
+      // } catch (err) {
+      //   reject(err);
+      // }
     });
+
   }
 
   public getMediaConstaint(): MediaStreamConstraints {
-    const videoVal = this.camFlag ? {
+    const videoConstraints: boolean | MediaTrackConstraints | undefined = this.camFlag ? {
       deviceId: (this.videoSource) ? this.videoSource : undefined,
       facingMode: this.camSide,
-      // width: { min: 144, max: 480, ideal: 360 },
       height: { min: 144, max: 360, ideal: 360 },
-      frameRate: {
-        ideal: 10,
-        min: 5,
-      },
+      frameRate: { ideal: 10, min: 5, },
       noiseSuppression: true,
     } : false;
 
-    const audioVal = this.micFlag ? {
+    const audioConstraints: boolean | MediaTrackConstraints | undefined = this.micFlag ? {
       deviceId: (this.audioSource) ? this.audioSource : undefined,
-      echoCancellation: true // checkAlphaBeta
+      echoCancellation: true
     } : false;
 
     const constraints: MediaStreamConstraints = {
-      video: videoVal,
-      audio: audioVal,
+      video: videoConstraints,
+      audio: audioConstraints,
     };
 
     return constraints;
   }
 
+  // test
+  // public streamOperation() {
+  //   return new Promise<MediaStream>(async (resolve, reject) => {
+  //     try {
+  //       if (this.localStream) {
+  //         _.forEach(this.localStream.getTracks(), (track: MediaStreamTrack) => {
+  //           track.enabled = (track.kind === 'video') ? this.camFlag : this.micFlag;
+  //         });
+  //         resolve(this.localStream);
+  //       } else {
+  //         const stream: MediaStream = await navigator.mediaDevices.getUserMedia(this.getMediaConstaint());
+  //         resolve(stream);
+  //       }
+  //     } catch (err) {
+  //       reject(err);
+  //     }
+  //   });
+  // }
+
 
   /**
     * RESET FUNCTIONS
   */
-
 
   public haltAllServices(): Promise<string> {
     return new Promise((resolve, reject) => {
@@ -587,6 +646,24 @@ export class CallPanelComponent {
     });
   }
 
+  // stop user side streaming
+  public stopUserStream(): void {
+    if (this.userVideo) {
+      this.userVideo.pause();
+      if (typeof this.userVideo.srcObject === 'object') {
+        // to test
+        // (this.userVideo.srcObject as MediaStream).getTracks().map(t => t.stop());
+        this.userVideo.srcObject = null;
+      } else {
+        this.userVideo.src = '';
+      }
+    }
+    if (this.localStream) {
+      this.localStream.getTracks().forEach((track: MediaStreamTrack) => track.stop());
+    }
+  }
+
+  // stop peer connections
   public stopOtherStreams(): void {
     // new
     // const otherVideoList: HTMLCollectionOf<HTMLMediaElement> = (document.getElementById('slides')!.getElementsByClassName('video') as HTMLCollectionOf<HTMLMediaElement>);

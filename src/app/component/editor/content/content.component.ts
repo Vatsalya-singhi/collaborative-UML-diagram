@@ -11,6 +11,8 @@ import { ToastService } from 'src/app/shared/component/toast';
 import { Auth } from '@angular/fire/auth';
 import { DialogService } from 'src/app/shared/component/dialog';
 import { Router } from '@angular/router';
+import { FirestoreService } from 'src/app/shared/service/firestore.service';
+import { Timestamp } from '@angular/fire/firestore';
 
 @Component({
   selector: 'app-content',
@@ -41,6 +43,8 @@ export class ContentComponent {
   public socket: SocketService = inject(SocketService);
   public toast: ToastService = inject(ToastService);
   public auth: Auth = inject(Auth);
+  public firestore: FirestoreService = inject(FirestoreService);
+
 
   constructor() {
     // this.commonService.setProvider("room", "room");
@@ -110,6 +114,11 @@ export class ContentComponent {
   // toolbar set 1
   public newBtnClick() {
     this.umlDiagram = new UMLDiagram();
+    this.pushUMLDiagram();
+  }
+
+  public launchRoomFunc(payload: string) {
+    this.umlDiagram = new UMLDiagram(JSON.parse(payload));
     this.pushUMLDiagram();
   }
 
@@ -206,6 +215,76 @@ export class ContentComponent {
 
   public deleteBtnClick() {
     document.dispatchEvent(new KeyboardEvent('keydown', { 'key': 'delete' }));
+  }
+
+  // toolbar set 4
+  public async saveToFirebase() {
+
+    let promise = new Promise<string>(async (resolve, reject) => {
+      var svgString = new XMLSerializer().serializeToString(document.getElementById("svg")!);
+      var DOMURL = self.URL || self.webkitURL || self;
+      // var img = new Image();
+      var svg = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+      var url = DOMURL.createObjectURL(svg);
+      const blobUrlToBase64 = async (blobUrl: string) => {
+        try {
+          const response = await fetch(blobUrl);
+          if (!response.ok) {
+            throw new Error('Network response was not ok');
+          }
+
+          const blob = await response.blob();
+          const reader = new FileReader();
+
+          return new Promise((resolve, reject) => {
+            reader.onloadend = () => {
+              if (reader.result) {
+                resolve(reader.result);
+              } else {
+                reject('Failed to read the Blob URL');
+              }
+            };
+
+            reader.readAsDataURL(blob);
+          });
+        } catch (error) {
+          console.error('Error:', error);
+          throw error;
+        }
+      }
+
+      blobUrlToBase64(url)
+        .then((base64String) => {
+          console.log('Base64 String:', base64String);
+          resolve(base64String as string);
+        })
+        .catch((error) => {
+          console.error('Error:', error);
+          resolve("");
+        });
+
+    });
+
+    let src = "";
+    try { src = await promise; } catch (error) { }
+
+    const { room } = this.socket.configuration;
+    const data = JSON.stringify(this.umlDiagram);
+    const payload = {
+      id: room,
+      user: this.auth.currentUser?.uid as string,
+      updatedOn: Timestamp.fromDate(new Date()),
+      name: this.umlDiagram.name,
+      src: src,
+      data: data,
+    };
+    this.firestore.updateDocument("records", room, payload)
+      .then(() => {
+        this.toast.show({ type: "success", text: "Saved successfully to Firebase!" });
+      }).catch((err) => {
+        console.error(err);
+        this.toast.show({ type: "error", text: "Error occured while saving to Firebase!", });
+      })
   }
 
   /**
