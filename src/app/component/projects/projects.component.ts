@@ -89,7 +89,6 @@ export class ProjectsComponent {
     obs$.pipe(takeWhile(() => this.alive))
       .subscribe((records: payload[]) => {
         this.loading = false;
-        console.log("records=>", records);
         this.items = records;
         this.filteredItems = records;
       })
