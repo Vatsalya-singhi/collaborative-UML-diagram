@@ -6,6 +6,7 @@ import { DialogService } from 'src/app/shared/component/dialog';
 import { Router } from '@angular/router';
 import { SocketService } from 'src/app/shared/service/socket.service';
 import { CommonService } from 'src/app/shared/service/common.service';
+import { HeaderComponent } from './header/header.component';
 
 @Component({
   selector: 'app-editor',
@@ -14,6 +15,7 @@ import { CommonService } from 'src/app/shared/service/common.service';
 })
 export class EditorComponent {
 
+  @ViewChild(HeaderComponent, { static: false }) public headerComponent: HeaderComponent;
   @ViewChild(ContentComponent, { static: false }) public contentComponent: ContentComponent;
   @ViewChild(CallPanelComponent, { static: false }) public callPanelComponent: CallPanelComponent;
 
@@ -34,6 +36,8 @@ export class EditorComponent {
         this.contentComponent.launchRoomFunc(launchRoomData);
         localStorage.removeItem("launch-room");
       }
+
+      this.headerComponent.projectName = this.contentComponent.umlDiagram.name;
     });
   }
 
@@ -82,6 +86,29 @@ export class EditorComponent {
         this.router.navigate([`/home`]);
       });
   }
+
+  public editProjectNameEvent() {
+    let dialogref = this.dialog.show({
+      type: 'prompt',
+      header: 'Update Project Name',
+      text: 'Enter Project Name.',
+    });
+
+    dialogref.onDidDismiss()
+      .subscribe((data: { result: any }) => {
+        if (data?.result === null) return; // close btn clicked
+
+        const value = (data?.result as string) ?? null;
+
+        if (!value) return;
+
+        this.headerComponent.projectName = value;
+        this.contentComponent.umlDiagram.name = value;
+        this.contentComponent.pushUMLDiagram();
+      });
+
+  }
+
 
   public onEventEmit(event: { type: TOOLTYPE, payload: any }) {
     switch (event.type) {

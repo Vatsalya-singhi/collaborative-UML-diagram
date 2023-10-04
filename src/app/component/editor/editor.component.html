@@ -1,5 +1,6 @@
 <div class="demo-content">
-  <app-header [loading]="loading" (leaveRoomEvent)="leaveRoomEvent()"></app-header>
+  <app-header [loading]="loading" (leaveRoomEvent)="leaveRoomEvent()"
+    (editProjectNameEvent)="editProjectNameEvent();"></app-header>
   <app-toolbar (emitEvent)="onEventEmit($event)"></app-toolbar>
   <app-content (loadingEvent)="setloading($event)"></app-content>
 
