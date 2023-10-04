@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Firestore, doc, collection, CollectionReference, DocumentData, collectionData, deleteDoc, docData, limitToLast, orderBy, query, setDoc, where } from '@angular/fire/firestore';
+import { Firestore, doc, collection, CollectionReference, DocumentData, collectionData, deleteDoc, docData, limitToLast, orderBy, query, setDoc, where, OrderByDirection } from '@angular/fire/firestore';
 import { Observable, map, shareReplay } from 'rxjs';
 
 @Injectable({
@@ -21,15 +21,11 @@ export class FirestoreService {
     return doc(collection(this.db, 'id')).id;
   }
 
-  public queryDocWithMatchingField(className: string, collectionName: string, fieldName: string, condition: any, value: any): Observable<any> {
+  public queryDocWithMatchingField(collectionName: string, fieldName: string, condition: any, value: any, orderByProp1: string, orderByProp1Value: OrderByDirection, orderByProp2: string, orderByProp2Value: OrderByDirection): Observable<any> {
     const collectionRef: CollectionReference<DocumentData> = collection(this.db, collectionName);
-    const q = query(collectionRef, where(fieldName, condition, value));
+    const q = query(collectionRef, where(fieldName, condition, value), orderBy(orderByProp1, orderByProp1Value), orderBy(orderByProp2, orderByProp2Value));
     return collectionData(q)
-      .pipe(
-        map((data: DocumentData[]) => {
-          return data; // data.map((d: DocumentData) => new this.classes[className](d));
-        })
-        , shareReplay(1));
+      .pipe(shareReplay(1));
   }
 
   public getAllDocuments(className: string, collectionName: string): Observable<any> {
@@ -70,14 +66,14 @@ export class FirestoreService {
     return collectionData(q)
       .pipe(
         map((data: DocumentData[]) => {
-          return data.map((d: DocumentData) => new this.classes[className](d));
+          return data; // data.map((d: DocumentData) => new this.classes[className](d));
         })
         , shareReplay(1));
   }
 
-  public queryDocWith3MatchingFields(collectionName: string, fieldName1: string, condition1: any, value1: string, fieldName2: string, condition2: any, value2: string, fieldName3: string, condition3: any, value3: string): Observable<any[]> {
+  public queryDocWith3MatchingFields(collectionName: string, fieldName1: string, condition1: any, value1: string, fieldName2: string, condition2: any, value2: string, fieldName3: string, condition3: any, value3: string, orderByProp1: string, orderByProp1Value: OrderByDirection, orderByProp2: string, orderByProp2Value: OrderByDirection): Observable<any[]> {
     const collectionRef = collection(this.db, collectionName);
-    const q = query(collectionRef, where(fieldName1, condition1, value1), where(fieldName2, condition2, value2), where(fieldName3, condition3, value3));
+    const q = query(collectionRef, where(fieldName1, condition1, value1), where(fieldName2, condition2, value2), where(fieldName3, condition3, value3), orderBy(orderByProp1, orderByProp1Value), orderBy(orderByProp2, orderByProp2Value));
     return collectionData(q)
       .pipe(shareReplay(1));
   }

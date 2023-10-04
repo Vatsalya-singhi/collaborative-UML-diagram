@@ -1,4 +1,4 @@
-import { map, takeWhile } from 'rxjs';
+import { BehaviorSubject, Observable, debounceTime, finalize, map, takeWhile } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { Auth } from '@angular/fire/auth';
@@ -12,7 +12,7 @@ import { LoggerService } from 'src/app/shared/service/logger.service';
 import { SocketService } from 'src/app/shared/service/socket.service';
 import * as _ from "lodash";
 import * as moment from "moment";
-import { Timestamp } from '@angular/fire/firestore';
+import { OrderByDirection, Timestamp } from '@angular/fire/firestore';
 
 @Component({
   selector: 'app-projects',
@@ -44,11 +44,15 @@ export class ProjectsComponent {
   public previewsrc: string = "";
   public previewTitle: string = "";
 
+  public loading: boolean = true;
+
   public items: payload[] = [];
   public filteredItems: payload[] = [];
-  public searchText: string = '';
-  public sortDirection: string = 'asc';
-  public sortColumn: string = '';
+  public search$ = new BehaviorSubject<string>("");
+  public orderByProp1 = "lower_name";
+  public orderByProp1Value: OrderByDirection = "asc";
+  public orderByProp2: string = "updatedOn";
+  public orderByProp2Value: OrderByDirection = "asc";
 
   constructor() { }
 
@@ -58,7 +62,11 @@ export class ProjectsComponent {
 
   public ngOnInit(): void {
     this.alive = true;
-    this.fetchProjects();
+    this.search$
+      .pipe(debounceTime(500))
+      .subscribe((searchTerm: string) => {
+        this.fetchProjects(searchTerm);
+      })
   }
 
   public ngOnDestroy(): void {
@@ -70,39 +78,38 @@ export class ProjectsComponent {
    * PUBLIC FUNCTIONS
   */
 
-  public fetchProjects() {
-    this.firestore.queryDocWithMatchingField("", "records", "user", "==", this.auth.currentUser?.uid)
-      .pipe(takeWhile(() => this.alive))
+  public fetchProjects(searchTerm: string) {
+    this.loading = true;
+    let obs$: Observable<any>;
+    if (searchTerm.length === 0) {
+      obs$ = this.firestore.queryDocWithMatchingField("records", "user", "==", this.auth.currentUser?.uid as string, this.orderByProp1, this.orderByProp1Value, this.orderByProp2, this.orderByProp2Value);
+    } else {
+      obs$ = this.firestore.queryDocWith3MatchingFields("records", "user", "==", this.auth.currentUser?.uid as string, "lower_name", '>=', searchTerm, "lower_name", '<=', searchTerm + '~', this.orderByProp1, this.orderByProp1Value, this.orderByProp2, this.orderByProp2Value);
+    }
+    obs$.pipe(takeWhile(() => this.alive))
       .subscribe((records: payload[]) => {
+        this.loading = false;
+        console.log("records=>", records);
         this.items = records;
         this.filteredItems = records;
       })
   }
 
+  public oninput(event: any) {
+    const value = (event.target.value as string);
+    this.search$.next(value);
+  }
 
-  sortBy(column: string) {
-    if (this.sortColumn === column) {
-      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
-    } else {
-      this.sortColumn = column;
-      this.sortDirection = 'asc';
+  public sortBy(prop: string) {
+    if (this.orderByProp1 == prop) {
+      this.orderByProp1Value = (this.orderByProp1Value === "asc") ? "desc" : "asc";
     }
-
-    this.filteredItems = this.sortData(this.items);
+    if (this.orderByProp2 == prop) {
+      this.orderByProp2Value = (this.orderByProp2Value === "asc") ? "desc" : "asc";
+    }
+    this.fetchProjects(this.search$.value);
   }
 
-  sortData(data: any[]) {
-    return data.sort((a, b) => {
-      const aValue = a[this.sortColumn];
-      const bValue = b[this.sortColumn];
-
-      if (this.sortDirection === 'asc') {
-        return aValue.localeCompare(bValue);
-      } else {
-        return bValue.localeCompare(aValue);
-      }
-    });
-  }
 
   public previewImage(item: payload) {
     this.previewsrc = item.src;
@@ -178,6 +185,7 @@ export interface payload {
   user: string;
   updatedOn: Timestamp;
   name: string;
+  lower_name: string;
   src: string;
   data: string;
 }

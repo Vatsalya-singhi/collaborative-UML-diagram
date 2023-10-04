@@ -45,6 +45,7 @@ export class ContentComponent {
   public auth: Auth = inject(Auth);
   public firestore: FirestoreService = inject(FirestoreService);
 
+  public viewBox: string = `0 0 100 100`;
 
   constructor() {
     // this.commonService.setProvider("room", "room");
@@ -68,6 +69,16 @@ export class ContentComponent {
     const clientHeight = svgElement.clientHeight;
     const clientWidth = svgElement.clientWidth;
     this.astar.setGridDimensions(clientWidth, clientHeight);
+  }
+
+  public ngAfterViewInit(): void {
+    const svgElement = document.getElementById("svg") as HTMLElement;
+    svgElement.addEventListener('resize', () => {
+      const svgHeight = svgElement.clientHeight;
+      const svgWidth = svgElement.clientWidth;
+      this.viewBox = `0 0 ${svgWidth} ${svgHeight}`;
+    });
+    svgElement.dispatchEvent(new Event('resize'));
   }
 
   public ngOnDestroy(): void {
@@ -275,6 +286,7 @@ export class ContentComponent {
       user: this.auth.currentUser?.uid as string,
       updatedOn: Timestamp.fromDate(new Date()),
       name: this.umlDiagram.name,
+      lower_name: this.umlDiagram.name.toLowerCase(),
       src: src,
       data: data,
     };

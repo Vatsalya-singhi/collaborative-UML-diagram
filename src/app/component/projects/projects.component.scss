@@ -71,3 +71,10 @@
 .step-4 {
   border-image: linear-gradient(#1d6be9, #114497) 1;
 }
+
+.modal-body {
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  height: 50vh;
+}
