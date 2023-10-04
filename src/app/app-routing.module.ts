@@ -57,8 +57,7 @@ const routes: Routes = [
     pathMatch: "full",
   },
   {
-    // path: "**",
-    path: "oksokaoskoaskdosodaks",
+    path: "**",
     // redirectTo: "/home",
     redirectTo: "/master/(secondary:home)",
   },
