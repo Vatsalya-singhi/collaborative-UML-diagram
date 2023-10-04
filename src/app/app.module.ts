@@ -31,6 +31,7 @@ import { ContentMenu_CONFIG_TOKEN, defaultContentMenuConfig } from './shared/com
 import { SocketIoModule, SocketIoConfig } from 'ngx-socket-io';
 import { CallPanelComponent } from './component/editor/call-panel/call-panel.component';
 import { ProjectsComponent } from './component/projects/projects.component';
+import { MasterComponent } from './component/master/master.component';
 
 const socketOptions: SocketIoConfig['options'] = {
   reconnectionAttempts: 1,
@@ -75,6 +76,7 @@ const config: SocketIoConfig = {
     AuthComponent,
     HomeComponent,
     ProjectsComponent,
+    MasterComponent,
 
 
     ToastModule.forRoot(),

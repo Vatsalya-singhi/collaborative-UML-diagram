@@ -83,7 +83,8 @@ export class EditorComponent {
         // common service yjs call
         this.commonService.disconnectProvider();
         // redirect to home
-        this.router.navigate([`/home`]);
+        // this.router.navigate([`/home`]);
+        this.router.navigateByUrl('master/(secondary:home)');
       });
   }
 

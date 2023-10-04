@@ -189,7 +189,8 @@ export class AuthComponent {
         localStorage.setItem("profileURL", user.photoURL ?? "");
         // clear form and redirect
         this.clearForms();
-        this.router.navigate(['/home']);
+        // this.router.navigate(['/home']);
+        this.router.navigateByUrl('master/(secondary:home)');
       }).catch((err: FirebaseError) => {
         this.handleAuthErrorMessage(err);
       })
@@ -274,7 +275,8 @@ export class AuthComponent {
         localStorage.setItem("token", token ?? "");
         // clear form and redirect
         this.clearForms();
-        this.router.navigate(['/home']);
+        // this.router.navigate(['/home']);
+        this.router.navigateByUrl('master/(secondary:home)');
       }).catch((err) => {
         this.handleAuthErrorMessage(err);
       })
@@ -313,7 +315,8 @@ export class AuthComponent {
         localStorage.setItem("token", token ?? "");
         // clear form and redirect
         this.clearForms();
-        this.router.navigate(['/home']);
+        // this.router.navigate(['/home']);
+        this.router.navigateByUrl('master/(secondary:home)');
       }).catch((err) => {
         this.handleAuthErrorMessage(err);
       })

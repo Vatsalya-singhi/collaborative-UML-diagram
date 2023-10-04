@@ -12,17 +12,38 @@ const routes: Routes = [
     pathMatch: "full",
   },
   {
-    path: "home",
-    loadComponent: () => import('./component/home/home.component').then((m) => m.HomeComponent),
+    path: "master",
+    loadComponent: () => import('./component/master/master.component').then((m) => m.MasterComponent),
     canActivate: [authGuard],
-    pathMatch: "full",
+    children: [
+      {
+        path: "home",
+        outlet: "secondary",
+        loadComponent: () => import('./component/home/home.component').then((m) => m.HomeComponent),
+        canActivate: [authGuard],
+        pathMatch: "full",
+      },
+      {
+        path: "projects",
+        outlet: "secondary",
+        loadComponent: () => import('./component/projects/projects.component').then((m) => m.ProjectsComponent),
+        canActivate: [authGuard],
+        pathMatch: "full",
+      },
+    ],
   },
-  {
-    path: "projects",
-    loadComponent: () => import('./component/projects/projects.component').then((m) => m.ProjectsComponent),
-    canActivate: [authGuard],
-    pathMatch: "full",
-  },
+  // {
+  //   path: "home",
+  //   loadComponent: () => import('./component/home/home.component').then((m) => m.HomeComponent),
+  //   canActivate: [authGuard],
+  //   pathMatch: "full",
+  // },
+  // {
+  //   path: "projects",
+  //   loadComponent: () => import('./component/projects/projects.component').then((m) => m.ProjectsComponent),
+  //   canActivate: [authGuard],
+  //   pathMatch: "full",
+  // },
   {
     path: "editor",
     component: EditorComponent,
@@ -31,12 +52,15 @@ const routes: Routes = [
   },
   {
     path: "",
-    redirectTo: "/home",
+    // redirectTo: "/home",
+    redirectTo: "/master/(secondary:home)",
     pathMatch: "full",
   },
   {
-    path: "**",
-    redirectTo: "/home",
+    // path: "**",
+    path: "oksokaoskoaskdosodaks",
+    // redirectTo: "/home",
+    redirectTo: "/master/(secondary:home)",
   },
 ];
 
