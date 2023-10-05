@@ -146,6 +146,9 @@ export class EditorComponent {
       case TOOLTYPE.FIREBASE:
         this.contentComponent.saveToFirebase();
         break;
+      case TOOLTYPE.SETTINGPANEL:
+        this.contentComponent.togglePartipantModalBtn.nativeElement.click();
+        break;
 
 
     }

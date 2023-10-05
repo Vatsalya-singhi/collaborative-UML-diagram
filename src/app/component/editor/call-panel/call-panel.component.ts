@@ -16,7 +16,8 @@ export class CallPanelComponent {
   public alive: boolean = true;
 
   public localStream: MediaStream;
-  public micFlag = true;
+  // public micFlag = true;
+  public micFlag = false;
   public camFlag = true;
   public camSide = 'user';
   public offerOptions: RTCOfferOptions = {

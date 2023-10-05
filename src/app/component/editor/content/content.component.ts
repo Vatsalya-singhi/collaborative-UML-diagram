@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, Output, inject } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Output, ViewChild, inject } from '@angular/core';
 import { CommonValues, UMLElementDimension, UMLElementType, UMLRelationshipType } from 'src/app/shared/enum/common.enum';
 import { UMLDiagram, UMLElement, UMLRelationship } from 'src/app/shared/model/common.model';
 import * as _ from "lodash";
@@ -20,6 +20,8 @@ import { Timestamp } from '@angular/fire/firestore';
   styleUrls: ['./content.component.scss']
 })
 export class ContentComponent {
+
+  @ViewChild('togglePartipantModalBtn', { static: true }) public togglePartipantModalBtn: ElementRef;
 
   public alive: boolean = true;
   public userList: any[] = [];
@@ -105,6 +107,11 @@ export class ContentComponent {
 
   //  called on -> create element, create relationship, delete event
   public pushUMLDiagram() {
+    if (!this.canUserEdit()) {
+      this.toast.show({ type: "info", text: "User doesn\'t have edit access..", })
+      return;
+    }
+
     this.loadingEvent.emit(true);
     this.commonService.setMap(this.umlDiagram)
       .then(() => { })
@@ -124,6 +131,10 @@ export class ContentComponent {
 
   // toolbar set 1
   public newBtnClick() {
+    if (!this.canUserEdit()) {
+      this.toast.show({ type: "info", text: "User doesn\'t have edit access..", })
+      return;
+    }
     this.umlDiagram = new UMLDiagram();
     this.pushUMLDiagram();
   }
@@ -134,6 +145,10 @@ export class ContentComponent {
   }
 
   public openBtnClick(payload: UMLDiagram) {
+    if (!this.canUserEdit()) {
+      this.toast.show({ type: "info", text: "User doesn\'t have edit access..", })
+      return;
+    }
     this.umlDiagram = new UMLDiagram(payload);
     this.pushUMLDiagram();
   }
@@ -186,6 +201,11 @@ export class ContentComponent {
 
   public pasteBtnClick(coordinates: { x: number; y: number; } = null as any) {
     // nothing to paste -> exit
+    if (!this.canUserEdit()) {
+      this.toast.show({ type: "info", text: "User doesn\'t have edit access..", })
+      return;
+    }
+
     const pasteContent = this.commonService.pasteContent;
     if (pasteContent.length === 0) return;
 
@@ -341,6 +361,11 @@ export class ContentComponent {
   @HostListener('document:keydown.delete', ['$event'])
   public deleteHandler(event: KeyboardEvent) {
     event.preventDefault();
+    if (!this.canUserEdit()) {
+      this.toast.show({ type: "info", text: "User doesn\'t have edit access..", })
+      return;
+    }
+
     let removedElementIDArr: string[] = [];
     _.remove(this.umlDiagram.elements, (element: UMLElement) => {
       if (element.selected) {
@@ -415,18 +440,23 @@ export class ContentComponent {
       }
 
       if (this.isDragging) {
-        // ON DRAG EVENT update x and y coordinates of selected elements
-        _.forEach(this.umlDiagram.elements, (element: UMLElement) => {
-          if (element.selected) {
-            const deltaX = this.mouseMove.mouseX - this.mouseDown.mouseX;
-            const deltaY = this.mouseMove.mouseY - this.mouseDown.mouseY;
-            element.x += deltaX;
-            element.y += deltaY;
-          }
-        })
 
-        this.mouseDown.mouseX = this.mouseMove.mouseX;
-        this.mouseDown.mouseY = this.mouseMove.mouseY;
+        if (this.canUserEdit()) {
+
+          // ON DRAG EVENT update x and y coordinates of selected elements
+          _.forEach(this.umlDiagram.elements, (element: UMLElement) => {
+            if (element.selected) {
+              const deltaX = this.mouseMove.mouseX - this.mouseDown.mouseX;
+              const deltaY = this.mouseMove.mouseY - this.mouseDown.mouseY;
+              element.x += deltaX;
+              element.y += deltaY;
+            }
+          })
+
+          this.mouseDown.mouseX = this.mouseMove.mouseX;
+          this.mouseDown.mouseY = this.mouseMove.mouseY;
+        }
+
       }
     } else {
       // regular mouse move so ignore
@@ -452,18 +482,24 @@ export class ContentComponent {
 
     // element drag case
     if (this.isDragging) {
-      // console.log('drag called on mouse up')
-      _.forEach(this.umlDiagram.elements, (element: UMLElement) => {
-        const deltaX = this.mouseUp.mouseX - this.mouseMove.mouseX
-        const deltaY = this.mouseUp.mouseY - this.mouseMove.mouseY
-        if (element.selected) {
-          element.x += deltaX
-          element.y += deltaY
-        }
-      })
 
-      // recalculate relationship paths for all elements
-      this.recalculatePath();
+      if (this.canUserEdit()) {
+
+        // console.log('drag called on mouse up')
+        _.forEach(this.umlDiagram.elements, (element: UMLElement) => {
+          const deltaX = this.mouseUp.mouseX - this.mouseMove.mouseX
+          const deltaY = this.mouseUp.mouseY - this.mouseMove.mouseY
+          if (element.selected) {
+            element.x += deltaX
+            element.y += deltaY
+          }
+        })
+
+        // recalculate relationship paths for all elements
+        this.recalculatePath();
+      } else {
+        this.toast.show({ type: "info", text: "User doesn\'t have edit access..", })
+      }
 
     } else {
       // ignore if mouse click is on toggle, add, remove buttons
@@ -477,7 +513,8 @@ export class ContentComponent {
             this.saveRelationship(mouseX, mouseY);
           } else {
             // SIMPLE CLICK - check if an element was clicked and select that
-            const elementClicked = this.elementClickChecker(ctrlPressed, mouseX, mouseY)
+            const elementClicked = this.elementClickChecker(ctrlPressed, mouseX, mouseY);
+            console.log("elementClicked=>", elementClicked);
             if (!elementClicked) {
               // unselect if elements are selected
               if (this.commonService.selectedList.length !== 0) {
@@ -570,6 +607,12 @@ export class ContentComponent {
   }
 
   public createShape(mouseX: number, mouseY: number) {
+
+    if (!this.canUserEdit()) {
+      this.toast.show({ type: "info", text: "User doesn\'t have edit access..", })
+      return;
+    }
+
     const newShape: UMLElement = new UMLElement({
       x: mouseX - (UMLElementDimension.WIDTH / 2),
       y: mouseY - (UMLElementDimension.HEIGHT / 2),
@@ -589,21 +632,35 @@ export class ContentComponent {
 
 
   public toggleInterface(item: UMLElement) {
+    if (!this.canUserEdit()) {
+      this.toast.show({ type: "info", text: "User doesn\'t have edit access..", })
+      return;
+    }
+
     const index = _.findIndex(this.umlDiagram.elements, (element: UMLElement) => element.id === item.id);
     if (this.umlDiagram.elements[index].type === UMLElementType.INTERFACE) {
       this.umlDiagram.elements[index].type = UMLElementType.CLASS;
     } else {
       this.umlDiagram.elements[index].type = UMLElementType.INTERFACE;
     }
+
+    this.pushUMLDiagram();
   }
 
   public toggleAbstract(item: UMLElement) {
+    if (!this.canUserEdit()) {
+      this.toast.show({ type: "info", text: "User doesn\'t have edit access..", })
+      return;
+    }
+
     const index = _.findIndex(this.umlDiagram.elements, (element: UMLElement) => element.id === item.id);
     if (this.umlDiagram.elements[index].type === UMLElementType.ABSTRACT) {
       this.umlDiagram.elements[index].type = UMLElementType.CLASS;
     } else {
       this.umlDiagram.elements[index].type = UMLElementType.ABSTRACT;
     }
+
+    this.pushUMLDiagram();
   }
 
 
@@ -710,6 +767,12 @@ export class ContentComponent {
   }
 
   public saveRelationship(mouseX: number, mouseY: number) {
+
+    if (!this.canUserEdit()) {
+      this.toast.show({ type: "info", text: "User doesn\'t have edit access..", })
+      return;
+    }
+
     const sourceElement = this.commonService.selectedList[0];
     const targetElement = _.find(this.umlDiagram.elements, (element: UMLElement) => {
       return (mouseX >= element.x
@@ -808,6 +871,12 @@ export class ContentComponent {
 
     ref.onDidDismiss()
       .subscribe((response: { result: any }) => {
+
+        if (!this.canUserEdit() && ["cut", "copy", "paste", "delete"].includes(response.result)) {
+          this.toast.show({ type: "info", text: "User doesn\'t have edit access..", })
+          return;
+        }
+
         switch (response.result) {
           case 'cut':
             this.cutBtnClick();
@@ -871,6 +940,8 @@ export class ContentComponent {
         if (userObject) {
           this.socket.configuration.editCan = userObject.editCan;
           this.socket.configuration.role = userObject.role;
+        } else {
+          debugger;
         }
 
       }
@@ -893,11 +964,34 @@ export class ContentComponent {
 
   }
 
+  public toggleEditAccess(item: any) {
+    if (item.authID === this.auth.currentUser?.uid && item.role === "creator") {
+      this.toast.show({
+        type: "error",
+        text: "Error, operation is invalid!",
+      });
+      return;
+    }
+
+    this.socket.updateConfig(item.room, item.id, !item.editCan)
+      .then((data) => {
+        console.log("data=>", data);
+        this.toast.show({
+          type: "success",
+          text: "User access updated!",
+        })
+      }).catch((err) => {
+        console.log(err);
+        this.toast.show({
+          type: "error",
+          text: "Try again later!",
+        })
+      })
+  }
+
   // implement that on all functions
   public canUserEdit(): boolean {
-    //check if user can edit
     if (this.socket.configuration && !this.socket.configuration.editCan && this.socket.configuration.role === 'joinee') {
-      // this.dialog.showToast('User doesn\'t have edit access..');
       return false;
     }
     return true;

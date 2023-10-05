@@ -159,11 +159,41 @@ export class ProjectsComponent {
   }
 
   public deleteProject(item: payload) {
-    this.firestore.deleteDocument("records", item.id).then(() => {
-      this.toastService.show({ type: "success", text: "Project deleted successfully!", })
-    }).catch((err) => {
-      this.toastService.show({ type: "error", text: "Error occured, Try again!", })
-    })
+
+    const dialogRef = this.dialogService.show({
+      type: 'confirm',
+      header: "Alert",
+      text: `Do you want to delete this project ?`,
+      templateContext: {
+        buttons: [
+          {
+            text: 'No',
+            cssClass: 'primary',
+            value: false,
+            handler: () => false
+          }, {
+            text: 'Yes',
+            cssClass: 'primary',
+            value: true,
+            handler: () => true
+          }
+        ],
+      }
+    });
+
+    dialogRef.onDidDismiss()
+      .subscribe(async (response: { result: any }) => {
+        // handle false and null case
+        if (!response.result) return;
+
+        this.firestore.deleteDocument("records", item.id).then(() => {
+          this.toastService.show({ type: "success", text: "Project deleted successfully!", })
+        }).catch((err) => {
+          this.toastService.show({ type: "error", text: "Error occured, Try again!", })
+        })
+
+      });
+
   }
 
   /**

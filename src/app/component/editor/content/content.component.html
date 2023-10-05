@@ -6,7 +6,7 @@
       <div style="position:absolute;top:0;left:0;height:100%;width:100%;">
 
 
-        <svg id="svg" [attr.viewBox]="viewBox"  class="yfiles-canvascomponent-svg">
+        <svg id="svg" [attr.viewBox]="viewBox" class="yfiles-canvascomponent-svg">
 
           <!-- transform="matrix(0.756338 0 0 0.756338 277.159 10)" -->
           <g style="pointer-events:visiblePainted" image-rendering="auto" shape-rendering="auto">
@@ -610,6 +610,65 @@
 
 
 
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- participants modal button -->
+<button #togglePartipantModalBtn id="togglePartipantModalBtn" style="display: none;" type="button"
+  title="Toggle Participants" data-bs-toggle="modal" data-bs-target="#togglePartipantModal">
+</button>
+
+<!-- PREVIEW MODAL -->
+<div class="modal fade" id="togglePartipantModal" tabindex="-1" role="dialog"
+  aria-labelledby="togglePartipantModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 75vw;width: 75vw;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLongTitle">Room Participants</h5>
+        <button type="button" class="close btn btn-link p-0" data-bs-dismiss="modal" aria-label="Close">
+          <i class="fa-solid fa-circle-xmark fa-2xl p-0" style="color: black; cursor:pointer;"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+
+        <table *ngIf="userList.length > 0" class="table table-striped">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th style="cursor: pointer;">DP</th>
+              <th style="cursor: pointer;">Name</th>
+              <th style="cursor: pointer;">Role</th>
+              <th class="text-center">Edit Access</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of userList; let index = index;">
+              <td>{{ index + 1 }}</td>
+              <td><img [src]="item.photoURL ?? '../../../../assets/icons/avatar.png' " alt="Avatar" class="avatar"></td>
+              <td>{{ item.username }}</td>
+              <td>{{ item.role | titlecase }}</td>
+              <td>
+                <div class="d-flex align-items-center justify-content-center">
+
+                  <div class="btn-access-mode"
+                    [ngClass]="{'userCanEdit bg-success': item.editCan,'userCannotEdit bg-danger': !item.editCan }"
+                    [title]="item.editCan ? 'Revoke Edit Access' : 'Grant Edit Access' "
+                    (click)="toggleEditAccess(item)">
+                    <div class="btn-access-mode-slider"> </div>
+                  </div>
+
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Close</button>
       </div>
     </div>
   </div>

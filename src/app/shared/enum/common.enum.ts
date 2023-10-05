@@ -69,6 +69,7 @@ export enum TOOLTYPE {
   DELETE,
 
   CALLPANEL,
+  SETTINGPANEL,
 
   FIREBASE,
 }

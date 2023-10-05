@@ -139,6 +139,10 @@ export class ToolbarComponent {
     this.emitEvent.emit({ type: TOOLTYPE.CALLPANEL, payload: null });
   }
 
+  public toggleSettingPanel() {
+    this.emitEvent.emit({ type: TOOLTYPE.SETTINGPANEL, payload: null });
+  }
+
   public saveToFirebase() {
     this.emitEvent.emit({ type: TOOLTYPE.FIREBASE, payload: null });
   }
