@@ -6,7 +6,7 @@
       <div style="position:absolute;top:0;left:0;height:100%;width:100%;">
 
 
-        <svg id="svg" [attr.viewBox]="viewBox" class="yfiles-canvascomponent-svg">
+        <svg id="svg" [attr.viewBox]="viewBox" class="yfiles-canvascomponent-svg" [ngClass]="{'red-border': !canUserEdit()}">
 
           <!-- transform="matrix(0.756338 0 0 0.756338 277.159 10)" -->
           <g style="pointer-events:visiblePainted" image-rendering="auto" shape-rendering="auto">
@@ -640,7 +640,7 @@
               <th style="cursor: pointer;">DP</th>
               <th style="cursor: pointer;">Name</th>
               <th style="cursor: pointer;">Role</th>
-              <th class="text-center">Edit Access</th>
+              <th *ngIf="socket.configuration.role === 'creator' " class="text-center">Edit Access</th>
             </tr>
           </thead>
           <tbody>
@@ -649,7 +649,7 @@
               <td><img [src]="item.photoURL ?? '../../../../assets/icons/avatar.png' " alt="Avatar" class="avatar"></td>
               <td>{{ item.username }}</td>
               <td>{{ item.role | titlecase }}</td>
-              <td>
+              <td *ngIf="socket.configuration.role === 'creator' ">
                 <div class="d-flex align-items-center justify-content-center">
 
                   <div class="btn-access-mode"
