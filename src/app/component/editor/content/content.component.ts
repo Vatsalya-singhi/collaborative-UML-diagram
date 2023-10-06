@@ -50,7 +50,6 @@ export class ContentComponent {
   public viewBox: string = `0 0 100 100`;
 
   constructor() {
-    // this.commonService.setProvider("room", "room");
     this.umlDiagram = new UMLDiagram();
   }
 
@@ -941,7 +940,7 @@ export class ContentComponent {
           this.socket.configuration.editCan = userObject.editCan;
           this.socket.configuration.role = userObject.role;
         } else {
-          debugger;
+          // debugger;
         }
 
       }
@@ -972,8 +971,8 @@ export class ContentComponent {
       });
       return;
     }
-
-    this.socket.updateConfig(item.room, item.id, !item.editCan)
+    const { room } = this.socket.configuration;
+    this.socket.updateConfig(room, item.id, !item.editCan)
       .then((data) => {
         console.log("data=>", data);
         this.toast.show({

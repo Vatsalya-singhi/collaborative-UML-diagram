@@ -6,7 +6,8 @@
       <div style="position:absolute;top:0;left:0;height:100%;width:100%;">
 
 
-        <svg id="svg" [attr.viewBox]="viewBox" class="yfiles-canvascomponent-svg" [ngClass]="{'red-border': !canUserEdit()}">
+        <svg id="svg" [attr.viewBox]="viewBox" class="yfiles-canvascomponent-svg"
+          [ngClass]="{'red-border': !canUserEdit()}">
 
           <!-- transform="matrix(0.756338 0 0 0.756338 277.159 10)" -->
           <g style="pointer-events:visiblePainted" image-rendering="auto" shape-rendering="auto">
@@ -44,7 +45,8 @@
 
 
                   <!-- HEADING -->
-                  <g transform="translate(0 0)" (dblclick)="!item.showNodeNameInput && item.toggleNodeNameInput();"
+                  <g transform="translate(0 0)"
+                    (dblclick)="canUserEdit() && !item.showNodeNameInput && item.toggleNodeNameInput();"
                     (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
 
                     <text *ngIf="!item.showNodeNameInput" font-family="'Arial'" font-size="12px" font-style="normal"
@@ -54,8 +56,8 @@
                     </text>
 
                     <foreignObject *ngIf="item.showNodeNameInput" transform="translate(5 18)">
-                      <input class="editable-node-input" type="text" [value]="item.name"
-                        (keyup.enter)="item.updateNodeName($event); item.toggleNodeNameInput();"
+                      <input class="editable-node-input" type="text" [value]="item.name" placeholder="Enter Node Name"
+                        (keyup.enter)="item.updateNodeName($event); item.toggleNodeNameInput(); pushUMLDiagram();"
                         (keydown.esc)="item.showNodeNameInput = false;" (blur)="item.showNodeNameInput = false;">
                     </foreignObject>
                   </g>
@@ -93,13 +95,13 @@
                     <g cursor="pointer" (mouseenter)="setIgnoreMouseClick(true)"
                       (mouseleave)="setIgnoreMouseClick(false)">
                       <polygon fill="white" transform="translate(12 10)" class="uml-button"
-                        (click)="item.toggleShowProperties(); recalculatePath();"
+                        (click)="item.toggleShowProperties(); recalculatePath(); pushUMLDiagram();"
                         [attr.points]="item.showProperties ? '-5,-3.5 5,-3.5 0,6' : '-3.5,5 6,0 -3.5,-5' ">
                       </polygon>
                     </g>
                     <!-- ADD button -->
                     <g class="uml-button" cursor="pointer"
-                      (click)="!item.showPropertyInput && (item.showProperties = true) && item.togglePropertyInput();"
+                      (click)="canUserEdit() && !item.showPropertyInput && (item.showProperties = true) && item.togglePropertyInput();"
                       (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
                       <rect
                         [attr.fill]="item.isInterface ? 'rgb(46,139,87)': item.isAbstract ? 'rgb(220,20,60)' : 'rgb(96,125,139)'"
@@ -110,7 +112,7 @@
                     </g>
                     <!-- REMOVE button -->
                     <g class="uml-button" cursor="pointer"
-                      (click)="(item.activeProperty != null) && item.deleteProperty();"
+                      (click)="canUserEdit() && (item.activeProperty != null) && item.deleteProperty();"
                       (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
                       <rect
                         [attr.fill]="item.isInterface ? 'rgb(46,139,87)': item.isAbstract ? 'rgb(220,20,60)' : 'rgb(96,125,139)'"
@@ -155,8 +157,9 @@
                   <g (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
                     <foreignObject *ngIf="item.showPropertyInput"
                       [attr.transform]="calculatePropertyTransform(item, item.properties.length, 3)">
-                      <input class="editable-node-input" type="text" value="" [autofocus]="item.showPropertyInput"
-                        (keyup.enter)="item.insertProperty($event); item.togglePropertyInput();"
+                      <input class="editable-node-input" type="text" value="" placeholder="Enter Attribute Name"
+                        [autofocus]="item.showPropertyInput"
+                        (keyup.enter)="item.insertProperty($event); item.togglePropertyInput(); pushUMLDiagram();"
                         (keydown.esc)="item.showPropertyInput = false;" (blur)="item.showPropertyInput = false;">
                     </foreignObject>
                   </g>
@@ -177,13 +180,13 @@
                     <g cursor="pointer" (mouseenter)="setIgnoreMouseClick(true)"
                       (mouseleave)="setIgnoreMouseClick(false)">
                       <polygon fill="white" transform="translate(12 10)" class="uml-button"
-                        (click)="item.toggleShowMethods(); recalculatePath();"
+                        (click)="item.toggleShowMethods(); recalculatePath(); pushUMLDiagram();"
                         [attr.points]="item.showMethods ? '-5,-3.5 5,-3.5 0,6' : '-3.5,5 6,0 -3.5,-5' ">
                       </polygon>
                     </g>
                     <!-- ADD BUTTON -->
                     <g class="uml-button" cursor="pointer"
-                      (click)="!item.showMethodInput  && (item.showMethods = true) && item.toggleMethodInput();"
+                      (click)="canUserEdit() && !item.showMethodInput  && (item.showMethods = true) && item.toggleMethodInput();"
                       (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
                       <rect
                         [attr.fill]="item.isInterface ? 'rgb(46,139,87)': item.isAbstract ? 'rgb(220,20,60)' : 'rgb(96,125,139)'"
@@ -193,7 +196,8 @@
                         transform="matrix(0.8 0 0 0.8 89 -10)"></path>
                     </g>
                     <!-- REMOVE BUTTON -->
-                    <g class="uml-button" cursor="pointer" (click)="(item.activeMethod != null) && item.deleteMethod();"
+                    <g class="uml-button" cursor="pointer"
+                      (click)="canUserEdit() && (item.activeMethod != null) && item.deleteMethod();"
                       (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
                       <rect
                         [attr.fill]="item.isInterface ? 'rgb(46,139,87)': item.isAbstract ? 'rgb(220,20,60)' : 'rgb(96,125,139)'"
@@ -237,8 +241,9 @@
                   <g (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
                     <foreignObject *ngIf="item.showMethodInput"
                       [attr.transform]="calculateMethodTransform(item, item.methods.length, 3)">
-                      <input class="editable-node-input" type="text" value="" [autofocus]="item.showMethodInput"
-                        (keyup.enter)="item.insertMethod($event); item.toggleMethodInput();"
+                      <input class="editable-node-input" type="text" placeholder="Enter Method Name" value=""
+                        [autofocus]="item.showMethodInput"
+                        (keyup.enter)="item.insertMethod($event); item.toggleMethodInput(); pushUMLDiagram();"
                         (keydown.esc)="item.showMethodInput = false;" (blur)="item.showMethodInput = false;">
                     </foreignObject>
                   </g>
