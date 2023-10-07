@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { SocketService } from 'src/app/shared/service/socket.service';
 import { CommonService } from 'src/app/shared/service/common.service';
 import { HeaderComponent } from './header/header.component';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-editor',
@@ -67,7 +68,8 @@ export class EditorComponent {
       }
     });
 
-    dialogRef.onDidDismiss()
+    const subscription = dialogRef.onDidDismiss()
+      .pipe(finalize(() => { subscription.unsubscribe() }))
       .subscribe(async (response: { result: any }) => {
         // handle false and null case
         if (!response.result) return;
@@ -95,7 +97,8 @@ export class EditorComponent {
       text: 'Enter Project Name.',
     });
 
-    dialogref.onDidDismiss()
+    const subscription = dialogref.onDidDismiss()
+      .pipe(finalize(() => { subscription.unsubscribe() }))
       .subscribe((data: { result: any }) => {
         if (data?.result === null) return; // close btn clicked
 

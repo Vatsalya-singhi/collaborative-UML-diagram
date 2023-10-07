@@ -64,6 +64,7 @@ export class ProjectsComponent {
     this.alive = true;
     this.search$
       .pipe(debounceTime(500))
+      .pipe(takeWhile(() => this.alive))
       .subscribe((searchTerm: string) => {
         this.fetchProjects(searchTerm);
       })
@@ -181,7 +182,8 @@ export class ProjectsComponent {
       }
     });
 
-    dialogRef.onDidDismiss()
+    const subscription = dialogRef.onDidDismiss()
+      .pipe(finalize(() => { subscription.unsubscribe() }))
       .subscribe(async (response: { result: any }) => {
         // handle false and null case
         if (!response.result) return;

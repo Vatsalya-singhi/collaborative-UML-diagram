@@ -1,3 +1,4 @@
+import { finalize } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FirebaseError } from '@angular/fire/app';
@@ -234,7 +235,8 @@ export class AuthComponent {
       text: 'Enter your email.',
     });
 
-    dialogref.onDidDismiss()
+    const subscription = dialogref.onDidDismiss()
+      .pipe(finalize(() => { subscription.unsubscribe() }))
       .subscribe((data: { result: any }) => {
         if (data?.result === null) return; // close btn clicked
 

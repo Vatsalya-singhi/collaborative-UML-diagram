@@ -3,6 +3,7 @@ import { Component, inject } from '@angular/core';
 import { Auth } from '@angular/fire/auth';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 import { DialogService } from 'src/app/shared/component/dialog';
 import { ToastService } from 'src/app/shared/component/toast';
 import { CommonService } from 'src/app/shared/service/common.service';
@@ -208,7 +209,8 @@ export class HomeComponent {
       }
     });
 
-    dialogRef.onDidDismiss()
+    const subscription = dialogRef.onDidDismiss()
+      .pipe(finalize(() => { subscription.unsubscribe() }))
       .subscribe((response: { result: any }) => {
         if (!response.result) { // handle false and null case
           localStorage.removeItem('room');

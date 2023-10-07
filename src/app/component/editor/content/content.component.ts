@@ -6,7 +6,7 @@ import { AStarService } from 'src/app/shared/path-finder-algo/a-star.service';
 import { CommonService } from 'src/app/shared/service/common.service';
 import { ContentMenuService } from 'src/app/shared/component/context-menu';
 import { SocketService } from 'src/app/shared/service/socket.service';
-import { takeWhile } from 'rxjs';
+import { finalize, takeWhile } from 'rxjs';
 import { ToastService } from 'src/app/shared/component/toast';
 import { Auth } from '@angular/fire/auth';
 import { DialogService } from 'src/app/shared/component/dialog';
@@ -99,6 +99,7 @@ export class ContentComponent {
 
   public yjsListener() {
     this.commonService.observeChanges()
+      .pipe(takeWhile(() => this.alive))
       .subscribe(({ changes, data }) => {
         this.umlDiagram = data;
       })
@@ -868,7 +869,8 @@ export class ContentComponent {
       y: event.y,
     })
 
-    ref.onDidDismiss()
+    const subscription = ref.onDidDismiss()
+      .pipe(finalize(() => { subscription.unsubscribe() }))
       .subscribe((response: { result: any }) => {
 
         if (!this.canUserEdit() && ["cut", "copy", "paste", "delete"].includes(response.result)) {
@@ -908,58 +910,64 @@ export class ContentComponent {
   public startSocketListening(): void {
 
     // fetchMessage
-    this.socket.fetchMessage().pipe(takeWhile(() => this.alive)).subscribe(async (data: any) => {
-      console.log('fetchMessage=>', data);
-      this.toast.show({ type: "info", text: data.message });
+    this.socket.fetchMessage()
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(async (data: any) => {
+        console.log('fetchMessage=>', data);
+        this.toast.show({ type: "info", text: data.message });
 
-      if (data.type === 'welcome-message') {
+        if (data.type === 'welcome-message') {
 
-      }
-      if (data.type === 'user-joined-message') {
-        // do video call logic
-      }
-      if (data.type === 'user-left-message') {
-        // do video call logic
-      }
-    });
+        }
+        if (data.type === 'user-joined-message') {
+          // do video call logic
+        }
+        if (data.type === 'user-left-message') {
+          // do video call logic
+        }
+      });
 
     // roomUsers
-    this.socket.roomUsers().pipe(takeWhile(() => this.alive)).subscribe((userList) => {
-      console.log('roomUsers=>', userList);
-      if (userList && userList.users) {
+    this.socket.roomUsers()
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((userList) => {
+        console.log('roomUsers=>', userList);
+        if (userList && userList.users) {
 
-        this.userList = userList.users;
-        this.socket.userList$.next(userList.users);
+          this.userList = userList.users;
+          this.socket.userList$.next(userList.users);
 
-        // update socket config
-        const arr: any[] = userList.users;
+          // update socket config
+          const arr: any[] = userList.users;
 
-        const userObject = arr.find((user) => user.authID === this.auth.currentUser?.uid);
+          const userObject = arr.find((user) => user.authID === this.auth.currentUser?.uid);
 
+          if (userObject) {
+            this.socket.configuration.editCan = userObject.editCan;
+            this.socket.configuration.role = userObject.role;
+          } else {
+            // debugger;
+          }
+
+        }
+      });
+
+    // Config
+    this.socket.config()
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((userObject: any) => {
+        console.log('config object=>', userObject);
         if (userObject) {
           this.socket.configuration.editCan = userObject.editCan;
           this.socket.configuration.role = userObject.role;
-        } else {
-          // debugger;
+
+          if (this.socket.configuration.editCan) {
+            this.toast.show({ type: "info", text: 'User granted access !' });
+          } else {
+            this.toast.show({ type: "info", text: 'User access now revoked !' });
+          }
         }
-
-      }
-    });
-
-    // Config
-    this.socket.config().pipe(takeWhile(() => this.alive)).subscribe((userObject: any) => {
-      console.log('config object=>', userObject);
-      if (userObject) {
-        this.socket.configuration.editCan = userObject.editCan;
-        this.socket.configuration.role = userObject.role;
-
-        if (this.socket.configuration.editCan) {
-          this.toast.show({ type: "info", text: 'User granted access !' });
-        } else {
-          this.toast.show({ type: "info", text: 'User access now revoked !' });
-        }
-      }
-    });
+      });
 
   }
 
