@@ -1,4 +1,4 @@
-import { InjectionToken, TemplateRef } from '@angular/core';
+import { InjectionToken } from '@angular/core';
 
 export class ContentMenuData {
   x: number;

@@ -9,8 +9,6 @@ import { SocketService } from 'src/app/shared/service/socket.service';
 import { finalize, takeWhile } from 'rxjs';
 import { ToastService } from 'src/app/shared/component/toast';
 import { Auth } from '@angular/fire/auth';
-import { DialogService } from 'src/app/shared/component/dialog';
-import { Router } from '@angular/router';
 import { FirestoreService } from 'src/app/shared/service/firestore.service';
 import { Timestamp } from '@angular/fire/firestore';
 

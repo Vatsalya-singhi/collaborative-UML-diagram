@@ -3,7 +3,6 @@ import { Auth } from '@angular/fire/auth';
 import { map, takeWhile } from 'rxjs';
 import { SocketService } from 'src/app/shared/service/socket.service';
 import * as _ from 'lodash';
-import { FirestoreService } from 'src/app/shared/service/firestore.service';
 
 @Component({
   selector: 'app-call-panel',
