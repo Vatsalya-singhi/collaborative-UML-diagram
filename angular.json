@@ -33,7 +33,15 @@
               "src/styles.scss"
             ],
             "scripts": [],
-            "aot": true
+            "aot": true,
+            "allowedCommonJsDependencies": [
+              "rxjs-compat",
+              "validator",
+              "twilio-video",
+              "chartjs",
+              "lodash",
+              "simple-peer"
+            ]
           },
           "configurations": {
             "production": {
