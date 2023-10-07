@@ -68,6 +68,10 @@ export enum TOOLTYPE {
   PASTE,
   DELETE,
 
+  CALLPANEL,
+  SETTINGPANEL,
+
+  FIREBASE,
 }
 
 export enum THEME {

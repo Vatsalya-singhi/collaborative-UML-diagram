@@ -1,7 +1,10 @@
 <div class="demo-content">
-  <app-header [loading]="loading"></app-header>
+  <app-header [loading]="loading" (leaveRoomEvent)="leaveRoomEvent()"
+    (editProjectNameEvent)="editProjectNameEvent();"></app-header>
   <app-toolbar (emitEvent)="onEventEmit($event)"></app-toolbar>
   <app-content (loadingEvent)="setloading($event)"></app-content>
+
+  <app-call-panel></app-call-panel>
 </div>
 
 <button class="demo-left-sidebar-toggle-button" title="Toggle description"></button>

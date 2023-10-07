@@ -1,0 +1,52 @@
+<div class="parent glass-bg" [ngClass]="{'show': showFlag}">
+
+  <div class="container my-2 d-flex align-items-center justify-content-between">
+    <h4 class="strong my-1">Participants</h4>
+    <i title="Close Call Panel" (click)="togglePanel();" class="fa-solid fa-circle-xmark fa-2xl p-0"
+      style="color: black; cursor:pointer;"></i>
+  </div>
+
+
+  <div class="video-container">
+
+    <!-- list of other user feeds -->
+    <div id="other-user-feed-parent">
+      <div *ngFor="let id of idList; trackBy: trackById" style="margin-bottom: 3px;"
+        class="user-video-parent d-flex align-items-center justify-content-center" [attr.data-initials]="userList[id]">
+        <video class="other-user-feed" [id]="id" playsinline autoplay></video>
+      </div>
+    </div>
+
+
+    <!-- user video feed -->
+    <div class="user-video-parent d-flex align-items-center justify-content-center"
+      [attr.data-initials]="currentUserInitials">
+
+      <video class="video" id="userVideo" playsinline autoplay></video>
+
+      <!-- user controls -->
+      <div class="controls d-flex align-items-center justify-content-center glass-bg">
+        <!-- mic control -->
+        <button type="button" class="btn btn-sm rounded-pill bg-white" (click)="toggleMic();" title="toggle mic"
+          [ngClass]="{'btn-outline-primary': micFlag, 'btn-outline-danger': !micFlag }">
+          <i *ngIf="micFlag" class="fa-solid fa-microphone fa-sm"></i>
+          <i *ngIf="!micFlag" class="fa-solid fa-microphone-slash fa-sm"></i>
+        </button>
+        <!-- video control -->
+        <button type="button" class="btn btn-sm rounded-pill bg-light" (click)="toggleCam();" title="toggle video"
+          [ngClass]="{'btn-outline-primary': camFlag, 'btn-outline-danger': !camFlag }">
+          <i *ngIf="camFlag" class="fa-solid fa-video fa-sm"></i>
+          <i *ngIf="!camFlag" class="fa-solid fa-video-slash fa-sm"></i>
+        </button>
+        <!-- reverse cam control -->
+        <button type="button" class="btn btn-sm rounded-pill bg-white" (click)="reverseCam();" title="reverse camera">
+          <i class="fa-solid fa-camera-rotate fa-sm"></i>
+        </button>
+      </div>
+
+    </div>
+
+
+  </div>
+
+</div>

@@ -1,0 +1,66 @@
+<section class="vh-100 login-page">
+
+  <header>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-md navbar-dark sticky-top"
+      style="background: #343a40!important; font-size: 1rem!important">
+
+      <div class="w-100 d-flex align-item-center justify-content-between px-1">
+
+
+        <!-- Container wrapper -->
+        <div class="container-fluid" style="margin-block: auto; line-height: 50px;">
+
+          <!-- Toggle button -->
+          <button class="navbar-toggler" type="button" data-mdb-toggle="collapse"
+            data-mdb-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
+            aria-label="Toggle navigation">
+            <i class="fas fa-bars"></i>
+          </button>
+
+          <!-- Collapsible wrapper -->
+          <div class="collapse navbar-collapse" id="navbarSupportedContent" style="line-height: 25px;">
+            <!-- Left links -->
+            <ul class="navbar-nav me-auto d-flex align-items-center">
+              <li class="nav-item d-none d-md-block me-2">
+                <a class="nav-link" [routerLink]="[{outlets: {secondary: 'home' }}]" [skipLocationChange]="false">
+                  <img src="../../../assets/icons/logo.svg" height="30" class="demo-y-logo" loading="lazy" />
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" [ngClass]="{'active': router.url === '/master/(secondary:home)'}"
+                  [routerLink]="[{outlets: {secondary: 'home' }}]" [skipLocationChange]="false">Dashboard</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" [ngClass]="{'active': router.url === '/master/(secondary:projects)'}"
+                  [routerLink]="[{outlets: {secondary: 'projects' }}]" [skipLocationChange]="false">Projects</a>
+              </li>
+            </ul>
+            <!-- Left links -->
+          </div>
+        </div>
+        <!-- Container wrapper -->
+
+        <!-- Avatar -->
+        <div class="dropdown mx-2">
+          <a class="dropdown-toggle d-flex align-items-center hidden-arrow mr-2" href="#" id="navbarDropdownMenuAvatar"
+            role="button" data-mdb-toggle="dropdown" aria-expanded="false" [ngStyle]="{ 'color': randomColor }">
+            <img style="border: 3px solid;" [src]="profilePhoto" class="rounded-circle" height="50"
+              alt="Profile Picture" />
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdownMenuAvatar">
+            <li> <a class="dropdown-item" type="button" (click)="logout()">Logout</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+    </nav>
+    <!-- Navbar -->
+  </header>
+
+
+  <router-outlet name="secondary"></router-outlet>
+
+
+</section>

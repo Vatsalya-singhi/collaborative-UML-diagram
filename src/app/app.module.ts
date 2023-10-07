@@ -28,6 +28,23 @@ import { DialogModule } from './shared/component/dialog/dialog.module';
 import { ContentMenuModule } from './shared/component/context-menu/context-menu.module';
 import { ContentMenu_CONFIG_TOKEN, defaultContentMenuConfig } from './shared/component/context-menu/context-menu-config';
 
+import { SocketIoModule, SocketIoConfig } from 'ngx-socket-io';
+import { CallPanelComponent } from './component/editor/call-panel/call-panel.component';
+import { ProjectsComponent } from './component/projects/projects.component';
+import { MasterComponent } from './component/master/master.component';
+
+const socketOptions: SocketIoConfig['options'] = {
+  reconnectionAttempts: 1,
+  reconnection: false,
+  autoConnect: true,
+};
+
+const config: SocketIoConfig = {
+  url: 'http://localhost:3000',
+  // url: 'https://canvassocketypescript.herokuapp.com',
+  // url: 'https://canvasharesocket.herokuapp.com',
+  // options : socketOptions,
+};
 
 @NgModule({
   declarations: [
@@ -39,6 +56,7 @@ import { ContentMenu_CONFIG_TOKEN, defaultContentMenuConfig } from './shared/com
     HeaderComponent,
 
     AbsolutePipe,
+    CallPanelComponent,
   ],
   imports: [
     BrowserModule,
@@ -57,10 +75,15 @@ import { ContentMenu_CONFIG_TOKEN, defaultContentMenuConfig } from './shared/com
 
     AuthComponent,
     HomeComponent,
+    ProjectsComponent,
+    MasterComponent,
+
 
     ToastModule.forRoot(),
     DialogModule.forRoot(),
     ContentMenuModule.forRoot(),
+
+    SocketIoModule.forRoot(config),
   ],
   providers: [
     {

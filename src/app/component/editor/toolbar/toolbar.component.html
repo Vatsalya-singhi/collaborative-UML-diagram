@@ -33,6 +33,20 @@
 
   <span class="demo-separator"></span>
 
+  <button data-command="Share" title="Share" class="demo-icon-share" (click)="shareRoom();"></button>
+  <button data-command="Toggle Video Call" title="Toggle Video Call" class="demo-icon-videocall"
+    (click)="toggleCallPanel();"></button>
+
+  <button data-command="Toggle Settings Panel" title="Toggle Settings Panel" class="demo-icon-settings"
+    (click)="toggleSettingPanel();"></button>
+
+  <span class="demo-separator"></span>
+
+  <button data-command="Save to Firebase" title="Save to Firebase" class="demo-icon-firebase"
+    (click)="saveToFirebase();"></button>
+
+  <span class="demo-separator"></span>
+
   <!--
   <button data-command="Undo" title="Undo" class="demo-icon-yIconUndo" (click)="undoBtnClick()"></button>
   <button data-command="Redo" title="Redo" class="demo-icon-yIconRedo" (click)="redoBtnClick()"></button>
