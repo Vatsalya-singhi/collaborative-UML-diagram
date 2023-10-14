@@ -60,24 +60,22 @@ export class ContentComponent {
     this.yjsListener();
     this.startSocketListening();
 
-    const svgElement: HTMLElement = document.getElementById("svg")!;
+    const svgElement: HTMLElement = document.getElementById("svg") as HTMLElement;
     if (!svgElement) {
-      // console.error("grid not set!");
       return;
     }
+
     const clientHeight = svgElement.clientHeight;
     const clientWidth = svgElement.clientWidth;
     this.astar.setGridDimensions(clientWidth, clientHeight);
-  }
 
-  public ngAfterViewInit(): void {
-    const svgElement = document.getElementById("svg") as HTMLElement;
     svgElement.addEventListener('resize', () => {
       const svgHeight = svgElement.clientHeight;
       const svgWidth = svgElement.clientWidth;
       this.viewBox = `0 0 ${svgWidth} ${svgHeight}`;
     });
     svgElement.dispatchEvent(new Event('resize'));
+
   }
 
   public ngOnDestroy(): void {
