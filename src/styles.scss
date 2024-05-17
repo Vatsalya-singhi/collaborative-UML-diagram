@@ -2110,7 +2110,8 @@ body {
 
   display: flex;
   align-items: center;
-  justify-content: start;
+  // justify-content: start;
+  justify-content: flex-start;
   gap: 5px;
 }
 body.demo-has-right .demo-toolbar {

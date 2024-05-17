@@ -33,11 +33,11 @@ import { CallPanelComponent } from './component/editor/call-panel/call-panel.com
 import { ProjectsComponent } from './component/projects/projects.component';
 import { MasterComponent } from './component/master/master.component';
 
-const socketOptions: SocketIoConfig['options'] = {
-  reconnectionAttempts: 1,
-  reconnection: false,
-  autoConnect: true,
-};
+// const socketOptions: SocketIoConfig['options'] = {
+//   reconnectionAttempts: 1,
+//   reconnection: false,
+//   autoConnect: true,
+// };
 
 const config: SocketIoConfig = {
   url: 'http://localhost:3000',

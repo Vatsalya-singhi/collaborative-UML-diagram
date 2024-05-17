@@ -9,21 +9,11 @@
 
   <div class="video-container">
 
-    <!-- list of other user feeds -->
-    <div id="other-user-feed-parent">
-      <div *ngFor="let id of idList; trackBy: trackById" style="margin-bottom: 3px;"
-        class="user-video-parent d-flex align-items-center justify-content-center" [attr.data-initials]="userList[id]">
-        <video class="other-user-feed" [id]="id" playsinline autoplay></video>
-      </div>
-    </div>
-
-
     <!-- user video feed -->
     <div class="user-video-parent d-flex align-items-center justify-content-center"
       [attr.data-initials]="currentUserInitials">
 
       <video class="video" id="userVideo" playsinline autoplay></video>
-
       <!-- user controls -->
       <div class="controls d-flex align-items-center justify-content-center glass-bg">
         <!-- mic control -->
@@ -44,6 +34,15 @@
         </button>
       </div>
 
+    </div>
+
+
+    <!-- list of other user feeds -->
+    <div id="other-user-feed-parent">
+      <div *ngFor="let id of idList; trackBy: trackById" style="margin-bottom: 3px;"
+        class="user-video-parent d-flex align-items-center justify-content-center" [attr.data-initials]="userList[id]">
+        <video class="other-user-feed" [id]="id" playsinline autoplay></video>
+      </div>
     </div>
 
 

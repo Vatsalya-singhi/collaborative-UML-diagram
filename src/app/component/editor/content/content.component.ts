@@ -9,8 +9,6 @@ import { SocketService } from 'src/app/shared/service/socket.service';
 import { finalize, takeWhile } from 'rxjs';
 import { ToastService } from 'src/app/shared/component/toast';
 import { Auth } from '@angular/fire/auth';
-import { DialogService } from 'src/app/shared/component/dialog';
-import { Router } from '@angular/router';
 import { FirestoreService } from 'src/app/shared/service/firestore.service';
 import { Timestamp } from '@angular/fire/firestore';
 
@@ -62,24 +60,22 @@ export class ContentComponent {
     this.yjsListener();
     this.startSocketListening();
 
-    const svgElement: HTMLElement = document.getElementById("svg")!;
+    const svgElement: HTMLElement = document.getElementById("svg") as HTMLElement;
     if (!svgElement) {
-      // console.error("grid not set!");
       return;
     }
+
     const clientHeight = svgElement.clientHeight;
     const clientWidth = svgElement.clientWidth;
     this.astar.setGridDimensions(clientWidth, clientHeight);
-  }
 
-  public ngAfterViewInit(): void {
-    const svgElement = document.getElementById("svg") as HTMLElement;
     svgElement.addEventListener('resize', () => {
       const svgHeight = svgElement.clientHeight;
       const svgWidth = svgElement.clientWidth;
       this.viewBox = `0 0 ${svgWidth} ${svgHeight}`;
     });
     svgElement.dispatchEvent(new Event('resize'));
+
   }
 
   public ngOnDestroy(): void {

@@ -1,8 +1,8 @@
-import { BehaviorSubject, Observable, debounceTime, finalize, map, takeWhile } from 'rxjs';
+import { BehaviorSubject, Observable, debounceTime, finalize, takeWhile } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { Auth } from '@angular/fire/auth';
-import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DialogService } from 'src/app/shared/component/dialog';
 import { ToastService } from 'src/app/shared/component/toast';
@@ -11,7 +11,6 @@ import { FirestoreService } from 'src/app/shared/service/firestore.service';
 import { LoggerService } from 'src/app/shared/service/logger.service';
 import { SocketService } from 'src/app/shared/service/socket.service';
 import * as _ from "lodash";
-import * as moment from "moment";
 import { OrderByDirection, Timestamp } from '@angular/fire/firestore';
 
 @Component({

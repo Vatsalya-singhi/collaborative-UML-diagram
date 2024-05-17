@@ -75,17 +75,12 @@ export class EditorComponent {
         if (!response.result) return;
 
         // stop streaming
-        try {
-          await this.callPanelComponent.haltAllServices();
-        } catch (err) {
-          console.log("haltAllServices error occured! ");
-        }
+        this.callPanelComponent.haltAllServices();
         // socket service call
         this.socket.leaveRoom();
         // common service yjs call
         this.commonService.disconnectProvider();
         // redirect to home
-        // this.router.navigate([`/home`]);
         this.router.navigateByUrl('master/(secondary:home)');
       });
   }
