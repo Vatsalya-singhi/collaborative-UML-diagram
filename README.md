@@ -25,3 +25,13 @@ Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To u
 ## Further help
 
 To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+
+
+
+# Running Docker Files
+1. Build and run server - 
+a. docker build -t server-image -f Dockerfile.server .
+b. docker run -p 4444:4444 server-image
+2. Build and run angular app - 
+a. docker build -t angular-image -f Dockerfile.angular .
+b. docker run -p 8080:80 angular-image
