@@ -6,7 +6,8 @@ import { AStarService } from 'src/app/shared/path-finder-algo/a-star.service';
 import { CommonService } from 'src/app/shared/service/common.service';
 import { ContentMenuService } from 'src/app/shared/component/context-menu';
 import { SocketService } from 'src/app/shared/service/socket.service';
-import { finalize, takeWhile } from 'rxjs';
+import { finalize, takeWhile, throttleTime } from 'rxjs';
+import { Subject } from 'rxjs'; // ← Add Subject
 import { ToastService } from 'src/app/shared/component/toast';
 import { Auth } from '@angular/fire/auth';
 import { FirestoreService } from 'src/app/shared/service/firestore.service';
@@ -47,8 +48,28 @@ export class ContentComponent {
 
   public viewBox: string = `0 0 100 100`;
 
+  // ADD THIS: Throttled drag update subject
+  private dragUpdate$ = new Subject<void>();
+
   constructor() {
     this.umlDiagram = new UMLDiagram();
+    // ADD THIS: Setup throttled drag updates
+    this.setupDragUpdates();
+  }
+
+  // ADD THIS METHOD: Setup throttled position updates
+  private setupDragUpdates(): void {
+    this.dragUpdate$
+      .pipe(
+        throttleTime(100), // Update every 100ms during drag (adjust as needed)
+        takeWhile(() => this.alive)
+      )
+      .subscribe(() => {
+        // Use the new granular update method for better performance
+        this.commonService.selectedList.forEach(element => {
+          this.commonService.updateElementPosition(element.id, element.x, element.y);
+        });
+      });
   }
 
   /**
@@ -84,6 +105,9 @@ export class ContentComponent {
     } catch (err) {
       console.log("ngOnDestroy Error");
     }
+
+    // ADD THIS: Complete the drag update subject
+    this.dragUpdate$.complete();
 
     this.alive = false;
   }
@@ -451,6 +475,9 @@ export class ContentComponent {
 
           this.mouseDown.mouseX = this.mouseMove.mouseX;
           this.mouseDown.mouseY = this.mouseMove.mouseY;
+
+          // ADD THIS: Trigger throttled update
+          this.dragUpdate$.next();
         }
 
       }
@@ -493,6 +520,16 @@ export class ContentComponent {
 
         // recalculate relationship paths for all elements
         this.recalculatePath();
+
+        // ADD THIS: Final update on mouse up
+        // Use granular updates instead of full diagram push
+        this.commonService.selectedList.forEach(element => {
+          this.commonService.updateElementPosition(element.id, element.x, element.y);
+        });
+
+        // Also update relationships since we recalculated paths
+        this.pushUMLDiagram(); // Still needed for relationships
+
       } else {
         this.toast.show({ type: "info", text: "User doesn\'t have edit access..", })
       }
@@ -626,6 +663,12 @@ export class ContentComponent {
     this.commonService.selectedList = _.filter(this.umlDiagram.elements, (element: UMLElement) => element.selected);
   }
 
+  deletePropertyAndPush(item: UMLElement) {
+    if (this.canUserEdit() && item.activeProperty != null) {
+      item.deleteProperty();
+      this.pushUMLDiagram();
+    }
+  }
 
   public toggleInterface(item: UMLElement) {
     if (!this.canUserEdit()) {
