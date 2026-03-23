@@ -112,7 +112,7 @@
                     </g>
                     <!-- REMOVE button -->
                     <g class="uml-button" cursor="pointer"
-                      (click)="canUserEdit() && (item.activeProperty != null) && item.deleteProperty();"
+                      (click)="deletePropertyAndPush(item);"
                       (mouseenter)="setIgnoreMouseClick(true)" (mouseleave)="setIgnoreMouseClick(false)">
                       <rect
                         [attr.fill]="item.isInterface ? 'rgb(46,139,87)': item.isAbstract ? 'rgb(220,20,60)' : 'rgb(96,125,139)'"

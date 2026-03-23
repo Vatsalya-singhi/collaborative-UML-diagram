@@ -455,7 +455,7 @@ export class CallPanelComponent {
 
   public stopUserStream(): void {
     // STOP LOCAL STREAM
-    _.forEach(this.localStream.getTracks(), (track: MediaStreamTrack) => track.stop());
+    _.forEach(this.localStream?.getTracks(), (track: MediaStreamTrack) => track.stop());
     // STOP USER VIDEO
     if (this.userVideo) {
       if (typeof this.userVideo.srcObject === 'object') {
